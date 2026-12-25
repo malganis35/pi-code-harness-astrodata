@@ -1,0 +1,58 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+Merges the harness keys into models.json. A value you set yourself is kept, except where you
+pass an environment variable for it. When nothing changes, the file is returned byte for byte.
+*/ -}}
+{{- $doc := dict -}}
+{{- if .chezmoi.stdin | trim -}}
+{{-   $doc = .chezmoi.stdin | fromJsonc -}}
+{{- end -}}
+{{- $before := $doc | toJson -}}
+
+{{- if not (dig "providers" "openrouter" "compat" "openRouterRouting" "data_collection" "" $doc) -}}
+{{-   $doc = $doc | setValueAtPath "providers.openrouter.compat.openRouterRouting.data_collection" "deny" -}}
+{{- end -}}
+
+{{- $model := env "PI_LMSTUDIO_MODEL" -}}
+{{- $url := env "PI_LMSTUDIO_BASE_URL" -}}
+{{- if or $model $url (dig "providers" "lmstudio" "" $doc) -}}
+{{-   if $url -}}
+{{-     $doc = $doc | setValueAtPath "providers.lmstudio.baseUrl" $url -}}
+{{-   else if not (dig "providers" "lmstudio" "baseUrl" "" $doc) -}}
+{{-     $doc = $doc | setValueAtPath "providers.lmstudio.baseUrl" "http://localhost:1234/v1" -}}
+{{-   end -}}
+{{-   if not (dig "providers" "lmstudio" "api" "" $doc) -}}
+{{-     $doc = $doc | setValueAtPath "providers.lmstudio.api" "openai-completions" -}}
+{{-   end -}}
+{{-   if not (dig "providers" "lmstudio" "apiKey" "" $doc) -}}
+{{-     $doc = $doc | setValueAtPath "providers.lmstudio.apiKey" "lm-studio" -}}
+{{-   end -}}
+{{- end -}}
+
+{{- if $model -}}
+{{-   $context := env "PI_LMSTUDIO_CONTEXT" | atoi -}}
+{{-   if le $context 0 -}}
+{{-     fail "PI_LMSTUDIO_MODEL needs PI_LMSTUDIO_CONTEXT, the context length loaded in LM Studio" -}}
+{{-   end -}}
+{{-   $entry := dict "id" $model "contextWindow" $context "maxTokens" (min 16384 (div $context 4)) -}}
+{{-   $models := list -}}
+{{-   $found := false -}}
+{{-   range (dig "providers" "lmstudio" "models" (list) $doc) -}}
+{{-     if eq .id $model -}}
+{{-       $models = append $models (mergeOverwrite . $entry) -}}
+{{-       $found = true -}}
+{{-     else -}}
+{{-       $models = append $models . -}}
+{{-     end -}}
+{{-   end -}}
+{{-   if not $found -}}
+{{-     $models = append $models $entry -}}
+{{-   end -}}
+{{-   $doc = $doc | setValueAtPath "providers.lmstudio.models" $models -}}
+{{- end -}}
+
+{{- if eq ($doc | toJson) $before -}}
+{{-   .chezmoi.stdin -}}
+{{- else -}}
+{{-   $doc | toPrettyJson -}}{{ "\n" -}}
+{{- end -}}

@@ -30,7 +30,7 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "PT", "RUF"]
 [tool.mypy]
 strict = true
 python_version = "3.12"
-mypy_path = "scripts"
+mypy_path = "scripts:tests/integration"
 
 [tool.pytest.ini_options]
 pythonpath = ["scripts"]

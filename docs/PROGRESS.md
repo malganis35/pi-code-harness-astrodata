@@ -9,13 +9,15 @@ Resume point for a new session. Update at every step.
 - **Step 1.1 - in progress** (2026-12-25): skeleton and docs committed (J-001); quality checks and `scripts/check.sh` done (J-002); key wrapper done (J-003); GitHub and GitLab pipelines written (J-004), not yet run.
 
 - **Step 1.2** (2026-12-25, J-005): `bootstrap.sh`, `bootstrap.ps1`, chezmoi source in `home/`, vendored Pi 1.11.0 lockfile, end-to-end test. Verified on macOS only; the Windows paths of `bootstrap.ps1` have never run.
+- **Step 1.3** (2026-12-26, J-006): `models.json` merge, `openrouter-privacy` extension, permissions fix for existing files. No live model call yet.
 
 ## Next
 
-- Step 1.3: `models.json` templates for LM Studio and OpenRouter. The agent files are `create_` (never overwritten), so decide how template changes reach an existing install (for example a chezmoi `modify_` script that merges only our keys).
+- Step 1.4: the `guard` extension.
+- With the owner's approval: one real request per provider, to see OpenRouter apply `data_collection` (announce the cost first).
+- Owner decision: raise the pinned Pi to 1.12.0? The owner's Pi is now 1.12.0; only the probes and the privacy test ran on it.
 - Before tagging a release: check `pi install git:...@<tag>`, including whether it installs the root `package.json` development dependencies.
 - For the Lot 1 manual checklist: run `bootstrap.ps1` on native Windows (PowerShell 5.1 and 7).
-- Pi 1.12.0 was released on 2026-12-25; 1.11.0 stays the tested and pinned version.
 - Remote repositories do not exist yet: the CI has never run. Needs the owner's approval to create them.
 
 ## Decisions from the owner (2026-12-25)

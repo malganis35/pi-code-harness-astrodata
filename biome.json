@@ -8,6 +8,7 @@
       "!**/.tools",
       "!package-lock.json",
       "!vendor",
+      "!home/**/modify_*",
       "!**/*.md"
     ]
   },

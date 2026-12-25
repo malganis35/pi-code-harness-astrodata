@@ -2,7 +2,7 @@
 
 A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository installs and configures Pi the same way on macOS, WSL/Linux and native Windows, for Python data and AI development and for teaching.
 
-> **Status: under construction.** The bootstrap installs Pi and an empty starting configuration; no extension, skill or model setup exists yet. Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, in [JOURNAL.md](JOURNAL.md).
+> **Status: under construction.** The bootstrap installs Pi and an empty starting configuration; models are configured (see [docs/openrouter-privacy.md](docs/openrouter-privacy.md)); the protections and commands below do not exist yet. Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, in [JOURNAL.md](JOURNAL.md).
 
 ## What it will provide
 
@@ -32,7 +32,7 @@ What it does, in order:
 1. Checks the prerequisites above. It does not install them.
 2. Keeps a Pi 1.11.0 or later that is already on `PATH`. Otherwise it installs Pi 1.11.0 from the locked list in [vendor/pi](vendor/pi) and writes the command to `~/.local/bin`. `--pinned-pi` (`-PinnedPi`) always uses 1.11.0.
 3. Uses your chezmoi, or downloads a pinned one after a checksum check.
-4. Creates `settings.json`, `models.json`, `mcp.json` and `AGENTS.md` in `~/.pi/agent` **only if they do not exist**. It also restricts `~/.pi` and `~/.pi/agent` to your user (macOS, Linux).
+4. Creates `settings.json`, `mcp.json` and `AGENTS.md` in `~/.pi/agent` **only if they do not exist**, and adds missing keys to `models.json` without replacing yours ([details](docs/openrouter-privacy.md)). It also restricts `~/.pi` and `~/.pi/agent` to your user (macOS, Linux).
 5. Runs `pi install`, `pi list` and `pi mcp list`.
 
 Running it again is safe. It never asks for or stores a key.
@@ -43,7 +43,11 @@ The package is installed from your clone, so keep the folder. Once a tagged rele
 
 ## First use
 
-Run `pi`, then `/login` to add a model provider. Provider templates come in a later step.
+For OpenRouter, run `pi`, then `/login`, and set the [account-wide privacy setting](https://openrouter.ai/settings/privacy). For LM Studio:
+
+```bash
+PI_LMSTUDIO_MODEL=<model id> PI_LMSTUDIO_CONTEXT=<loaded context length> ./bootstrap.sh
+```
 
 ## Uninstall
 

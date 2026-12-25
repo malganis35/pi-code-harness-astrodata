@@ -223,14 +223,17 @@ function Resolve-Chezmoi {
     return $exe
 }
 
-# The files are "create only": an existing file is never modified.
+# create_ files are only written when absent; the modify_ one (models.json) adds missing keys.
 function Publish-Configuration([string]$Chezmoi) {
-    foreach ($file in (Get-ChildItem -Path (Join-Path $PSScriptRoot "home/private_dot_pi/private_agent/create_*"))) {
-        $name = $file.Name.Substring("create_".Length)
-        if (Test-Path -LiteralPath (Join-Path $HomeDir ".pi/agent/$name")) {
-            Write-Info "keep   ~/.pi/agent/$name (already exists)"
+    foreach ($file in (Get-ChildItem -Path (Join-Path $PSScriptRoot "home/private_dot_pi/private_agent/*"))) {
+        $name = $file.Name -replace "^.*_private_", ""
+        if (-not (Test-Path -LiteralPath (Join-Path $HomeDir ".pi/agent/$name"))) {
+            Write-Info "create ~/.pi/agent/$name"
         }
-        else { Write-Info "create ~/.pi/agent/$name" }
+        elseif ($file.Name.StartsWith("modify_")) {
+            Write-Info "merge  ~/.pi/agent/$name (adds missing settings only)"
+        }
+        else { Write-Info "keep   ~/.pi/agent/$name (already exists)" }
     }
     if ($DryRun) { return }
     # Throwaway config and state: an existing chezmoi setup of yours is not touched.
@@ -302,6 +305,7 @@ if ($DryRun) {
 Write-Info ""
 Write-Info "Done. Models need a key or a local server; this script never asks for or stores a key."
 Write-Info "  OpenRouter: run pi then /login, or set OPENROUTER_API_KEY in your environment."
+Write-Info "  LM Studio: set PI_LMSTUDIO_MODEL and PI_LMSTUDIO_CONTEXT, then run this script again."
 if ($PiBin -eq $Launchers[0] -and ($env:PATH -split [IO.Path]::PathSeparator) -notcontains $BinDir) {
     Write-Info "  Add $BinDir to your PATH to run: pi"
 }

@@ -188,6 +188,21 @@ Design consequence: the bootstrap does not call the official installers. It inst
 
 Not tested: `bootstrap.ps1` on Windows (run only with PowerShell 7.7.1 on macOS), Windows PowerShell 5.1, Linux, WSL, `pi install` of a git source.
 
+## i. Models and the OpenRouter restriction (Step 1.3)
+
+All run on 2026-12-26 with a fake local server and a fake key: no model was called.
+
+| Fact | Evidence | Confidence |
+| --- | --- | --- |
+| Provider-level `compat.openRouterRouting` reaches every OpenRouter chat model object (432 of 432 on 1.11.0, 435 on 1.12.0) | Extension dumping `ctx.modelRegistry.getAll()` | High |
+| It is **sent** only with `openai-completions`. The 25 `anthropic-messages` models send no `provider` field | Captured request bodies | High |
+| A provider-level `api` in `models.json` does not change the protocol of built-in models | Captured request bodies | High |
+| Compaction and branch summaries do not run `before_provider_request` | `dist/core/sdk.js`: `onPayload` is set on the agent loop; `completeSummarization` calls `streamFn` without it | High (read in code) |
+| `pi.registerProvider("openrouter", { api: "anthropic-messages", streamSimple })` covers turns and compaction | `tests/integration/openrouter_privacy.py` | High |
+| OpenRouter accepts `provider.data_collection` on `/messages` and `/chat/completions` | `https://openrouter.ai/openapi.json`, `ProviderPreferences` | Medium (documented, not observed) |
+| The four tool interception probes give the same output on 1.11.0 and 1.12.0 | `probes/run-probe.sh` | High |
+| chezmoi loosened existing `600` files to `644` without the `private_` attribute (present in J-005) | `tests/integration/models_merge.py` | High on macOS |
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |
@@ -197,7 +212,7 @@ Not tested: `bootstrap.ps1` on Windows (run only with PowerShell 7.7.1 on macOS)
 | `pi-web-access` | Many third-party search backends: privacy decision needed for sensitive data |
 | `/usage`, `/context`, `/clear` | Not slash commands; `/clear` is `/new`; footer and `/session` show usage and cost (documented) |
 | `files-widget` | Not found in the shipped docs or examples; unverified, needs its own look in Step 2.5 |
-| `data_collection: deny` | Schema-valid; real effect untested; silent no-op if the model id is mistyped |
+| `data_collection: deny` | Declared per model it is a silent no-op for a mistyped id, and it is never sent for Anthropic models: declared for the whole provider, plus an extension (section i). Real effect untested |
 | `skill-gate` | Needs extra checks (empty directory, JSON score) because SkillSpector fails open on an empty directory and its exit code does not cover the confirm band |
 | Pi version | Owner has 1.8.0, tested 1.11.0 |
 | `pi -p` | Needs closed stdin |

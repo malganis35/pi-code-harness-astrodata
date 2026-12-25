@@ -10,13 +10,17 @@ import sys
 from pathlib import Path
 
 GIT = shutil.which("git") or "git"
+CHEZMOI_TEMPLATE = "{{- /* chezmoi:modify-template */ -}}"
 
 
 def check_files(files: list[Path]) -> list[str]:
     problems: list[str] = []
     for file in files:
         try:
-            json.loads(file.read_text(encoding="utf-8"))
+            text = file.read_text(encoding="utf-8")
+            if text.startswith(CHEZMOI_TEMPLATE):
+                continue  # a chezmoi template that produces JSON, tested through chezmoi
+            json.loads(text)
         except (json.JSONDecodeError, UnicodeDecodeError) as exc:
             problems.append(f"{file}: invalid JSON ({exc})")
     return problems

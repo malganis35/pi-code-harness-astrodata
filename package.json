@@ -12,12 +12,21 @@
     "format:check": "biome format .",
     "lint": "biome lint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/ts/"
+    "test": "node --test 'tests/ts/**/*.test.ts'"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@earendil-works/pi-coding-agent": "1.11.0",
     "@types/node": "22.19.0",
     "typescript": "7.1.2"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/openrouter-privacy.ts"
+    ]
   }
 }

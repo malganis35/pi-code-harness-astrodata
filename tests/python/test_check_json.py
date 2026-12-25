@@ -25,3 +25,9 @@ def test_empty_file_is_invalid(tmp_path: Path) -> None:
     f = tmp_path / "empty.json"
     f.write_text("")
     assert cj.check_files([f]) != []
+
+
+def test_a_chezmoi_modify_template_is_not_read_as_json(tmp_path: Path) -> None:
+    template = tmp_path / "modify_x.json"
+    template.write_text(cj.CHEZMOI_TEMPLATE + "\n{{ .chezmoi.stdin }}\n")
+    assert cj.check_files([template]) == []

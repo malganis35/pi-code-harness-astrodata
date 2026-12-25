@@ -1,0 +1,33 @@
+# Models and the OpenRouter data restriction
+
+## What gets configured
+
+The bootstrap merges these keys into `~/.pi/agent/models.json`. A value you already set is kept.
+
+- **OpenRouter:** `compat.openRouterRouting.data_collection: "deny"` for the whole provider, so a mistyped model id cannot switch it off (per-model overrides are silently ignored for unknown ids).
+- **LM Studio:** only when you ask for it:
+
+  ```bash
+  PI_LMSTUDIO_MODEL=<id shown by LM Studio> PI_LMSTUDIO_CONTEXT=<loaded context length> ./bootstrap.sh
+  ```
+
+  `PI_LMSTUDIO_CONTEXT` must be the length the model is **loaded** with, not its maximum; LM Studio shows it in the model's load settings. `maxTokens` is a quarter of it, at most 16384. A small loaded context (8192, for example) leaves little room once Pi's instructions are in: load at least 32768.
+
+- **LM Studio from WSL:** `localhost` may not reach a server running on Windows. Pass `PI_LMSTUDIO_BASE_URL=http://<Windows host address>:1234/v1`; `ip route show default` in WSL usually shows that address. Not tested: no WSL machine was available.
+
+## Why there is also an extension
+
+Pi sends `openRouterRouting` only with the OpenAI Chat Completions protocol. OpenRouter's Anthropic models (25 of them on 2026-12-26) use the Messages protocol, where Pi drops it without a warning. `extensions/openrouter-privacy.ts` adds it for that protocol, including for compaction and summaries. `tests/integration/openrouter_privacy.py` runs the real Pi against a local fake server and fails if any request lacks the restriction.
+
+## Limits
+
+- **Set the account-wide setting too.** In [OpenRouter privacy settings](https://openrouter.ai/settings/privacy), disable providers that store or train on inputs. It is enforced by OpenRouter and covers every case below.
+- If the extension does not load (`pi -ne`, a load error, the package removed), Anthropic models are sent **without** the restriction.
+- Image and classifier models are not covered.
+- Another extension that calls the model libraries directly, without going through Pi, is not covered.
+- A `data_collection: "allow"` that you write in `models.json` is respected.
+- Verified: what Pi **sends**. Not verified: that OpenRouter **applies** it. That is stated by their API reference and needs a paid request to observe.
+
+## Keys
+
+No key is written to `models.json`. Use `/login` in Pi, or the `OPENROUTER_API_KEY` environment variable.

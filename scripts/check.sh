@@ -70,7 +70,7 @@ gitleaks_scan() {
 if want python; then
   stage "python: ruff format" uv run --quiet --locked ruff format --check .
   stage "python: ruff lint" uv run --quiet --locked ruff check .
-  stage "python: mypy" uv run --quiet --locked mypy scripts tests/python tests/smoke
+  stage "python: mypy" uv run --quiet --locked mypy scripts tests/python tests/smoke tests/integration
   FLOOR="$(uv run --quiet --locked python scripts/check_coverage_floor.py get python)"
   stage "python: pytest + coverage floor (${FLOOR}%)" \
     uv run --quiet --locked pytest -q --cov=scripts --cov-fail-under="${FLOOR}"
@@ -80,6 +80,8 @@ if want ts; then
   [[ -d node_modules ]] || npm ci --no-audit --no-fund
   stage "ts: biome format + lint" npx --no-install biome check --error-on-warnings .
   stage "ts: tsc --noEmit" npx --no-install tsc --noEmit
+  stage "privacy: every OpenRouter request carries the restriction" \
+    uv run --quiet --locked python tests/integration/openrouter_privacy.py
   if [[ "$(count_tracked 'tests/ts/*.test.ts')" -gt 0 ]]; then
     stage "ts: unit tests + coverage floor" ts_unit_tests
   else

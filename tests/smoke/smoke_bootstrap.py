@@ -18,6 +18,9 @@ import tempfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests" / "integration"))
+import models_merge  # noqa: E402
+
 PI_VERSION = "1.11.0"
 
 
@@ -105,6 +108,15 @@ def installed_pi(home: Path) -> list[str]:
     return [str(home / ".local" / "bin" / "pi")]
 
 
+def find_chezmoi(base: Path) -> str:
+    """The chezmoi on PATH, or the one the bootstrap just downloaded."""
+    found = shutil.which("chezmoi")
+    if found:
+        return found
+    name = "chezmoi.exe" if os.name == "nt" else "chezmoi"
+    return str(next(base.rglob(f"chezmoi-*/{name}")))
+
+
 def main(argv: list[str]) -> int:
     powershell = os.name == "nt" or "--ps1" in argv
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -131,6 +143,7 @@ def main(argv: list[str]) -> int:
         run(command(powershell, dry_run=False), env)
         changed = differences(before, installed_state(base))
         assert changed == [], f"second run changed: {changed[:20]}"
+        models_merge.main(find_chezmoi(base))
     print("smoke: bootstrap OK (dry run wrote nothing, second run changed nothing)")
     return 0
 

@@ -212,12 +212,14 @@ choose_chezmoi() {
   STAGING=""
 }
 
-# The files are "create only": an existing file is never modified.
+# create_ files are only written when absent; the modify_ one (models.json) adds missing keys.
 apply_configuration() {
   local file name
-  for file in "$ROOT"/home/private_dot_pi/private_agent/create_*; do
-    name="${file##*/create_}"
-    if [[ -e "$HOME/.pi/agent/$name" ]]; then
+  for file in "$ROOT"/home/private_dot_pi/private_agent/*; do
+    name="${file##*_private_}"
+    if [[ -e "$HOME/.pi/agent/$name" && "${file##*/}" == modify_* ]]; then
+      info "merge  ~/.pi/agent/$name (adds missing settings only)"
+    elif [[ -e "$HOME/.pi/agent/$name" ]]; then
       info "keep   ~/.pi/agent/$name (already exists)"
     else
       info "create ~/.pi/agent/$name"
@@ -248,6 +250,7 @@ next_steps() {
   info ""
   info "Done. Models need a key or a local server; this script never asks for or stores a key."
   info "  OpenRouter: run pi then /login, or export OPENROUTER_API_KEY in your shell."
+  info "  LM Studio: set PI_LMSTUDIO_MODEL and PI_LMSTUDIO_CONTEXT, then run this script again."
   case ":$PATH:" in
   *":$BIN_DIR:"*) ;;
   *) [[ "$PI_BIN" != "$LAUNCHER" ]] || info "  Add $BIN_DIR to your PATH to run: pi" ;;

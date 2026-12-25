@@ -25,13 +25,13 @@ def test_chezmoi_root_is_home() -> None:
     assert read(ROOT / ".chezmoiroot").strip() == "home"
 
 
-def test_every_agent_file_is_created_only_when_absent() -> None:
+def test_agent_files_are_private_and_never_overwritten() -> None:
     names = sorted(p.name for p in AGENT.iterdir())
     assert names == [
-        "create_AGENTS.md",
-        "create_mcp.json",
-        "create_models.json",
-        "create_settings.json",
+        "create_private_AGENTS.md",
+        "create_private_mcp.json",
+        "create_private_settings.json",
+        "modify_private_models.json",
     ]
 
 
