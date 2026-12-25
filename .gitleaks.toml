@@ -1,0 +1,15 @@
+title = "pi-code-harness gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Directories and lockfiles that are not authored here"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)\.tools/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)\.git/''',
+  '''package-lock\.json$''',
+  '''uv\.lock$''',
+]

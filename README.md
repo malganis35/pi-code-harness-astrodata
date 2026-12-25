@@ -28,8 +28,9 @@ Not available yet.
 Requirements: Git, Node.js 22.19 or later, [uv](https://docs.astral.sh/uv/), Bash (Git Bash on Windows).
 
 ```bash
-npm ci               # TypeScript tooling (pinned)
-scripts/check.sh     # the single quality entry point, same as CI
+git config core.hooksPath scripts/hooks   # journal rules checked at commit time
+npm ci                                    # TypeScript tooling (pinned)
+scripts/check.sh                          # the single quality entry point, same as CI
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the commit and journal rules.

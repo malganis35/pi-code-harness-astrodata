@@ -2,9 +2,13 @@
 
 Language: code, docs, commit messages and the journal in English. Talk to the owner in French.
 
+## Setup (once per clone)
+
+- `git config core.hooksPath scripts/hooks` then `npm ci`. The hook rejects a commit without `[J-NNN]` and exactly one new journal row.
+
 ## Commands
 
-- `scripts/check.sh` runs every check. Run it before each commit. CI runs the same script.
+- `scripts/check.sh` runs every check (groups: python ts shell data secrets journal). Run it before each commit. CI runs the same script.
 - `uv run pytest`, `uv run ruff check`, `uv run mypy` for Python only.
 - `npm ci` once, then `npx tsc --noEmit` and `npx biome check` for TypeScript only.
 

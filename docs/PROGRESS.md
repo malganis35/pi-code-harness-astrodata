@@ -6,10 +6,12 @@ Resume point for a new session. Update at every step.
 
 - **Step 0 - Discovery** (2026-12-25): findings in [verification.md](verification.md). No feature code. No Git repository yet (`git init` is Step 1.1), so Step 0 is not committed and has no journal row.
 
+- **Step 1.1 - in progress** (2026-12-25): skeleton and docs committed (J-001); quality checks and `scripts/check.sh` done (J-002); key wrapper and CI pipelines to come.
+
 ## Next
 
-- Wait for the owner's go after the Step 0 STOP gate.
-- Step 1.1: `git init`, skeleton, move `ARCHITECTURE.md` to `docs/architecture.md` and translate it to English, `CLAUDE.md`, `JOURNAL.md`, `scripts/check.sh`, both pipelines.
+- Step 1.1: finish the key wrapper commit and both CI pipelines.
+- Then Step 1.2 (bootstraps, chezmoi).
 
 ## Decisions from the owner (2026-12-25)
 

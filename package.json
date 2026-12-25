@@ -1,0 +1,23 @@
+{
+  "name": "pi-code-harness",
+  "version": "0.0.0",
+  "description": "A reproducible harness for the Pi coding agent",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "format:check": "biome format .",
+    "lint": "biome lint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/ts/"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@earendil-works/pi-coding-agent": "1.11.0",
+    "@types/node": "22.19.0",
+    "typescript": "7.1.2"
+  }
+}

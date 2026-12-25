@@ -18,6 +18,22 @@ None yet.
 | `pi-subagents` | 0.91.0 | MIT | Subagents | Not adopted: bundle cannot be reviewed by hand |
 | `@modelcontextprotocol/server-everything` | 2.5.0 | see its package | Test MCP server for verification probes only | Not redistributed |
 
-Development tools (run, never bundled): TypeScript, Biome, ruff, mypy, pytest, shellcheck, shfmt, gitleaks. Their versions are pinned in `package.json`, `pyproject.toml` and `scripts/check.sh`.
+## Development tools (run during checks, never bundled or redistributed)
+
+Versions are pinned in `package.json`, `pyproject.toml`, `scripts/check.sh` and `scripts/fetch-gitleaks.sh`. Licenses below come from each package's registry metadata, except gitleaks (read in its release archive) and ShellCheck (upstream project).
+
+| Tool | Pinned version | License | Notes |
+| --- | --- | --- | --- |
+| TypeScript | 7.1.2 | Apache-2.0 | |
+| Biome | 2.6.12 | MIT OR Apache-2.0 | Markdown is excluded: it widens table columns |
+| `@types/node` | 22.19.0 | MIT | |
+| ruff | 0.17.8 | MIT | |
+| mypy | 2.5.0 | MIT | |
+| pytest, pytest-cov | 9.2.0, 7.1.0 | MIT | |
+| yamllint | 1.38.0 | GPL-3.0-or-later | Run as a tool only; no code is copied or linked |
+| `shellcheck-py` (wraps ShellCheck) | 0.12.0.1 | MIT wrapper; ShellCheck itself is GPL-3.0 | Run as a tool only |
+| `shfmt-py` (wraps shfmt) | 4.3.0 (shfmt 3.15.0) | MIT AND BSD-3-Clause | |
+| `actionlint-py` | 1.7.12.25 | MIT | |
+| gitleaks | 8.30.1 | MIT | Downloaded by `scripts/fetch-gitleaks.sh` into `.tools/` (ignored by Git) after a SHA-256 check. The checksums were copied from the release's own checksums file, so this is trust on first use, not an independent signature |
 
 Details and evidence: [docs/verification.md](docs/verification.md).

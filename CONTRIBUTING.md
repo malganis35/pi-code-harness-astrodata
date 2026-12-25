@@ -13,6 +13,17 @@
 4. Update the docs, `docs/PROGRESS.md` and `JOURNAL.md`.
 5. Commit with `type(scope): summary [J-NNN]` (Conventional Commits).
 
+## Setup
+
+```bash
+git config core.hooksPath scripts/hooks   # commit-msg hook: subject format, [J-NNN], one journal row
+npm ci
+```
+
+`scripts/check.sh` runs everything. To run groups only: `scripts/check.sh python ts shell data secrets journal`. Set `CHECK_BASE=<ref>` to limit the journal check to `<ref>..HEAD` and to compare the coverage floor with that ref. Set `CI=1` to make a missing optional tool (for example `pwsh`) a failure instead of a warning.
+
+Coverage floors live in `coverage-floor.json`. They may be raised, never lowered; the check compares against the committed version.
+
 ## The journal
 
 `JOURNAL.md` is read by people who do not code. Each commit adds exactly one row, in the same commit, with the next sequential ID (`J-001`, `J-002`, ...). Use plain words, at most two short sentences per cell, and no file or function names. Status is `Done`, `Partial` or `Not tested`, and it must be honest. CI fails if a non-merge commit has no ID or no matching row.

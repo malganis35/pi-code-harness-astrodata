@@ -1,1 +1,1 @@
-[{"tool":"bash","args":{"command":"echo CONFIRMME-direct"}}]
+[{ "tool": "bash", "args": { "command": "echo CONFIRMME-direct" } }]

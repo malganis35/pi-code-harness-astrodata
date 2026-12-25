@@ -1,0 +1,38 @@
+[project]
+name = "pi-code-harness-tools"
+version = "0.0.0"
+description = "Quality checks and tooling for the pi-code-harness repository"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "ruff==0.17.8",
+  "mypy==2.5.0",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "yamllint==1.38.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "PT", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603", "S607"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "scripts"
+
+[tool.pytest.ini_options]
+pythonpath = ["scripts"]
+testpaths = ["tests/python"]
+addopts = "-ra --strict-markers"

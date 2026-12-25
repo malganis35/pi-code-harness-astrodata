@@ -1,1 +1,4 @@
-[{"tool":"bash","args":{"command":"echo direct-ok"}},{"tool":"bash","args":{"command":"echo BLOCKME-direct"}}]
+[
+  { "tool": "bash", "args": { "command": "echo direct-ok" } },
+  { "tool": "bash", "args": { "command": "echo BLOCKME-direct" } }
+]

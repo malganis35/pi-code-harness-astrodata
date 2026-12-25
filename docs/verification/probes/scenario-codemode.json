@@ -1,1 +1,8 @@
-[{"tool":"codemode","args":{"code":"const a = await tools.bash({command:'echo nested-ok'}); const m = 'BLOCK'+'ME'; const b = await tools.bash({command:'echo '+m+'-nested'}).then(r=>'NOT-BLOCKED:'+JSON.stringify(r)).catch(e=>'REJECTED: '+e.message); return JSON.stringify({a,b});"}}]
+[
+  {
+    "tool": "codemode",
+    "args": {
+      "code": "const a = await tools.bash({command:'echo nested-ok'}); const m = 'BLOCK'+'ME'; const b = await tools.bash({command:'echo '+m+'-nested'}).then(r=>'NOT-BLOCKED:'+JSON.stringify(r)).catch(e=>'REJECTED: '+e.message); return JSON.stringify({a,b});"
+    }
+  }
+]

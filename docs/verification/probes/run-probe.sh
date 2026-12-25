@@ -21,13 +21,14 @@ if [[ -n "${MCP_EVERYTHING_JS:-}" ]]; then
   printf '{"mcpServers":{"everything":{"command":"node","args":["%s","stdio"]}}}' "$MCP_EVERYTHING_JS" >"$T/agent/mcp.json"
 fi
 export HOME="$T/home" PI_CODING_AGENT_DIR="$T/agent" PI_OFFLINE=1 PROBE_LOG="$T/probe.log" FAKE_SCRIPT="$SCENARIO" PORT
-node "$HERE/fake-openai.mjs" >/dev/null & SRV=$!
+node "$HERE/fake-openai.mjs" >/dev/null &
+SRV=$!
 sleep 1
 cd "$T/work"
 # stdin MUST be closed (< /dev/null): with an open stdin, `pi -p` waits for input and hangs.
 if [[ "$MODE" == json ]]; then
-  timeout 60 "$PI_BIN" -p --mode json --no-session --model fake/fake -e "$HERE/probe.ts" "run it" </dev/null 2>&1 \
-    | python3 -c 'import sys,json
+  timeout 60 "$PI_BIN" -p --mode json --no-session --model fake/fake -e "$HERE/probe.ts" "run it" </dev/null 2>&1 |
+    python3 -c 'import sys,json
 for l in sys.stdin:
     try: e=json.loads(l)
     except Exception: continue
@@ -35,4 +36,5 @@ for l in sys.stdin:
 else
   timeout 60 "$PI_BIN" -p --no-session --model fake/fake -e "$HERE/probe.ts" "run it" </dev/null 2>&1 | tail -3
 fi
-echo "--- probe log:"; cut -c1-260 "$T/probe.log" 2>/dev/null || echo "(empty)"
+echo "--- probe log:"
+cut -c1-260 "$T/probe.log" 2>/dev/null || echo "(empty)"
