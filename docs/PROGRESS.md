@@ -8,9 +8,14 @@ Resume point for a new session. Update at every step.
 
 - **Step 1.1 - in progress** (2026-12-25): skeleton and docs committed (J-001); quality checks and `scripts/check.sh` done (J-002); key wrapper done (J-003); GitHub and GitLab pipelines written (J-004), not yet run.
 
+- **Step 1.2** (2026-12-25, J-005): `bootstrap.sh`, `bootstrap.ps1`, chezmoi source in `home/`, vendored Pi 1.11.0 lockfile, end-to-end test. Verified on macOS only; the Windows paths of `bootstrap.ps1` have never run.
+
 ## Next
 
-- Step 1.2: idempotent bootstraps and the chezmoi source. It must also add `scripts/lint-powershell.ps1` (called by `check.sh` for the Windows job) together with the first `.ps1` file.
+- Step 1.3: `models.json` templates for LM Studio and OpenRouter. The agent files are `create_` (never overwritten), so decide how template changes reach an existing install (for example a chezmoi `modify_` script that merges only our keys).
+- Before tagging a release: check `pi install git:...@<tag>`, including whether it installs the root `package.json` development dependencies.
+- For the Lot 1 manual checklist: run `bootstrap.ps1` on native Windows (PowerShell 5.1 and 7).
+- Pi 1.12.0 was released on 2026-12-25; 1.11.0 stays the tested and pinned version.
 - Remote repositories do not exist yet: the CI has never run. Needs the owner's approval to create them.
 
 ## Decisions from the owner (2026-12-25)
@@ -52,4 +57,6 @@ These are in the French architecture document but not in the mission steps. Deci
 
 ## Deviations from the mission prompt so far
 
-None. Findings that change the design are listed in [verification.md](verification.md#summary-of-deviations-from-architecturemd).
+- The bootstrap does not use the official Pi installers (they cannot pin a version) and does not install Git, Node.js or uv: it checks them and says where to get them.
+
+Findings that change the design are listed in [verification.md](verification.md#summary-of-deviations-from-architecturemd).

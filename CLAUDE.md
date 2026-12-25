@@ -8,8 +8,9 @@ Language: code, docs, commit messages and the journal in English. Talk to the ow
 
 ## Commands
 
-- `scripts/check.sh` runs every check (groups: python ts shell data secrets journal). Run it before each commit. CI runs the same script.
+- `scripts/check.sh` runs every check (groups: python ts shell powershell bootstrap data secrets journal). Run it before each commit. CI runs the same script.
 - `uv run pytest`, `uv run ruff check`, `uv run mypy` for Python only.
+- Update the pinned Pi: `uv run python scripts/vendor_pi_lock.py <version>`, then the version in both bootstraps.
 - `npm ci` once, then `npx tsc --noEmit` and `npx biome check` for TypeScript only.
 
 ## Non-negotiable rules

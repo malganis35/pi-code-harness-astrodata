@@ -172,6 +172,22 @@ Consequences for `skill-gate` (Step 2.1):
 4. `--no-llm` is static analysis only. The LLM mode with `SKILLSPECTOR_PROVIDER=openai_compatible`, `SKILLSPECTOR_COMPAT_BASE_URL` and `SKILLSPECTOR_COMPAT_API_KEY` is documented in the README ("Any OpenAI-compatible endpoint") but **was not run**: it needs LM Studio or a key. It would send skill content to the configured endpoint: local LM Studio keeps it on the machine, OpenRouter does not. Test only with approval.
 5. Pin by commit SHA, since upstream tags are alphabetically misleading and a tag can move.
 
+## h. Installation (Step 1.2)
+
+| Fact | Evidence | Confidence |
+| --- | --- | --- |
+| The official installers cannot install a chosen version: they always fetch `releases/latest` (1.12.0 on 2026-12-25) | Read in `https://pi.dev/install.sh` (`download_managed_install_artifacts`); `install.ps1` uses the same `/latest` URL. Not run | High for `install.sh`, Medium for `install.ps1` |
+| `pi.dev/api/installer/releases/<version>/` serves `package.json` and `package-lock.json` per release | Fetched for 1.11.0 | High |
+| That lockfile has no integrity hash for the 8 Pi packages; the release metadata has them. 80 hashes agree with our own `package-lock.json`, none differ | Comparison script output | High |
+| `npm ci --ignore-scripts` of the completed lockfile gives a working `pi` 1.11.0 | `tests/smoke/smoke_bootstrap.py` | High on macOS |
+| `pi install <local path>` twice leaves `settings.json` unchanged; `pi list` and `pi mcp list` exit 0 with an empty configuration | Same smoke test | High on macOS |
+| chezmoi `create_` files are never overwritten; `private_` directories become mode 700 | Run with chezmoi 2.75.0 on a temporary HOME | High on macOS |
+| chezmoi rewrites its state file on every run, so the bootstrap uses a throwaway one | First smoke run failed on it | High |
+
+Design consequence: the bootstrap does not call the official installers. It installs from the vendored lockfile, which pins the version and every dependency. Such an install is not the installer's "managed" layout, so `pi update` is not expected to update it (not tested): change the pin and run the bootstrap again.
+
+Not tested: `bootstrap.ps1` on Windows (run only with PowerShell 7.7.1 on macOS), Windows PowerShell 5.1, Linux, WSL, `pi install` of a git source.
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |

@@ -20,7 +20,7 @@ git config core.hooksPath scripts/hooks   # commit-msg hook: subject format, [J-
 npm ci
 ```
 
-`scripts/check.sh` runs everything. To run groups only: `scripts/check.sh python ts shell data secrets journal`. Set `CHECK_BASE=<ref>` to limit the journal check to `<ref>..HEAD` and to compare the coverage floor with that ref. Set `CI=1` to make a missing optional tool (for example `pwsh`) a failure instead of a warning.
+`scripts/check.sh` runs everything. To run groups only: `scripts/check.sh python ts shell powershell bootstrap data secrets journal` (`bootstrap` needs the network). Set `CHECK_BASE=<ref>` to limit the journal check to `<ref>..HEAD` and to compare the coverage floor with that ref. Set `CI=1` to make a missing optional tool (for example `pwsh`) a failure instead of a warning.
 
 Coverage floors live in `coverage-floor.json`. They may be raised, never lowered; the check compares against the committed version.
 

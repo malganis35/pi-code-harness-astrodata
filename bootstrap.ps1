@@ -1,0 +1,308 @@
+# Install and configure Pi on native Windows. Safe to run again.
+# macOS, WSL and Linux use bootstrap.sh. Works with Windows PowerShell 5.1 and PowerShell 7.
+[CmdletBinding()]
+param(
+    [switch]$DryRun,
+    [switch]$PinnedPi,
+    [string]$Package,
+    [switch]$Help,
+    [Parameter(ValueFromRemainingArguments = $true)]
+    [string[]]$Rest
+)
+
+$ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
+
+$PiVersion = "1.11.0"
+$NodeMin = "22.19.0"
+$ChezmoiVersion = "2.75.0"
+$ChezmoiSha256 = "ff4a64907b5070cc1015e1cd6f038e2b1241a44de9077ec6bf9524504e310870"
+$Marker = "managed by pi-code-harness"
+
+$Usage = @"
+Usage: .\bootstrap.ps1 [-DryRun] [-PinnedPi] [-Package SOURCE]
+
+  -DryRun          show what would be done; change nothing
+  -PinnedPi        use Pi $PiVersion even if a newer Pi is already installed
+  -Package SOURCE  Pi package to install (default: this clone). A git, URL or
+                   npm source must be pinned, e.g. git:github.com/owner/repo@v1.0.0
+
+Environment:
+  PI_HARNESS_DATA_DIR  where Pi and tools are kept (default: %LOCALAPPDATA%\pi-code-harness)
+  PI_HARNESS_BIN_DIR   where the pi command is written (default: ~\.local\bin)
+"@
+
+function Write-Info([string]$Message) { [Console]::Out.WriteLine($Message) }
+function Write-Note([string]$Message) { [Console]::Error.WriteLine("warning: $Message") }
+function Exit-Bootstrap([string]$Message, [int]$Code = 1) {
+    [Console]::Error.WriteLine("error: $Message")
+    exit $Code
+}
+
+function Find-Tool([string]$Name) {
+    $found = Get-Command -Name $Name -CommandType Application -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if ($found) { return $found.Source }
+    return $null
+}
+
+# First line printed by "<program> --version". Errors are not fatal here.
+function Get-VersionText([string]$Program) {
+    $ErrorActionPreference = "Continue"
+    $env:PI_OFFLINE, $previous = "1", $env:PI_OFFLINE
+    try { $line = $null | & $Program --version 2>&1 | Select-Object -First 1 }
+    finally { $env:PI_OFFLINE = $previous }
+    return "$line".Trim()
+}
+
+function Test-VersionAtLeast([string]$Version, [string]$Minimum) {
+    $parsed = $null
+    $number = ($Version.TrimStart("v") -split "-")[0]
+    if (-not [version]::TryParse($number, [ref]$parsed)) { return $false }
+    return $parsed -ge [version]$Minimum
+}
+
+function Test-PinnedSource([string]$Source) {
+    if ($Source -match "^(git:|git://|ssh://|https?://)") { return $Source -match "/[^/@]+@[^/]+$" }
+    if ($Source -match "^npm:") { return $Source -match "[^:/]@[0-9]" }
+    return $true
+}
+
+function Assert-Prerequisite {
+    $missing = @()
+    if (-not (Find-Tool "git")) { $missing += "git: https://git-scm.com/download/win" }
+    $nodeVersion = ""
+    if (Find-Tool "node") { $nodeVersion = (Get-VersionText (Find-Tool "node")).TrimStart("v") }
+    if (-not (Test-VersionAtLeast $nodeVersion $NodeMin) -or -not (Find-Tool $NpmName)) {
+        $found = if ($nodeVersion) { $nodeVersion } else { "none" }
+        $missing += "Node.js $NodeMin or later with npm (found: $found): https://nodejs.org/en/download"
+    }
+    if (-not (Find-Tool "uv")) { $missing += "uv: https://docs.astral.sh/uv/getting-started/installation/" }
+    if ($missing.Count) {
+        Exit-Bootstrap ("install these first, then run this script again:`n  - " + ($missing -join "`n  - "))
+    }
+}
+
+function Test-OurFile([string]$Path) {
+    return [bool](Select-String -LiteralPath $Path -SimpleMatch $Marker -Quiet -ErrorAction SilentlyContinue)
+}
+
+# First pi on PATH that is not one of our launchers.
+function Find-OtherPi {
+    $names = if ($OnWindows) { @("pi.cmd", "pi.exe", "pi.ps1") } else { @("pi") }
+    foreach ($dir in ($env:PATH -split [IO.Path]::PathSeparator)) {
+        if (-not $dir) { continue }
+        foreach ($name in $names) {
+            $candidate = Join-Path $dir $name
+            if (-not (Test-Path -LiteralPath $candidate -PathType Leaf)) { continue }
+            if ($Launchers -contains $candidate -and (Test-OurFile $candidate)) { continue }
+            return $candidate
+        }
+    }
+    return $null
+}
+
+# Launcher path and content pairs. Windows gets pi.cmd plus a shim for Git Bash.
+function Get-LauncherContent {
+    if (-not $OnWindows) {
+        $target = Join-Path $ReleaseDir "node_modules/.bin/pi"
+        return @{ $Launchers[0] = "#!/bin/sh`n# $Marker`nexec `"$target`" `"`$@`"`n" }
+    }
+    $target = Join-Path $ReleaseDir "node_modules\.bin\pi.cmd"
+    # Keep the variable instead of the profile path: cmd.exe would garble accented user names.
+    if ($env:LOCALAPPDATA -and $target.StartsWith($env:LOCALAPPDATA, [StringComparison]::OrdinalIgnoreCase)) {
+        $target = "%LOCALAPPDATA%" + $target.Substring($env:LOCALAPPDATA.Length)
+    }
+    return @{
+        $Launchers[0] = "@echo off`r`nrem $Marker`r`n`"$target`" %*`r`n"
+        $Launchers[1] = "#!/bin/sh`n# $Marker`nexec `"`$(dirname `"`$0`")/pi.cmd`" `"`$@`"`n"
+    }
+}
+
+function Save-Launcher {
+    $content = Get-LauncherContent
+    foreach ($path in $content.Keys) {
+        if ((Test-Path -LiteralPath $path) -and [IO.File]::ReadAllText($path) -ceq $content[$path]) { continue }
+        if ($DryRun) {
+            Write-Info "would write the pi command to $path"
+            continue
+        }
+        $null = New-Item -ItemType Directory -Force -Path $BinDir
+        [IO.File]::WriteAllText($path, $content[$path])
+        if (-not $OnWindows) { & chmod 755 $path }
+    }
+}
+
+function Add-PinnedPi {
+    $exe = Join-Path $ReleaseDir "node_modules/.bin/$PiName"
+    if (Test-Path -LiteralPath $exe) {
+        Write-Info "Pi $PiVersion already installed in $ReleaseDir"
+        return
+    }
+    if ($DryRun) {
+        Write-Info "would install Pi $PiVersion from the locked dependency list into $ReleaseDir"
+        return
+    }
+    Write-Info "installing Pi $PiVersion into $ReleaseDir"
+    $staging = Join-Path $DataDir "pi/staging-$PID"
+    try {
+        $null = New-Item -ItemType Directory -Force -Path $staging
+        Copy-Item -Path (Join-Path $PSScriptRoot "vendor/pi/package*.json") -Destination $staging
+        Push-Location $staging
+        try {
+            # --min-release-age=0: the versions are fixed by the lockfile.
+            $null | & $NpmName ci --ignore-scripts --omit=dev --include=optional --min-release-age=0 --no-audit --no-fund
+            if ($LASTEXITCODE) { Exit-Bootstrap "npm ci failed (exit $LASTEXITCODE)" }
+        }
+        finally { Pop-Location }
+        $version = Get-VersionText (Join-Path $staging "node_modules/.bin/$PiName")
+        if ($version -ne $PiVersion) { Exit-Bootstrap "installed Pi reports '$version', expected $PiVersion" }
+        if (Test-Path -LiteralPath $ReleaseDir) { Remove-Item -Recurse -Force -LiteralPath $ReleaseDir }
+        Move-Item -LiteralPath $staging -Destination $ReleaseDir
+    }
+    finally {
+        if (Test-Path -LiteralPath $staging) { Remove-Item -Recurse -Force -LiteralPath $staging }
+    }
+}
+
+# Keeps a recent enough Pi, otherwise installs the pinned one. Returns the pi to use.
+function Resolve-Pi([bool]$UsePinned) {
+    $other = Find-OtherPi
+    $version = ""
+    if ($other) { $version = Get-VersionText $other }
+    if (-not $UsePinned -and (Test-VersionAtLeast $version $PiVersion)) {
+        Write-Info "Pi $version found at ${other}: kept"
+        if ($version -ne $PiVersion) {
+            Write-Note "Pi $version is newer than the tested $PiVersion; use -PinnedPi to stay on the tested version"
+        }
+        $script:PiBin = $other
+        return
+    }
+    foreach ($path in $Launchers) {
+        if ((Test-Path -LiteralPath $path) -and -not (Test-OurFile $path)) {
+            Exit-Bootstrap "$path exists and was not written by this script. Update or remove that Pi, or set PI_HARNESS_BIN_DIR to another folder."
+        }
+    }
+    if ($other) {
+        $shown = if ($version) { $version } else { "unknown version" }
+        Write-Note "another Pi ($shown) stays at $other; put $BinDir before it on PATH to use Pi $PiVersion"
+    }
+    Add-PinnedPi
+    Save-Launcher
+    $script:PiBin = $Launchers[0]
+}
+
+# An installed chezmoi, or the pinned release after a checksum check.
+function Resolve-Chezmoi {
+    $installed = Find-Tool "chezmoi"
+    if ($installed) { return $installed }
+    if (-not $OnWindows) { Exit-Bootstrap "chezmoi not found; on macOS and Linux use bootstrap.sh" }
+    $dest = Join-Path $DataDir "tools/chezmoi-$ChezmoiVersion"
+    $exe = Join-Path $dest "chezmoi.exe"
+    if (Test-Path -LiteralPath $exe) { return $exe }
+    if ($DryRun) {
+        [Console]::Out.WriteLine("would download chezmoi $ChezmoiVersion (checksum verified) into $dest")
+        return $exe
+    }
+    $asset = "chezmoi_${ChezmoiVersion}_windows_amd64.zip"
+    $staging = Join-Path $DataDir "tools/staging-$PID"
+    try {
+        $null = New-Item -ItemType Directory -Force -Path $staging, $dest
+        $zip = Join-Path $staging $asset
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -UseBasicParsing -OutFile $zip -Uri "https://github.com/twpayne/chezmoi/releases/download/v$ChezmoiVersion/$asset"
+        if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -ne $ChezmoiSha256) {
+            Exit-Bootstrap "checksum mismatch for $asset"
+        }
+        Expand-Archive -LiteralPath $zip -DestinationPath $staging
+        Move-Item -LiteralPath (Join-Path $staging "chezmoi.exe") -Destination $exe
+    }
+    finally {
+        if (Test-Path -LiteralPath $staging) { Remove-Item -Recurse -Force -LiteralPath $staging }
+    }
+    return $exe
+}
+
+# The files are "create only": an existing file is never modified.
+function Publish-Configuration([string]$Chezmoi) {
+    foreach ($file in (Get-ChildItem -Path (Join-Path $PSScriptRoot "home/private_dot_pi/private_agent/create_*"))) {
+        $name = $file.Name.Substring("create_".Length)
+        if (Test-Path -LiteralPath (Join-Path $HomeDir ".pi/agent/$name")) {
+            Write-Info "keep   ~/.pi/agent/$name (already exists)"
+        }
+        else { Write-Info "create ~/.pi/agent/$name" }
+    }
+    if ($DryRun) { return }
+    # Throwaway config and state: an existing chezmoi setup of yours is not touched.
+    $scratch = Join-Path ([IO.Path]::GetTempPath()) "pi-code-harness-$PID"
+    try {
+        $null = New-Item -ItemType Directory -Force -Path $scratch
+        $config = Join-Path $scratch "chezmoi.toml"
+        $null = New-Item -ItemType File -Force -Path $config
+        $null | & $Chezmoi apply --source $PSScriptRoot --destination $HomeDir --config $config `
+            --persistent-state (Join-Path $scratch "state.boltdb") --cache (Join-Path $scratch "cache") --no-tty
+        if ($LASTEXITCODE) { Exit-Bootstrap "chezmoi apply failed (exit $LASTEXITCODE)" }
+    }
+    finally {
+        if (Test-Path -LiteralPath $scratch) { Remove-Item -Recurse -Force -LiteralPath $scratch }
+    }
+}
+
+function Add-Package {
+    if ($DryRun) {
+        Write-Info "would run: pi install $Package, then pi list and pi mcp list"
+        return
+    }
+    foreach ($arguments in @(@("install", $Package), @("list"), @("mcp", "list"))) {
+        $null | & $PiBin @arguments
+        if ($LASTEXITCODE) { Exit-Bootstrap "pi $($arguments -join ' ') failed (exit $LASTEXITCODE)" }
+    }
+}
+
+if ($Help) {
+    Write-Info $Usage
+    exit 0
+}
+if ($Rest) { Exit-Bootstrap "unknown option: $($Rest -join ' ')`n$Usage" 64 }
+if (-not $Package) { $Package = $PSScriptRoot }
+if (-not (Test-PinnedSource $Package)) {
+    Exit-Bootstrap "package source is not pinned, add @<tag, commit or version>: $Package" 64
+}
+
+$OnWindows = $env:OS -eq "Windows_NT"
+$HomeDir = if ($OnWindows) { $env:USERPROFILE } else { $env:HOME }
+$NpmName = if ($OnWindows) { "npm.cmd" } else { "npm" }
+$PiName = if ($OnWindows) { "pi.cmd" } else { "pi" }
+$DataDir = if ($env:PI_HARNESS_DATA_DIR) { $env:PI_HARNESS_DATA_DIR }
+elseif ($OnWindows) { Join-Path $env:LOCALAPPDATA "pi-code-harness" }
+elseif ($env:XDG_DATA_HOME) { Join-Path $env:XDG_DATA_HOME "pi-code-harness" }
+else { Join-Path $HomeDir ".local/share/pi-code-harness" }
+$BinDir = if ($env:PI_HARNESS_BIN_DIR) { $env:PI_HARNESS_BIN_DIR } else { Join-Path $HomeDir ".local/bin" }
+$Launchers = @(Join-Path $BinDir $PiName)
+if ($OnWindows) { $Launchers += Join-Path $BinDir "pi" }
+$ReleaseDir = Join-Path $DataDir "pi/$PiVersion"
+$PiBin = $null
+
+$agentDir = Join-Path $HomeDir ".pi/agent"
+if ($env:PI_CODING_AGENT_DIR -and
+    [IO.Path]::GetFullPath($env:PI_CODING_AGENT_DIR).TrimEnd("\", "/") -ne [IO.Path]::GetFullPath($agentDir)) {
+    Exit-Bootstrap "PI_CODING_AGENT_DIR points to $($env:PI_CODING_AGENT_DIR); this script only configures ~/.pi/agent. Unset it and run again."
+}
+
+Assert-Prerequisite
+Resolve-Pi -UsePinned $PinnedPi
+$chezmoi = Resolve-Chezmoi
+Publish-Configuration $chezmoi
+Add-Package
+
+if ($DryRun) {
+    Write-Info "dry run: nothing was changed"
+    exit 0
+}
+Write-Info ""
+Write-Info "Done. Models need a key or a local server; this script never asks for or stores a key."
+Write-Info "  OpenRouter: run pi then /login, or set OPENROUTER_API_KEY in your environment."
+if ($PiBin -eq $Launchers[0] -and ($env:PATH -split [IO.Path]::PathSeparator) -notcontains $BinDir) {
+    Write-Info "  Add $BinDir to your PATH to run: pi"
+}
+exit 0

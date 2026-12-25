@@ -7,6 +7,7 @@
       "!**/.venv",
       "!**/.tools",
       "!package-lock.json",
+      "!vendor",
       "!**/*.md"
     ]
   },

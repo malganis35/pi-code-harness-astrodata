@@ -4,7 +4,8 @@
 #   scripts/check.sh              run every stage
 #   scripts/check.sh python ts    run only the named groups
 #
-# Groups: python  ts  shell  powershell  data  secrets  journal
+# Groups: python  ts  shell  powershell  bootstrap  data  secrets  journal
+# The bootstrap group installs Pi for real in a temporary HOME: it needs the network.
 # Environment:
 #   CHECK_BASE  git ref; journal and coverage-floor checks compare against it (CI sets it)
 #   CI          when set, a missing optional tool is a failure instead of a warning
@@ -69,7 +70,7 @@ gitleaks_scan() {
 if want python; then
   stage "python: ruff format" uv run --quiet --locked ruff format --check .
   stage "python: ruff lint" uv run --quiet --locked ruff check .
-  stage "python: mypy" uv run --quiet --locked mypy scripts tests/python
+  stage "python: mypy" uv run --quiet --locked mypy scripts tests/python tests/smoke
   FLOOR="$(uv run --quiet --locked python scripts/check_coverage_floor.py get python)"
   stage "python: pytest + coverage floor (${FLOOR}%)" \
     uv run --quiet --locked pytest -q --cov=scripts --cov-fail-under="${FLOOR}"
@@ -96,6 +97,11 @@ fi
 
 if want powershell && [[ "$(count_tracked '*.ps1')" -gt 0 ]]; then
   stage "powershell: PSScriptAnalyzer" powershell_lint
+fi
+
+if want bootstrap; then
+  stage "bootstrap: install twice in a temporary HOME" \
+    uv run --quiet --locked python tests/smoke/smoke_bootstrap.py
 fi
 
 if want data; then

@@ -8,6 +8,8 @@ variables:
   GIT_DEPTH: "0"
   CI: "1"
   UV_VERSION: "0.12.5"
+  PWSH_VERSION: "7.7.1"
+  PWSH_SHA256: "a65a8c81e51dbc4d4f492c737b0a0c635444107748bfb470b04819932dde79eb"
 
 workflow:
   rules:
@@ -21,6 +23,12 @@ check:
     - python3 -m venv /tmp/uv-venv
     - /tmp/uv-venv/bin/pip install --quiet "uv==${UV_VERSION}"
     - export PATH="/tmp/uv-venv/bin:$PATH"
+    - |
+      curl -fsSL --retry 3 -o /tmp/pwsh.tgz \
+        "https://github.com/PowerShell/PowerShell/releases/download/v${PWSH_VERSION}/powershell-${PWSH_VERSION}-linux-x64.tar.gz"
+      echo "${PWSH_SHA256}  /tmp/pwsh.tgz" | sha256sum --check
+      mkdir -p /tmp/pwsh && tar -xzf /tmp/pwsh.tgz -C /tmp/pwsh && chmod +x /tmp/pwsh/pwsh
+      export PATH="/tmp/pwsh:$PATH"
     - |
       if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
         git fetch --quiet origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"

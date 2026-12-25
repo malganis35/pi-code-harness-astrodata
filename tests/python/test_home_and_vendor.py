@@ -1,0 +1,64 @@
+"""The chezmoi source, the vendored Pi lockfile and the pins shared by both bootstraps."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+AGENT = ROOT / "home" / "private_dot_pi" / "private_agent"
+VENDOR = ROOT / "vendor" / "pi"
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def pin(script: str, pattern: str) -> str:
+    match = re.search(pattern, read(ROOT / script), re.MULTILINE)
+    assert match, f"{pattern} not found in {script}"
+    return match.group(1)
+
+
+def test_chezmoi_root_is_home() -> None:
+    assert read(ROOT / ".chezmoiroot").strip() == "home"
+
+
+def test_every_agent_file_is_created_only_when_absent() -> None:
+    names = sorted(p.name for p in AGENT.iterdir())
+    assert names == [
+        "create_AGENTS.md",
+        "create_mcp.json",
+        "create_models.json",
+        "create_settings.json",
+    ]
+
+
+def test_both_bootstraps_pin_the_same_versions() -> None:
+    assert pin("bootstrap.sh", r'^PI_VERSION="([^"]+)"') == pin(
+        "bootstrap.ps1", r'^\$PiVersion = "([^"]+)"'
+    )
+    assert pin("bootstrap.sh", r'^CHEZMOI_VERSION="([^"]+)"') == pin(
+        "bootstrap.ps1", r'^\$ChezmoiVersion = "([^"]+)"'
+    )
+
+
+def test_vendored_lockfile_matches_the_pinned_version() -> None:
+    version = pin("bootstrap.sh", r'^PI_VERSION="([^"]+)"')
+    manifest = json.loads(read(VENDOR / "package.json"))
+    assert manifest["dependencies"] == {"@earendil-works/pi-coding-agent": version}
+    packages = json.loads(read(VENDOR / "package-lock.json"))["packages"]
+    assert packages["node_modules/@earendil-works/pi-coding-agent"]["version"] == version
+
+
+def test_every_locked_package_has_an_integrity_hash() -> None:
+    packages = json.loads(read(VENDOR / "package-lock.json"))["packages"]
+    missing = [
+        name
+        for name, entry in packages.items()
+        if name and not entry.get("integrity", "").startswith("sha512-")
+    ]
+    assert missing == []
+    hosts = {entry["resolved"].split("/")[2] for name, entry in packages.items() if name}
+    assert hosts == {"registry.npmjs.org"}

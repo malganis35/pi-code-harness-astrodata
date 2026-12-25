@@ -2,7 +2,7 @@
 
 A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository installs and configures Pi the same way on macOS, WSL/Linux and native Windows, for Python data and AI development and for teaching.
 
-> **Status: under construction.** Nothing is installable yet. Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, in [JOURNAL.md](JOURNAL.md).
+> **Status: under construction.** The bootstrap installs Pi and an empty starting configuration; no extension, skill or model setup exists yet. Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, in [JOURNAL.md](JOURNAL.md).
 
 ## What it will provide
 
@@ -13,15 +13,43 @@ A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository i
 
 ## Install
 
-Not available yet (planned for Step 1.2). The target is one bootstrap script per platform: `bootstrap.sh` (macOS, WSL, Linux) and `bootstrap.ps1` (native Windows).
+Install these first: Git (Git for Windows on Windows), Node.js 22.19 or later, [uv](https://docs.astral.sh/uv/). Then clone this repository and run:
+
+```bash
+./bootstrap.sh --dry-run     # macOS, WSL, Linux: shows what would happen
+./bootstrap.sh
+```
+
+```powershell
+.\bootstrap.ps1 -DryRun      # native Windows (never run on a real Windows machine yet)
+.\bootstrap.ps1
+```
+
+If Windows refuses to run the script, use `powershell -ExecutionPolicy Bypass -File .\bootstrap.ps1`.
+
+What it does, in order:
+
+1. Checks the prerequisites above. It does not install them.
+2. Keeps a Pi 1.11.0 or later that is already on `PATH`. Otherwise it installs Pi 1.11.0 from the locked list in [vendor/pi](vendor/pi) and writes the command to `~/.local/bin`. `--pinned-pi` (`-PinnedPi`) always uses 1.11.0.
+3. Uses your chezmoi, or downloads a pinned one after a checksum check.
+4. Creates `settings.json`, `models.json`, `mcp.json` and `AGENTS.md` in `~/.pi/agent` **only if they do not exist**. It also restricts `~/.pi` and `~/.pi/agent` to your user (macOS, Linux).
+5. Runs `pi install`, `pi list` and `pi mcp list`.
+
+Running it again is safe. It never asks for or stores a key.
+
+**If you already have an older Pi in `~/.local/bin`** (the official installer puts a link there), the script stops instead of replacing it. Either update that Pi (`pi update`, which installs the latest release, not necessarily a tested one), or set `PI_HARNESS_BIN_DIR` to another folder and put that folder first on `PATH`.
+
+The package is installed from your clone, so keep the folder. Once a tagged release is published, `--package git:<host>/<owner>/pi-code-harness@<tag>` installs that instead.
 
 ## First use
 
-Not available yet.
+Run `pi`, then `/login` to add a model provider. Provider templates come in a later step.
 
 ## Uninstall
 
-Not available yet.
+1. `pi remove <path of your clone>` (see `pi list`).
+2. If the script installed Pi: delete `~/.local/bin/pi` (`pi.cmd` and `pi` on Windows) and the folder `~/.local/share/pi-code-harness` (`%LOCALAPPDATA%\pi-code-harness` on Windows).
+3. The files in `~/.pi/agent` are yours; delete them only if you want to.
 
 ## Development
 

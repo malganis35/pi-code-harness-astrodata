@@ -4,13 +4,18 @@ Rule: before reusing any third-party code (including skill-creator), read its li
 
 ## Code copied into this repository
 
-None yet.
+No source code. One generated file set:
+
+| Files | Origin | License |
+| --- | --- | --- |
+| `vendor/pi/package.json`, `vendor/pi/package-lock.json` | Published by the Pi project for its installer (`pi.dev/api/installer/releases/1.11.0`, source commit `968e93846beaa5c881d32ed95dd8b7be072e323f`). Integrity hashes of Pi's own packages added from the same release metadata | MIT (Pi) |
 
 ## Components used or evaluated (not copied)
 
 | Component | Version | License | Use | Status |
 | --- | --- | --- | --- | --- |
 | `@earendil-works/pi-coding-agent` (Pi) | 1.11.0 | MIT | The agent this harness configures | Used; minimum supported version |
+| chezmoi | 2.75.0 | MIT | Applies the configuration; downloaded by the bootstrap after a SHA-256 check if not already installed | Used |
 | SkillSpector (NVIDIA) | v2.14.0, commit `507556b02a3025923859f9e6bc3b539d46ef8c4e` | Apache-2.0 | Skill scanner, run as a tool (Step 2.1) | Evaluated in Step 0 |
 | `pi-rewind` | 0.5.1 | MIT | Candidate for `/rewind` (Step 1.6) | Candidate; reviewed from its tarball only |
 | `pi-workspace-history` | 0.5.4 | MIT | Fallback for `/rewind` | Candidate |
@@ -34,6 +39,8 @@ Versions are pinned in `package.json`, `pyproject.toml`, `scripts/check.sh` and 
 | `shellcheck-py` (wraps ShellCheck) | 0.12.0.1 | MIT wrapper; ShellCheck itself is GPL-3.0 | Run as a tool only |
 | `shfmt-py` (wraps shfmt) | 4.3.0 (shfmt 3.15.0) | MIT AND BSD-3-Clause | |
 | `actionlint-py` | 1.7.12.25 | MIT | |
+| PSScriptAnalyzer | 1.25.0 | MIT | Saved from the PowerShell Gallery into `.tools/`; pinned by version, no checksum of our own |
+| PowerShell | 7.7.1 | MIT | GitLab job only; downloaded after a SHA-256 check |
 | gitleaks | 8.30.1 | MIT | Downloaded by `scripts/fetch-gitleaks.sh` into `.tools/` (ignored by Git) after a SHA-256 check. The checksums were copied from the release's own checksums file, so this is trust on first use, not an independent signature |
 
 Details and evidence: [docs/verification.md](docs/verification.md).
