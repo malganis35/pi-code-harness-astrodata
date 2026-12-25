@@ -8,13 +8,13 @@ No source code. One generated file set:
 
 | Files | Origin | License |
 | --- | --- | --- |
-| `vendor/pi/package.json`, `vendor/pi/package-lock.json` | Published by the Pi project for its installer (`pi.dev/api/installer/releases/1.11.0`, source commit `968e93846beaa5c881d32ed95dd8b7be072e323f`). Integrity hashes of Pi's own packages added from the same release metadata | MIT (Pi) |
+| `vendor/pi/package.json`, `vendor/pi/package-lock.json` | Published by the Pi project for its installer (`pi.dev/api/installer/releases/1.12.0`, source commit `145f6b3a1f9239e82e587ad60a17290227ae1b55`). Integrity hashes of Pi's own packages added from the same release metadata | MIT (Pi) |
 
 ## Components used or evaluated (not copied)
 
 | Component | Version | License | Use | Status |
 | --- | --- | --- | --- | --- |
-| `@earendil-works/pi-coding-agent` (Pi) | 1.11.0 | MIT | The agent this harness configures | Used; minimum supported version |
+| `@earendil-works/pi-coding-agent` (Pi) | 1.12.0 | MIT | The agent this harness configures | Used; minimum supported version |
 | chezmoi | 2.75.0 | MIT | Applies the configuration; downloaded by the bootstrap after a SHA-256 check if not already installed | Used |
 | SkillSpector (NVIDIA) | v2.14.0, commit `507556b02a3025923859f9e6bc3b539d46ef8c4e` | Apache-2.0 | Skill scanner, run as a tool (Step 2.1) | Evaluated in Step 0 |
 | `pi-rewind` | 0.5.1 | MIT | Candidate for `/rewind` (Step 1.6) | Candidate; reviewed from its tarball only |

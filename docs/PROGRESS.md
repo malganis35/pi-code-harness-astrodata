@@ -15,7 +15,6 @@ Resume point for a new session. Update at every step.
 
 - Step 1.4: the `guard` extension.
 - With the owner's approval: one real request per provider, to see OpenRouter apply `data_collection` (announce the cost first).
-- Owner decision: raise the pinned Pi to 1.12.0? The owner's Pi is now 1.12.0; only the probes and the privacy test ran on it.
 - Before tagging a release: check `pi install git:...@<tag>`, including whether it installs the root `package.json` development dependencies.
 - For the Lot 1 manual checklist: run `bootstrap.ps1` on native Windows (PowerShell 5.1 and 7).
 - Remote repositories do not exist yet: the CI has never run. Needs the owner's approval to create them.
@@ -26,7 +25,7 @@ Resume point for a new session. Update at every step.
 | --- | --- |
 | License | MIT |
 | Repository name | `pi-code-harness`. Git identity: the one already configured locally, never written into files |
-| Minimum Pi version | 1.11.0 (the only tested version); the bootstrap pins it |
+| Minimum Pi version | 1.12.0 since 2026-12-26 (was 1.11.0); the bootstrap pins it |
 | `pi-web-access` | Deferred: not installed by default; code review and provider restriction in Step 2.4 before any decision |
 | Live model calls | Local (LM Studio) and OpenRouter allowed with a spend-capped key that the owner supplies. Announce the expected cost before each run; never write the key anywhere |
 | CI systems | GitHub hosted runners (Linux, macOS, Windows). GitLab: Linux only; document the difference |

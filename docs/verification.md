@@ -203,6 +203,10 @@ All run on 2026-12-26 with a fake local server and a fake key: no model was call
 | The four tool interception probes give the same output on 1.11.0 and 1.12.0 | `probes/run-probe.sh` | High |
 | chezmoi loosened existing `600` files to `644` without the `private_` attribute (present in J-005) | `tests/integration/models_merge.py` | High on macOS |
 
+## j. Move to Pi 1.12.0 (2026-12-26)
+
+The pin moved from 1.11.0 to 1.12.0, the owner's version. On 1.12.0: the whole `scripts/check.sh` passes, the four interception probes give the same output as on 1.11.0, and the 80 lockfile hashes shared with our `package-lock.json` agree. Sections a to i keep the version they were observed on.
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |

@@ -26,7 +26,7 @@ PS_OPTIONS = {
     "--pinned-pi": "-PinnedPi",
     "--package": "-Package",
 }
-PIN = "1.11.0"
+PIN = "1.12.0"
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="the fake tools are shell scripts")
 
@@ -201,16 +201,16 @@ def test_second_run_does_not_reinstall_pi(box: Sandbox) -> None:
 
 
 def test_new_enough_pi_is_kept(box: Sandbox) -> None:
-    write_exe(box.bin / "pi", FAKE_PI.replace("{version}", "1.12.0"))
+    write_exe(box.bin / "pi", FAKE_PI.replace("{version}", "1.13.0"))
     result = box.run()
     assert result.returncode == 0, result.stderr
     assert "npm ci" not in box.calls()
     assert not box.launcher.exists()
-    assert "1.12.0" in result.stderr
+    assert "1.13.0" in result.stderr
 
 
 def test_pinned_pi_ignores_other_installations(box: Sandbox) -> None:
-    write_exe(box.bin / "pi", FAKE_PI.replace("{version}", "1.12.0"))
+    write_exe(box.bin / "pi", FAKE_PI.replace("{version}", "1.13.0"))
     result = box.run("--pinned-pi")
     assert result.returncode == 0, result.stderr
     assert "npm ci" in box.calls()
@@ -235,7 +235,7 @@ def test_foreign_file_at_launcher_path_is_not_replaced(box: Sandbox) -> None:
 
 
 def test_new_enough_pi_at_launcher_path_is_kept(box: Sandbox) -> None:
-    write_exe(box.launcher, FAKE_PI.replace("{version}", "1.12.0"))
+    write_exe(box.launcher, FAKE_PI.replace("{version}", "1.13.0"))
     content = box.launcher.read_text()
     result = box.run(PATH=f"{box.launcher.parent}:{box.bin}")
     assert result.returncode == 0, result.stderr

@@ -30,7 +30,7 @@ If Windows refuses to run the script, use `powershell -ExecutionPolicy Bypass -F
 What it does, in order:
 
 1. Checks the prerequisites above. It does not install them.
-2. Keeps a Pi 1.11.0 or later that is already on `PATH`. Otherwise it installs Pi 1.11.0 from the locked list in [vendor/pi](vendor/pi) and writes the command to `~/.local/bin`. `--pinned-pi` (`-PinnedPi`) always uses 1.11.0.
+2. Keeps a Pi 1.12.0 or later that is already on `PATH`. Otherwise it installs Pi 1.12.0 from the locked list in [vendor/pi](vendor/pi) and writes the command to `~/.local/bin`. `--pinned-pi` (`-PinnedPi`) always uses 1.12.0.
 3. Uses your chezmoi, or downloads a pinned one after a checksum check.
 4. Creates `settings.json`, `mcp.json` and `AGENTS.md` in `~/.pi/agent` **only if they do not exist**, and adds missing keys to `models.json` without replacing yours ([details](docs/openrouter-privacy.md)). It also restricts `~/.pi` and `~/.pi/agent` to your user (macOS, Linux).
 5. Runs `pi install`, `pi list` and `pi mcp list`.

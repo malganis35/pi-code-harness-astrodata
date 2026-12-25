@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
-$PiVersion = "1.11.0"
+$PiVersion = "1.12.0"
 $NodeMin = "22.19.0"
 $ChezmoiVersion = "2.75.0"
 $ChezmoiSha256 = "ff4a64907b5070cc1015e1cd6f038e2b1241a44de9077ec6bf9524504e310870"

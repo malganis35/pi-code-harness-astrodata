@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests" / "integration"))
 import models_merge  # noqa: E402
 
-PI_VERSION = "1.11.0"
+PI_VERSION = "1.12.0"
 
 
 def command(powershell: bool, *, dry_run: bool) -> list[str]:

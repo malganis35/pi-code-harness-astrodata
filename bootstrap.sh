@@ -3,7 +3,7 @@
 # Native Windows uses bootstrap.ps1.
 set -euo pipefail
 
-PI_VERSION="1.11.0"
+PI_VERSION="1.12.0"
 NODE_MIN="22.19.0"
 CHEZMOI_VERSION="2.75.0"
 LAUNCHER_MARKER="# managed by pi-code-harness"
