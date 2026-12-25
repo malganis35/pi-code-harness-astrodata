@@ -6,11 +6,11 @@ Resume point for a new session. Update at every step.
 
 - **Step 0 - Discovery** (2026-12-25): findings in [verification.md](verification.md). No feature code. No Git repository yet (`git init` is Step 1.1), so Step 0 is not committed and has no journal row.
 
-- **Step 1.1 - in progress** (2026-12-25): skeleton and docs committed (J-001); quality checks and `scripts/check.sh` done (J-002); key wrapper and CI pipelines to come.
+- **Step 1.1 - in progress** (2026-12-25): skeleton and docs committed (J-001); quality checks and `scripts/check.sh` done (J-002); key wrapper done (J-003); CI pipelines to come.
 
 ## Next
 
-- Step 1.1: finish the key wrapper commit and both CI pipelines.
+- Step 1.1: both CI pipelines (GitHub matrix, GitLab Linux), then the Step 1.1 report.
 - Then Step 1.2 (bootstraps, chezmoi).
 
 ## Decisions from the owner (2026-12-25)
