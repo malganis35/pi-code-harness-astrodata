@@ -6,12 +6,12 @@ Resume point for a new session. Update at every step.
 
 - **Step 0 - Discovery** (2026-12-25): findings in [verification.md](verification.md). No feature code. No Git repository yet (`git init` is Step 1.1), so Step 0 is not committed and has no journal row.
 
-- **Step 1.1 - in progress** (2026-12-25): skeleton and docs committed (J-001); quality checks and `scripts/check.sh` done (J-002); key wrapper done (J-003); CI pipelines to come.
+- **Step 1.1 - in progress** (2026-12-25): skeleton and docs committed (J-001); quality checks and `scripts/check.sh` done (J-002); key wrapper done (J-003); GitHub and GitLab pipelines written (J-004), not yet run.
 
 ## Next
 
-- Step 1.1: both CI pipelines (GitHub matrix, GitLab Linux), then the Step 1.1 report.
-- Then Step 1.2 (bootstraps, chezmoi).
+- Step 1.2: idempotent bootstraps and the chezmoi source. It must also add `scripts/lint-powershell.ps1` (called by `check.sh` for the Windows job) together with the first `.ps1` file.
+- Remote repositories do not exist yet: the CI has never run. Needs the owner's approval to create them.
 
 ## Decisions from the owner (2026-12-25)
 

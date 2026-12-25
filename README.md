@@ -33,7 +33,7 @@ npm ci                                    # TypeScript tooling (pinned)
 scripts/check.sh                          # the single quality entry point, same as CI
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the commit and journal rules.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the commit and journal rules and [docs/ci.md](docs/ci.md) for the pipelines.
 
 ## Secrets
 

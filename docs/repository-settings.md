@@ -4,7 +4,8 @@ The pipelines cannot turn these on. The owner must do it on each hosting platfor
 
 ## GitHub
 
-- **Branch protection on `main`**: require a pull request, require status checks to pass before merging (the `check` jobs for Linux, macOS and Windows), block force pushes and deletion.
+- **Branch protection on `main`**: require a pull request, require status checks to pass before merging (`check (ubuntu-24.04)`, `check (macos-15)`, `check (windows-2025)`), block force pushes and deletion.
+- **Merge method**: disable "Squash and merge"; allow "Rebase and merge" or merge commits. Squashing breaks the one-journal-row-per-commit rule (see [ci.md](ci.md)).
 - **Secret scanning and push protection**: Settings, Code security.
 - **Private vulnerability reporting**: Settings, Code security.
 - **Dependabot alerts** (optional): to learn about vulnerable dependencies.
@@ -14,6 +15,7 @@ The pipelines cannot turn these on. The owner must do it on each hosting platfor
 
 - **Protected branch `main`**: merge only through merge requests, no force push.
 - **Merge request pipelines must succeed** before merging.
+- **Merge method**: use fast-forward or merge commits; do not squash (see [ci.md](ci.md)).
 - **Secret detection** and **push rules** (prevent secrets): Settings, Repository / Security.
 - **Confidential issues** for security reports.
 - The pipeline runs on Linux only unless the owner registers macOS or Windows runners.
