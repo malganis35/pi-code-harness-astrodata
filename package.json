@@ -26,7 +26,8 @@
   },
   "pi": {
     "extensions": [
-      "./extensions/openrouter-privacy.ts"
+      "./extensions/openrouter-privacy.ts",
+      "./extensions/guard/index.ts"
     ]
   }
 }

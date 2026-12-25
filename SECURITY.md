@@ -6,7 +6,7 @@ Use the private vulnerability reporting feature of the hosting platform (GitHub 
 
 ## What this project does and does not protect
 
-- The `guard` extension (planned) is an **accident filter, not a sandbox**. A script run by the agent can get around it. For untrusted repositories or unattended work, use a container or another isolation layer.
+- The [`guard` extension](docs/guard.md) is an **accident filter, not a sandbox**. A script run by the agent can get around it; its known gaps are listed on that page. For untrusted repositories or unattended work, use a container or another isolation layer.
 - The skill gate (planned) reduces the risk of installing a hostile skill. It is a static check, not a guarantee.
 - Third-party Pi packages and TypeScript extensions run code inside Pi. Review them before use; each one is pinned and logged in [THIRD_PARTY.md](THIRD_PARTY.md).
 
@@ -18,4 +18,4 @@ Use the private vulnerability reporting feature of the hosting platform (GitHub 
 
 ## Data sent to model providers
 
-Local models (LM Studio) keep data on the machine. OpenRouter forwards prompts to upstream providers: for sensitive data use the local model or restrict providers (see the data-collection note in [docs/verification.md](docs/verification.md): the restriction is not yet verified on a real request).
+Local models (LM Studio) keep data on the machine. OpenRouter forwards prompts to upstream providers: for sensitive data use the local model or restrict providers (see [docs/openrouter-privacy.md](docs/openrouter-privacy.md): what Pi sends is tested; how OpenRouter applies it is not yet observed).

@@ -10,10 +10,14 @@ Resume point for a new session. Update at every step.
 
 - **Step 1.2** (2026-12-25, J-005): `bootstrap.sh`, `bootstrap.ps1`, chezmoi source in `home/`, vendored Pi 1.11.0 lockfile, end-to-end test. Verified on macOS only; the Windows paths of `bootstrap.ps1` have never run.
 - **Step 1.3** (2026-12-26, J-006): `models.json` merge, `openrouter-privacy` extension, permissions fix for existing files. No live model call yet.
+- **Step 1.4** (2026-12-26, J-009): `guard` extension ([guard.md](guard.md)).
 
 ## Next
 
-- Step 1.4: the `guard` extension.
+- Step 1.5: `/init` prompt and a short global `AGENTS.md`.
+- Lot 1 manual checklist: `guard` in the interactive interface, and on Windows.
+- Owner decision: should `guard` also confirm `git checkout -- .`, `git branch -D` and `truncate`?
+- Owner: run `scripts/with-openrouter.sh tests/live/openrouter_live.sh` (the key was not readable from the agent session on 2026-12-26).
 - With the owner's approval: one real request per provider, to see OpenRouter apply `data_collection` (announce the cost first).
 - Before tagging a release: check `pi install git:...@<tag>`, including whether it installs the root `package.json` development dependencies.
 - For the Lot 1 manual checklist: run `bootstrap.ps1` on native Windows (PowerShell 5.1 and 7).

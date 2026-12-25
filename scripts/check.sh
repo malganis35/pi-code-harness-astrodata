@@ -82,6 +82,8 @@ if want ts; then
   stage "ts: tsc --noEmit" npx --no-install tsc --noEmit
   stage "privacy: every OpenRouter request carries the restriction" \
     uv run --quiet --locked python tests/integration/openrouter_privacy.py
+  stage "guard: inside Pi, checked on disk" \
+    uv run --quiet --locked python tests/integration/guard.py
   if [[ "$(count_tracked 'tests/ts/*.test.ts')" -gt 0 ]]; then
     stage "ts: unit tests + coverage floor" ts_unit_tests
   else

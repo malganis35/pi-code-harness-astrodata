@@ -207,6 +207,15 @@ All run on 2026-12-26 with a fake local server and a fake key: no model was call
 
 The pin moved from 1.11.0 to 1.12.0, the owner's version. On 1.12.0: the whole `scripts/check.sh` passes, the four interception probes give the same output as on 1.11.0, and the 80 lockfile hashes shared with our `package-lock.json` agree. Sections a to i keep the version they were observed on.
 
+## k. Guard (Step 1.4, Pi 1.12.0)
+
+| Fact | Evidence | Confidence |
+| --- | --- | --- |
+| A `tool_call` handler that throws stops the tool | `dist/core/extensions/runner.js` `emitToolCall` has no catch; `agent-session.js` wraps it | Medium (read, not run) |
+| Without a UI, over RPC with a UI, from Codemode and on MCP tools, the guard blocks or asks as designed | `tests/integration/guard.py` | High on macOS |
+| MCP annotations reach extensions through `pi.getAllTools()` | Same test, with a local two-tool server | High |
+| Pi rewrites `~` and `file://` in tool paths, so the guard must do the same | `dist/utils/paths.js` `normalizePath` | High |
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |
