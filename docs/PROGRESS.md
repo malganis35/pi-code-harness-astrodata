@@ -1,0 +1,53 @@
+# Progress
+
+Resume point for a new session. Update at every step.
+
+## Done
+
+- **Step 0 - Discovery** (2026-12-25): findings in [verification.md](verification.md). No feature code. No Git repository yet (`git init` is Step 1.1), so Step 0 is not committed and has no journal row.
+
+## Next
+
+- Wait for the owner's go after the Step 0 STOP gate.
+- Step 1.1: `git init`, skeleton, move `ARCHITECTURE.md` to `docs/architecture.md` and translate it to English, `CLAUDE.md`, `JOURNAL.md`, `scripts/check.sh`, both pipelines.
+
+## Decisions from the owner (2026-12-25)
+
+| Topic | Decision |
+| --- | --- |
+| License | MIT |
+| Repository name | `pi-code-harness`. Git identity: the one already configured locally, never written into files |
+| Minimum Pi version | 1.11.0 (the only tested version); the bootstrap pins it |
+| `pi-web-access` | Deferred: not installed by default; code review and provider restriction in Step 2.4 before any decision |
+| Live model calls | Local (LM Studio) and OpenRouter allowed with a spend-capped key that the owner supplies. Announce the expected cost before each run; never write the key anywhere |
+| CI systems | GitHub hosted runners (Linux, macOS, Windows). GitLab: Linux only; document the difference |
+| Windows machine | Not stated: PowerShell and WSL-to-LM-Studio stay "not tested" except through the GitHub Windows job; the Lot 1 report will include a manual checklist |
+
+## Still open
+
+- The OpenRouter key and its spend cap (owner action) before the `data_collection` check and the benchmark.
+- GitHub and GitLab namespaces (needed only when the owner approves creating remotes).
+
+## Items in `ARCHITECTURE.md` that no step covers
+
+These are in the French architecture document but not in the mission steps. Decide whether to add a step or drop them.
+
+| Item | Where in the architecture | Proposal |
+| --- | --- | --- |
+| Footer usage and `/session` as replacement of `/usage` and `/context` | "Fonctionnalités reprises" | Document in README only; both are native (verified in `docs/usage.md`) |
+| Spend cap on the OpenRouter key | "Confidentialité et coûts" | Owner action: put it in `docs/repository-settings.md` or a setup checklist; cannot be automated without a key |
+| Two model profiles (local for routine work, OpenRouter for hard tasks and review) | "Modèles et contexte" | Cover in Step 1.3 templates and docs |
+| Declare the real LM Studio `contextWindow` | "Modèles et contexte" | Template placeholder plus a check in Step 1.3; also set `maxTokens` |
+| Review variant for courses that applies a grading scale (grade stays with the teacher) | "Revue de code" | Not in Step 1.7; propose a later prompt template or drop |
+| "Put into service": use Lot 1 for two weeks on real projects before deciding the rest | "Mise en service" | Already implied by the STOP gate after Lot 1; make it explicit in the Lot 1 report |
+| Each extension and MCP server must justify its place | "Modèles et contexte" | Add as a rule in `CONTRIBUTING.md` and `CLAUDE.md` |
+| Git tag per validated state | "Mises à jour" | Covered by the update and rollback docs; no automated step |
+| Checking Node.js version required by chosen packages | "Points à vérifier" | Done in Step 0: all candidates need `>=22.19.0` |
+| Code and license review of each third-party extension | "Points à vérifier" | Continues per step through `THIRD_PARTY.md` |
+| `lazygit` as diff option | "Fonctionnalités reprises" | Step 2.5 diff view; decide there |
+| `files-widget` | "Fonctionnalités reprises" | Not found in Pi docs; verify or drop in Step 2.5 |
+| "Exécuter un conteneur" for untrusted repositories | "Confirmations ciblées" | Document only in `guard` page and `SECURITY.md` (Pi ships `docs/containerization.md`, `examples/extensions/gondolin`) |
+
+## Deviations from the mission prompt so far
+
+None. Findings that change the design are listed in [verification.md](verification.md#summary-of-deviations-from-architecturemd).

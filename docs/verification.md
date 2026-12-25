@@ -1,0 +1,198 @@
+# Verification log (Step 0)
+
+Evidence for every fact the harness relies on. Each answer gives a confidence level:
+
+- **High**: observed by running code, reproducible with the commands below.
+- **Medium**: stated by the shipped documentation or type definitions, not run.
+- **Low / Unknown**: not confirmed. Do not build on it without a test.
+
+## Test bed
+
+| Item | Value |
+| --- | --- |
+| Pi under test | `@earendil-works/pi-coding-agent` **1.11.0** (npm `latest` on 2026-12-25), installed with `npm install` in a throwaway prefix |
+| Node.js | v26.14.0 (Pi requires `>=22.19.0`; npm tag `legacy-node20` = 0.74.2 for older Node) |
+| OS | macOS (Darwin, arm64). **Windows and WSL were not available**: everything Windows-specific is documentation-level only |
+| Isolation | Temporary `HOME` and `PI_CODING_AGENT_DIR` for every run (see `probes/run-probe.sh`). No real configuration was read or written |
+| Model | None. A fake local OpenAI-compatible server (`probes/fake-openai.mjs`) replays scripted tool calls. No credits spent |
+| Shipped docs | `node_modules/@earendil-works/pi-coding-agent/docs/*.md`, `examples/`, `schemas/*.schema.json` (cited below as `docs/<file>`) |
+
+Observation: the globally installed Pi on the owner's machine is **1.8.0**, three minor versions behind the tested 1.11.0. The harness must pin and document a minimum Pi version.
+
+### How to reproduce
+
+```bash
+# 1. Install Pi and the reference MCP server in a throwaway prefix
+mkdir -p /tmp/pi-lab && cd /tmp/pi-lab && npm init -y
+npm install @earendil-works/pi-coding-agent@1.11.0 @modelcontextprotocol/server-everything@2.5.0
+
+# 2. Run a probe (no model, no network beyond localhost)
+export PI_BIN=/tmp/pi-lab/node_modules/.bin/pi
+export MCP_EVERYTHING_JS=/tmp/pi-lab/node_modules/@modelcontextprotocol/server-everything/dist/index.js
+docs/verification/probes/run-probe.sh docs/verification/probes/scenario-codemode.json json
+docs/verification/probes/run-probe.sh docs/verification/probes/scenario-mcp.json json
+docs/verification/probes/run-probe.sh docs/verification/probes/scenario-confirm.json print
+```
+
+The probe extension (`probes/probe.ts`) logs every `tool_call` and blocks any input containing `BLOCKME`.
+
+### Pitfall found while testing
+
+`pi -p` **hangs forever when stdin is left open** (no output, no error; exit 124 under `timeout`). Always run it with `< /dev/null`, and spawn it with stdin ignored from extensions. This affects `/review`, the benchmark runner and CI. Confidence: high (reproduced 5 times, fixed by `< /dev/null`).
+
+---
+
+## a. Does `tool_call` intercept tools called from Codemode, including MCP tools?
+
+**Yes. Confidence: high** for `bash` and for a stdio MCP server, on Pi 1.11.0.
+
+Evidence (`run-probe.sh scenario-codemode.json json`): a `codemode` script calls `tools.bash(...)` twice. The probe log shows:
+
+```text
+tool_call tool=codemode id=call_1   parent=null
+tool_call tool=bash     id=call_1/1 parent=call_1   (echo nested-ok)       -> executed
+tool_call tool=bash     id=call_1/2 parent=call_1   (echo BLOCKME-nested)  -> blocked
+```
+
+The script receives `REJECTED: blocked by probe`: a block inside Codemode is a normal rejection the script can catch, and the command never runs.
+
+Evidence (`scenario-mcp.json`, server `@modelcontextprotocol/server-everything@2.5.0`, `pi mcp list` reports "connected, 17 tools (codemode, global)"): the nested call `tools.mcp__everything__echo(...)` produces `tool_call tool=mcp__everything__echo id=call_1/1 parent=call_1`; the `BLOCKME` one is rejected, the other returns `Echo: hello`.
+
+Documented behavior matching the observation: "Nested calls go through argument validation and the `tool_call` and `tool_result` handlers like model-issued calls ... All of these events carry `parentToolCallId`" (`docs/extensions.md`, "Calling Other Tools").
+
+Consequences for `guard`:
+
+- Match on `event.toolName` only; do not assume `parentToolCallId` is null. Treat nested calls like top-level ones.
+- A `codemode` call's own input is JavaScript source: do not pattern-match it for dangerous commands, the real commands arrive as nested `tool_call`s.
+- A direct model call to an MCP tool whose exposure is `codemode` (the default) is refused by Pi *before* `tool_call` fires ("not available as a direct tool call"). Nothing runs, so it is not a bypass. With `exposure: direct` it would go through `tool_call` normally (documentation only, **not tested**).
+- MCP tool hints (`readOnlyHint`, `destructiveHint`, `openWorldHint`) are readable with `pi.getAllTools()` inside `tool_call` (`docs/extensions.md`, "Tool exposure"). Documentation only, **not tested** against a real server's annotations; hints are not verified by Pi and missing hints default to "may be destructive".
+- Errors thrown by a `tool_call` handler block the call (fail-safe) (`docs/extensions.md`, "Error handling").
+- Limits: `tool_call` is not fired for unknown tools or invalid arguments (nothing executes then). A model that can run shell commands could start another Pi with `--no-extensions` or a different agent directory: the guard is an accident filter, not a sandbox (as the architecture already says).
+
+## b. Does it intercept the PowerShell tool? What happens without a UI (`pi -p`)?
+
+**PowerShell: probably yes, not tested. Confidence: medium.** `powershell` is a regular built-in tool next to `bash` (`docs/settings.md` "Tools", `docs/cli.md` tool table). The documentation says extension events apply to tool calls generally and lists `powershell` among overridable built-ins (`docs/extensions.md`, "Overriding built-in tools"). It exists only on native Windows and is **off by default** (`defaultTools` must contain it, `docs/windows.md`). `pwsh` is not installed here, so this needs a Windows CI job (Step 1.4).
+
+Consequences: `guard` must parse both POSIX (Git Bash) and PowerShell syntax; on Windows `bash` stays available for `!` commands but those are user-typed, not model calls (`docs/windows.md`).
+
+**Without UI: observed. Confidence: high.**
+
+| Mode | `ctx.mode` | `ctx.hasUI` | Observed |
+| --- | --- | --- | --- |
+| `pi -p` | `print` | `false` | `ctx.ui.confirm(...)` **returns `false`**, does not throw (`scenario-confirm.json`: log `confirm-result answer=false`) |
+| `--mode json` | `json` | `false` | `mode: json, hasUI: false` in the probe log |
+| `--mode rpc` | `rpc` | `true` | Documentation only (`docs/extensions.md` "Mode Behavior") |
+
+So "block anything that would need confirmation when there is no UI" works with `if (!ctx.hasUI) return { block: true, ... }`, and also by the fact that `confirm` answers `false`. The guard should check `hasUI` explicitly rather than rely on that default.
+
+Related: in print/JSON/RPC modes the project trust prompt cannot be shown. With the default `defaultProjectTrust: "ask"`, project-local resources (`.pi/`, `.agents/skills/`) are **skipped** (`docs/security.md`, "Project trust without an interactive prompt"). The guard must therefore live in the user-level package, never in a project directory. Confidence: medium (documentation).
+
+## c. Can an extension prevent a skill from loading?
+
+**No single "veto" event was found. Confidence: medium (documentation, nothing run).** Mechanisms that exist:
+
+1. **Quarantine by location (strongest, simplest).** Pi only loads skills from `~/.pi/agent/skills`, `.pi/skills`, `~/.agents/skills/`, project `.agents/skills/` (from cwd up to the repository root), the `skills` setting, packages, and `--skill` (`docs/skills.md`, `docs/settings.md` "Resources"). A directory outside these paths, such as `~/.agents/skills-quarantine/`, is never loaded. Promotion = copying the approved directory into a loaded path.
+2. **Filter the advertised skills.** `before_agent_start` exposes `event.systemPromptOptions.skills` and states "Collections are mutable" (`docs/extensions.md`). Not tested; may only affect the system-prompt listing.
+3. **Intercept explicit invocation.** The `input` event sees raw `/skill:name` text before expansion and can handle or transform it (`docs/extensions.md`, "input").
+4. **Block reads.** `tool_call` on `read` of a path under a skill directory (Pi tells the model where the skill lives and the model loads it with `read`).
+5. **Settings:** `enableSkillCommands: false` and `disable-model-invocation: true` in frontmatter only hide skills from automatic selection or commands; they do not stop a `read`.
+6. **Embedding API:** `skillsOverride` in `DefaultResourceLoader` filters skills (`examples/sdk/04-skills.ts`); this is the SDK, not an extension hook.
+
+Plan: quarantine by location (1) plus a `read` guard (4) plus a startup check of hashes. Test in Step 2.1 that a skill left in quarantine is absent from the system prompt and from `/skill:` commands.
+
+## d. Exact formats
+
+All three file formats were validated with `jsonschema` against the schemas Pi ships in `schemas/` (`models.schema.json`, `settings.schema.json`, `mcp.schema.json`). A deliberately wrong `models.json` (string `contextWindow`, unknown field) is rejected, so the check is meaningful. Confidence: high for structure.
+
+**`models.json`** (`~/.pi/agent/models.json`, `docs/models-configuration.md`)
+
+- Custom provider: `providers.<id>` with `baseUrl`, `api` (`openai-completions` for LM Studio), `apiKey` (literal, `$NAME` environment variable, or `!command`), `models[]` with `id`, optional `name`, `contextWindow` (**default 128000**), `maxTokens` (**default 16384**), `input`, `reasoning`, `cost`, `compat`.
+- The `ARCHITECTURE.md` LM Studio snippet is **valid**. Observed: `pi --list-models lmstudio` prints `lmstudio  example-model  32.8K  16.4K`. Set both `contextWindow` and `maxTokens` explicitly to what LM Studio actually loaded.
+- Built-in provider changes: `providers.openrouter.modelOverrides.<model id>` (unknown ids are silently ignored). Provider-level `compat` also exists in the field table.
+- OpenRouter routing: `compat.openRouterRouting` accepts `data_collection: "deny" | "allow"` (default `allow`), `zdr` (boolean), `allow_fallbacks`, `require_parameters`, `only`, `ignore`, `order`, `quantizations`, `sort` (schema `models.schema.json`). The architecture snippet is schema-valid.
+- **Not verified:** that OpenRouter actually honors `data_collection: "deny"` for a request (needs a key and spends credits: requires owner approval). Also, per-model overrides are silently ignored when the id is mistyped, so the restriction would silently not apply; offline, Pi lists no OpenRouter models without a key ("No models matching openrouter"), so this cannot be checked without one. To evaluate in Step 1.3: setting `compat` at provider level instead of per model, and the account-level OpenRouter guardrail/ZDR setting mentioned in `docs/providers.md` ("reflect guardrails and provider restrictions set in OpenRouter").
+- Keys: `OPENROUTER_API_KEY` or `/login openrouter` (`docs/providers.md`). Stored in `<agent-dir>/auth.json`, which must never enter Git.
+
+**`settings.json`** (`docs/settings.md`): `defaultTools` (`["+codemode"]`, `["-bash","+powershell"]` forms), `packages`, `extensions`, `skills`, `prompts`, `themes` (support `!glob`, `+path`, `-path`), `enableSkillCommands`, `defaultProjectTrust` (`ask` | `always` | `never`), `shellPath`, `codemode.mode`. Default tools are `read, bash, edit, write`: **Codemode is not active unless enabled**. Both cases need guarding because users may enable it.
+
+**`mcp.json`** (`~/.pi/agent/mcp.json`, project `.pi/mcp.json` only after trust, `docs/mcp.md`): `mcpServers.<name>` with `command`/`args`/`env`/`cwd` (stdio) or `url`/`headers`/`oauth` (HTTP); `enabled`, `exposure`, `toolExposure`, `description`, `timeout`; `${VAR}` interpolation; server names limited to letters, digits, `_`, `-`; tools named `mcp__<server>__<tool>`. Commands: `pi mcp add|remove|list|login|logout`; `pi mcp list` exits 1 when an entry is invalid or an enabled server is not connected (usable as a bootstrap check). Observed `pi mcp list` output: `everything: connected, 17 tools (codemode, global)`.
+
+**Native commands** (`docs/slash-commands.md`): `/compact`, `/new`, `/session`, `/login`, `/model`, `/tree`, `/fork`, `/clone`, `/reload`, `/mcp`, `/export`, `/trust`. **No `/rewind`, `/usage`, `/context`, `/clear`, `/init`, `/review`**: `/clear` is `/new`; context usage and accumulated cost are in the footer, and `/session` shows token usage and cost (`docs/usage.md`, confidence medium); the others are ours or a package.
+
+## e. Package manifest, version pinning, Node.js
+
+Confidence: medium (`docs/packages.md`), install and `pi list` behavior partly observed.
+
+- Manifest: `package.json` with optional `"pi": { "extensions": [...], "skills": [...], "prompts": [...], "themes": [...] }` (globs and `!` exclusions allowed). Without it, Pi discovers `extensions/`, `skills/`, `prompts/`, `themes/` by convention. The `pi-package` keyword makes a package eligible for the public gallery: **do not add it unless the owner wants the harness listed there**.
+- Install and pin: `pi install git:github.com/<owner>/<repo>@<tag>` or `npm:<name>@<exact version>`; "Versioned npm specifications are pinned. Git tags and commits are also pinned". A tag can be moved by its owner; for third-party code prefer a commit hash.
+- Resource filtering per package in settings: `{ "source": ..., "extensions": [...], "skills": [], "prompts": [...] }`.
+- Dependencies: host packages (`@earendil-works/pi-ai`, `pi-agent-core`, `pi-coding-agent`, `pi-tui`, `typebox`) go in `peerDependencies` with `"*"`, never in `dependencies` (Pi warns otherwise).
+- Extensions are TypeScript loaded directly (the probe ran as a `.ts` file with no build step).
+- Node.js: Pi 1.11.0 `engines.node >= 22.19.0`. `pi-workspace-history`, `pi-web-access` require the same. Windows needs Git for Windows (Bash) (`docs/windows.md`).
+- `pi list` in an empty agent directory prints `No packages installed.` (observed).
+- **Not tested:** `pi install` of a git source (needs a pushed repository: Step 1.2 can use a local path, which the docs say is loaded without copying). The official installers were **not run** (they would change the real system). Their commands are documented in `docs/quickstart.md`: `curl -fsSL https://pi.dev/install.sh | sh` (macOS, Linux) and `powershell -c "irm https://pi.dev/install.ps1 | iex"` (Windows). The same page says both installers "pin all dependencies", while `npm install` does not pin transitive dependencies: the bootstrap should prefer the installers (or document the difference). Confidence: medium.
+- ARCHITECTURE.md says "Windows ... Git for Windows". Confirmed.
+
+## f. Candidate packages
+
+All versions are from npm on 2026-12-25. Tarballs were downloaded with `npm pack` into a throwaway directory and read, not installed. All four are MIT, none has an install-time script (`preinstall`/`postinstall`/`prepare` absent).
+
+| Package | Use | Version | Size | What the code does | Maintenance | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pi-rewind` | `/rewind` | 0.5.1 | 3 files, 1 528 lines | Git checkpoints under `refs/pi-checkpoints/*`; runs `git` through `spawn` (no shell); confirmation before restore; **no network access**; no dependencies | Last publish 2026-12-17 | **Preferred.** Small enough to review fully. Requires a Git repository; leaves refs in the user's repo (to test in 1.6). Not tested here |
+| `pi-workspace-history` | `/rewind` | 0.5.4 | One 4 688-line file | Shadow Git index and snapshot commits, uses `pi.exec("git", ...)`, `unlink`, reads `PI_CODING_AGENT_DIR` and home; no outbound network found by grep | Last publish 2026-12-19 | Fallback. Too large to review line by line; weigh against `pi-rewind` in 1.6 |
+| `pi-web-access` | web | 0.49.0 | 5.4 MB | Bundles many search/fetch backends; the source references about 25 third-party hosts (Perplexity, Kagi, Brave, Gemini, Baizhi, Bocha, ...) | Last publish 2026-12-17 | **Privacy risk**: queries leave the machine. Needs a setting to restrict providers and a review in 2.4. Not recommended for sensitive projects |
+| `pi-subagents` | agents | 0.91.0 | 11.7 MB, bundled/minified `bundle/index.js` (~8.5 MB) | `bin` `install.mjs` runs `git clone`/`git pull` into `~/.pi/agent/extensions/subagent`; the extension itself ships as a bundle | Last publish 2026-12-20 | **Not reviewable by hand.** Do not adopt for Lot 3 without reading its source repository. Pi ships an example `examples/extensions/subagent` that is a better starting point |
+
+The repository URLs in each package's metadata point to personal GitHub accounts. The source of `pi-rewind` and `pi-workspace-history` was read in the published tarball, not in the Git repository: tarball content may differ from the repository. Record the exact version and tarball integrity hash in `THIRD_PARTY.md` when one is adopted.
+
+## g. SkillSpector
+
+Confidence: high for static scans, **unknown for the LLM mode**.
+
+- Source: `https://github.com/NVIDIA/SkillSpector`, license **Apache-2.0** (`LICENSE`, `pyproject.toml`), Python `>=3.12,<3.16`. Latest tag `v2.14.0`, commit `507556b02a3025923859f9e6bc3b539d46ef8c4e`. Note the tag list is not sorted: `git ls-remote` shows `v2.9.6` last alphabetically, use `sort -V`.
+- Install, run in an isolated tool directory (`UV_TOOL_DIR`, `UV_TOOL_BIN_DIR`): `uv tool install --python 3.13 "git+https://github.com/NVIDIA/skillspector.git@v2.14.0"` succeeded and `skillspector --version` prints `SkillSpector v2.14.0`.
+- Command: `skillspector scan <dir> --no-llm --format json --output <new file>`. The JSON has `risk_assessment` (`score` 0 to 100, `severity`, `recommendation`, `max_issue_severity`), `issues`, `analysis_completeness` (`is_complete`, `coverage_percent`, `total_components`, ...), `execution_successful`.
+- Exit codes (README "Exit codes", checked in `cli.py`): `0` completed with score <= 50 and no CRITICAL finding; `1` CRITICAL finding, score > 50, or an incomplete scan due to budget limits; `2` scan failed.
+
+Observed results (`probes/fixtures/`, static mode):
+
+| Input | Exit | Score | Recommendation | Completeness |
+| --- | --- | --- | --- | --- |
+| Benign skill (`uvx ruff format`) | 0 | 6 | SAFE | complete, 1 component |
+| Suspicious skill (prompt injection, `curl \| sh`, key exfiltration) | 1 | 82 | DO_NOT_INSTALL | complete |
+| Path that does not exist | 2 | none | usage error | no report |
+| Directory **without a `SKILL.md`** | **0** | **0** | **SAFE** | "complete", **0 components** |
+
+Consequences for `skill-gate` (Step 2.1):
+
+1. **A directory with no skill in it scans as SAFE with exit 0.** The gate must itself require a `SKILL.md` and `total_components >= 1`, otherwise a mis-shaped or empty directory is approved. This is a fail-open default.
+2. **The exit code cannot implement the 21 to 50 "confirm" band**: exit is 0 for any score up to 50. The gate must read `risk_assessment.score` from the JSON file, and treat a missing or unparsable file, `execution_successful != true`, `is_complete != true` or a non-zero exit 2 as **blocked**.
+3. Use a fresh output path per scan (the README says to) and check the exit status before reading the report.
+4. `--no-llm` is static analysis only. The LLM mode with `SKILLSPECTOR_PROVIDER=openai_compatible`, `SKILLSPECTOR_COMPAT_BASE_URL` and `SKILLSPECTOR_COMPAT_API_KEY` is documented in the README ("Any OpenAI-compatible endpoint") but **was not run**: it needs LM Studio or a key. It would send skill content to the configured endpoint: local LM Studio keeps it on the machine, OpenRouter does not. Test only with approval.
+5. Pin by commit SHA, since upstream tags are alphabetically misleading and a tag can move.
+
+## Summary of deviations from `ARCHITECTURE.md`
+
+| Item | Finding |
+| --- | --- |
+| `/rewind` | Not native. `pi-rewind` preferred over `pi-workspace-history` (size and reviewability) |
+| `pi-subagents` for Lot 3 | Minified bundle and installer that clones a repository: not adopted without review; use Pi's `examples/extensions/subagent` as a base |
+| `pi-web-access` | Many third-party search backends: privacy decision needed for sensitive data |
+| `/usage`, `/context`, `/clear` | Not slash commands; `/clear` is `/new`; footer and `/session` show usage and cost (documented) |
+| `files-widget` | Not found in the shipped docs or examples; unverified, needs its own look in Step 2.5 |
+| `data_collection: deny` | Schema-valid; real effect untested; silent no-op if the model id is mistyped |
+| `skill-gate` | Needs extra checks (empty directory, JSON score) because SkillSpector fails open on an empty directory and its exit code does not cover the confirm band |
+| Pi version | Owner has 1.8.0, tested 1.11.0 |
+| `pi -p` | Needs closed stdin |
+
+## Not verified in Step 0
+
+- Anything on Windows or WSL (PowerShell interception, Git Bash, `localhost` from WSL to LM Studio).
+- The official `install.sh` and `install.ps1` scripts.
+- `pi install git:...@tag` from a real remote.
+- Real OpenRouter and LM Studio requests; OpenRouter `data_collection` effect.
+- SkillSpector in LLM mode; scores between 21 and 50 (no fixture yet).
+- MCP annotations seen from `tool_call` on a real server.
+- Behavior of `before_agent_start` skill filtering, and of `/rewind` candidates.
+- chezmoi (not installed here).

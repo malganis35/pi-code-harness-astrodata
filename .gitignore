@@ -1,0 +1,28 @@
+# Secrets and credentials: never version these
+.env
+.env.*
+!.env.example
+auth.json
+mcp-auth.json
+*.key
+*.pem
+*.p12
+.claude/settings.local.json
+
+# Local tool downloads and caches
+.tools/
+node_modules/
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage/
+*.log
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

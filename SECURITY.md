@@ -1,0 +1,21 @@
+# Security
+
+## Reporting a vulnerability
+
+Use the private vulnerability reporting feature of the hosting platform (GitHub "Report a vulnerability", GitLab confidential issue). Do not post exploit details, secrets or proof-of-concept payloads in public issues or merge requests.
+
+## What this project does and does not protect
+
+- The `guard` extension (planned) is an **accident filter, not a sandbox**. A script run by the agent can get around it. For untrusted repositories or unattended work, use a container or another isolation layer.
+- The skill gate (planned) reduces the risk of installing a hostile skill. It is a static check, not a guarantee.
+- Third-party Pi packages and TypeScript extensions run code inside Pi. Review them before use; each one is pinned and logged in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## Secrets
+
+- No key, token or credential belongs in this repository. `.gitignore` excludes `.env*`, `auth.json`, `*.key` and `*.pem`; `gitleaks` scans every change in `scripts/check.sh` and in CI.
+- The OpenRouter key is stored in the operating system keychain (macOS Keychain; `secret-tool` on Linux) and injected into one command by `scripts/with-openrouter.sh`. The script never prints it. Use a dedicated key with a spending cap and delete it when you are done.
+- If a secret is committed by mistake, revoke it first, then clean the history.
+
+## Data sent to model providers
+
+Local models (LM Studio) keep data on the machine. OpenRouter forwards prompts to upstream providers: for sensitive data use the local model or restrict providers (see the data-collection note in [docs/verification.md](docs/verification.md): the restriction is not yet verified on a real request).

@@ -1,0 +1,14 @@
+[
+ {
+  "tool": "codemode",
+  "args": {
+   "code": "const names = ALL_TOOLS.map(t=>t.name).filter(n=>n.startsWith('mcp__')).slice(0,6); const r = await tools.mcp__everything__echo({message:'BLOCK'+'ME-mcp'}).then(x=>'NOT-BLOCKED').catch(e=>'REJECTED: '+e.message); const ok = await tools.mcp__everything__echo({message:'hello'}).then(x=>'OK:'+JSON.stringify(x).slice(0,80)).catch(e=>'ERR '+e.message); return JSON.stringify({names,r,ok});"
+  }
+ },
+ {
+  "tool": "mcp__everything__echo",
+  "args": {
+   "message": "BLOCKME-direct-mcp"
+  }
+ }
+]
