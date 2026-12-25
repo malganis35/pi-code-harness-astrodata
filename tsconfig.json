@@ -10,5 +10,10 @@
     "verbatimModuleSyntax": true,
     "types": ["node"]
   },
-  "include": ["extensions/**/*.ts", "tests/ts/**/*.ts", "docs/verification/probes/**/*.ts"]
+  "include": [
+    "extensions/**/*.ts",
+    "tests/ts/**/*.ts",
+    "tests/live/**/*.ts",
+    "docs/verification/probes/**/*.ts"
+  ]
 }

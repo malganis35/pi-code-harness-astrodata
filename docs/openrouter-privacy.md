@@ -28,6 +28,14 @@ Pi sends `openRouterRouting` only with the OpenAI Chat Completions protocol. Ope
 - A `data_collection: "allow"` that you write in `models.json` is respected.
 - Verified: what Pi **sends**. Not verified: that OpenRouter **applies** it. That is stated by their API reference and needs a paid request to observe.
 
+## Live check (paid, by hand)
+
+```bash
+scripts/with-openrouter.sh tests/live/openrouter_live.sh
+```
+
+Two tiny requests, well under 0.05 USD. A line `SENT ... provider={"data_collection":"deny"} status=200` for both models means OpenRouter accepted the restriction. Not run with a real key yet.
+
 ## Keys
 
 No key is written to `models.json`. Use `/login` in Pi, or the `OPENROUTER_API_KEY` environment variable.
