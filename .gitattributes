@@ -1,4 +1,5 @@
-* text=auto
+# LF on every system: Git for Windows would otherwise check out CRLF, which the linters refuse.
+* text=auto eol=lf
 *.sh text eol=lf
 scripts/hooks/* text eol=lf
 *.ps1 text eol=crlf

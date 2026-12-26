@@ -83,8 +83,8 @@ def snapshot(home: Path) -> dict[str, str]:
             state[key] = hashlib.sha256(path.read_bytes()).hexdigest()
         else:
             state[key] = f"dir {stat.S_IMODE(path.stat().st_mode):o}"
-    # PowerShell keeps its own cache and module folders in HOME on macOS and Linux.
-    own = [PurePosixPath(k) for k in state if "powershell" in PurePosixPath(k).parts]
+    # PowerShell keeps its own cache and module folders in HOME; Windows spells it `PowerShell`.
+    own = [PurePosixPath(k) for k in state if "powershell" in k.lower().split("/")]
     ignored = {p.as_posix() for p in own} | {q.as_posix() for p in own for q in p.parents}
     return {key: value for key, value in state.items() if key not in ignored}
 
