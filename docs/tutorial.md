@@ -4,7 +4,7 @@ You will install [Pi](https://pi.dev), a terminal coding agent, with this reposi
 
 You need to know Claude Code and basic Git. You do not need to know Pi.
 
-> **What was tried (macOS, 2026-12-26):** the example project, the installation, and `/init`, the bug fix, the two `guard` refusals and `/review` with a local model, without the interface. The on-screen steps (confirmation window, `/rewind`, `/free-models` against the real OpenRouter, keyboard shortcuts) come from the documentation and automated tests, and have not been walked through by hand. If something differs, please report it.
+> **What was tried (macOS, 2026-12-26):** the example project, the installation, and `/init`, the bug fix, the two `guard` refusals and `/review` with a local model, without the interface. The on-screen steps (confirmation window, `/rewind`, `/free-models` against the real OpenRouter, keyboard shortcuts, the questions from the model) come from the documentation and automated tests, and have not been walked through by hand. If something differs, please report it.
 
 1. [Pi for a Claude Code user](#1-pi-for-a-claude-code-user)
 2. [Install](#2-install)
@@ -331,7 +331,31 @@ fix 1
 
 `/review main` reviews everything your branch changed since `main`. The diff is sent to your model provider. See [review.md](review.md).
 
-### 5.7 Sessions and context
+### 5.7 Questions from the model
+
+Like AskUserQuestion in Claude Code, the model can put multiple-choice questions to you. Name the tool so that it really uses it:
+
+```text
+Do not change any file. Use the ask_user_question tool to ask me two questions: how to handle duplicated orders, and which checks to add to the report (several answers possible).
+```
+
+One tab per question appears, then a `Submit` tab. The wording and the options come from the model.
+
+| To | Do |
+| --- | --- |
+| move between options | `↑` `↓` |
+| pick one answer | `Enter` |
+| tick several answers | `Space` on each, then `Enter` on the `Submit` line |
+| go to another question | `Tab` |
+| answer in your own words | choose `Type something.` and type |
+| add a note | `n` |
+| refuse to answer | `Esc` |
+
+Check your answers on the last screen, then choose **Submit answers**: the model receives them and goes on.
+
+The model also asks on its own when a request is ambiguous, although how often depends on the model. Without the interface (`pi -p`), it cannot ask. See [ask-user.md](ask-user.md).
+
+### 5.8 Sessions and context
 
 | Type | To |
 | --- | --- |
@@ -344,7 +368,7 @@ fix 1
 
 Leave with `/quit`. `pi --continue` brings you back.
 
-### 5.8 Change model
+### 5.9 Change model
 
 `/model` (or `Ctrl+L`) switches at any time, for example a local model for daily work and a stronger one for `/review`.
 
@@ -354,7 +378,7 @@ With an OpenRouter key, try the free models:
 /free-models
 ```
 
-### 5.9 One-shot, without the interface
+### 5.10 One-shot, without the interface
 
 ```bash
 pi -p "Summarise what changed in the last commit" < /dev/null
@@ -373,6 +397,7 @@ Here `guard` cannot ask you anything, so **everything it would confirm is blocke
 | Write several lines | `Shift+Enter` |
 | Undo file changes | `/rewind` |
 | Check my change | `/review` |
+| Have the model ask before deciding | "Ask me with ask_user_question before you choose" |
 | Run a command | `!cmd` (the model sees it) or `!!cmd` (it does not) |
 | Change model or thinking | `/model`, `Shift+Tab` |
 | List shortcuts and commands | `/hotkeys`, `/` |
@@ -386,6 +411,7 @@ A good routine: commit, ask for one small thing, read `git diff`, run the tests,
 | Problem | What to do |
 | --- | --- |
 | `/init`, `/review` or `/free-models` missing | `pi list` must show your clone. Run `./bootstrap.sh` again, then restart Pi. |
+| The model writes its questions as plain text | Ask it to use the `ask_user_question` tool. `pi list` must show `rpiv-ask-user-question`. |
 | No model in `/model` | LM Studio: register it (step 3A). OpenRouter: `/login`. |
 | LM Studio errors about context | Load the model with at least 32768, and register that same number. |
 | `429` | The free model is busy or you reached the daily limit. Use `/free-models` or another model. |
