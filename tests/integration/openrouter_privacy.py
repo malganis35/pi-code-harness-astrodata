@@ -100,6 +100,7 @@ def pi_command(*args: str) -> list[str]:
 def install_package(base: Path, env: dict[str, str]) -> None:
     package = base / "package"
     shutil.copytree(ROOT / "extensions", package / "extensions")
+    shutil.copytree(ROOT / "prompts", package / "prompts")
     shutil.copy(ROOT / "package.json", package)
     subprocess.run(
         pi_command("install", str(package)),

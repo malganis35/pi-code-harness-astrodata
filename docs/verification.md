@@ -216,6 +216,14 @@ The pin moved from 1.11.0 to 1.12.0, the owner's version. On 1.12.0: the whole `
 | MCP annotations reach extensions through `pi.getAllTools()` | Same test, with a local two-tool server | High |
 | Pi rewrites `~` and `file://` in tool paths, so the guard must do the same | `dist/utils/paths.js` `normalizePath` | High |
 
+## l. `/init` and context files (Step 1.5, Pi 1.12.0)
+
+| Fact | Evidence | Confidence |
+| --- | --- | --- |
+| In one folder Pi reads only the first of `AGENTS.override.md`, `AGENTS.md`, `CLAUDE.md`, so a new `AGENTS.md` hides `CLAUDE.md` | `dist/core/resource-loader.js` `loadContextFileFromDir`; `tests/integration/init_prompt.py` | High |
+| A package prompt listed in `pi.prompts` becomes a command, including with `pi -p` | Same test | High |
+| Real run, local `qwen/qwen3.6-35b-a3b` loaded with 8192 tokens, sample project | First wording: `AGENTS.md` written, but one invented, wrong install command and one missing heading. Tightened wording: the three runs were cut off by the context limit before finishing; with a `CLAUDE.md` present nothing had been created or changed | Partial: final wording not seen to complete |
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |

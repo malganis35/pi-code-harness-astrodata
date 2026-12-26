@@ -25,6 +25,9 @@
     "@earendil-works/pi-coding-agent": "*"
   },
   "pi": {
+    "prompts": [
+      "./prompts/init.md"
+    ],
     "extensions": [
       "./extensions/openrouter-privacy.ts",
       "./extensions/guard/index.ts"
