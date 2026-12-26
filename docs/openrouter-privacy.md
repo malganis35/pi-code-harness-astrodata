@@ -17,6 +17,14 @@ The bootstrap merges these keys into `~/.pi/agent/models.json`. A value you alre
 
   `PI_LMSTUDIO_CONTEXT` must be the length the model is **loaded** with, not its maximum; LM Studio shows it in the model's load settings. `maxTokens` is a quarter of it, at most 16384. A small loaded context (8192, for example) leaves little room once Pi's instructions are in: load at least 32768.
 
+- **LM Studio on another machine,** next to the local one:
+
+  ```bash
+  PI_LMSTUDIO_REMOTE_BASE_URL=http://<address>:1234/v1 PI_LMSTUDIO_REMOTE_MODEL=<model id> PI_LMSTUDIO_REMOTE_CONTEXT=<loaded context length> ./bootstrap.sh
+  ```
+
+  It appears in `/model` as the provider `lmstudio-remote`. On that machine, LM Studio must be set to serve on the local network. The connection is plain HTTP and what Pi sends goes to that machine: use a machine you trust, over a private network or a VPN.
+
 - **LM Studio from WSL:** `localhost` may not reach a server running on Windows. Pass `PI_LMSTUDIO_BASE_URL=http://<Windows host address>:1234/v1`; `ip route show default` in WSL usually shows that address. Not tested: no WSL machine was available.
 
 ## Why there is also an extension

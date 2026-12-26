@@ -51,6 +51,8 @@ For OpenRouter, run `pi`, then `/login`, and set the [account-wide privacy setti
 PI_LMSTUDIO_MODEL=<model id> PI_LMSTUDIO_CONTEXT=<loaded context length> ./bootstrap.sh
 ```
 
+For a second LM Studio on another machine, see [docs/openrouter-privacy.md](docs/openrouter-privacy.md#what-gets-configured).
+
 ## Uninstall
 
 1. `pi remove <path of your clone>` (see `pi list`).

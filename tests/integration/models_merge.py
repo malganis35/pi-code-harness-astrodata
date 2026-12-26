@@ -81,7 +81,21 @@ def check(chezmoi: str, base: Path) -> None:
     assert wsl["providers"]["lmstudio"]["baseUrl"] == "http://192.0.2.1:1234/v1"
     assert ok(chezmoi, home) == wsl
 
-    # Pi accepts the file and lists both providers.
+    # A second server on another machine sits next to the local one.
+    remote = {"PI_LMSTUDIO_REMOTE_MODEL": MODEL, "PI_LMSTUDIO_REMOTE_CONTEXT": "65536"}
+    assert apply(chezmoi, home, **remote).returncode != 0  # no address yet
+    remote["PI_LMSTUDIO_REMOTE_BASE_URL"] = "http://192.0.2.2:1234/v1"
+    both = ok(chezmoi, home, **remote)["providers"]
+    assert both["lmstudio"] == wsl["providers"]["lmstudio"]
+    assert both["lmstudio-remote"] == {
+        "baseUrl": "http://192.0.2.2:1234/v1",
+        "api": "openai-completions",
+        "apiKey": "lm-studio",
+        "models": [{"id": MODEL, "contextWindow": 65536, "maxTokens": 16384}],
+    }
+    assert ok(chezmoi, home)["providers"] == both
+
+    # Pi accepts the file and lists every provider.
     node = shutil.which("node")
     assert node, "node is required"
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PI_", "OPENROUTER"))}
@@ -96,7 +110,7 @@ def check(chezmoi: str, base: Path) -> None:
         check=True,
     )
     providers = {line.split()[0] for line in listed.stdout.splitlines() if line.strip()}
-    assert {"lmstudio", "openrouter"} <= providers, providers
+    assert {"lmstudio", "lmstudio-remote", "openrouter"} <= providers, providers
 
     # Choices already in the file are kept, and an unchanged file keeps its comments.
     mine = '// mine\n{"providers":{"openrouter":{"compat":{"openRouterRouting":'

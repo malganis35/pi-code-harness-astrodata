@@ -62,6 +62,8 @@ cd pi-code-harness
 ./bootstrap.sh
 ```
 
+If you will use LM Studio, you can give its address and model in this same run: see [step 3A](#a-local-model-with-lm-studio).
+
 On native Windows, in PowerShell: `.\bootstrap.ps1 -DryRun`, then `.\bootstrap.ps1`. This path has never been run on a real Windows machine; WSL or macOS is the safer choice.
 
 The script installs Pi if you do not have it, adds the harness commands, and creates the configuration in `~/.pi/agent` without overwriting files you already have. Running it again is safe. **Keep the cloned folder**: Pi loads the harness from it.
@@ -89,19 +91,45 @@ Pick one of these to start. You can add the others later and switch with `/model
 
 ### A. Local model with LM Studio
 
+First decide where LM Studio runs, seen from the machine where you install Pi:
+
+| LM Studio runs | Address to use | Variables that start with | Name in `/model` |
+| --- | --- | --- | --- |
+| on this machine | `localhost` (the default, nothing to give) | `PI_LMSTUDIO_` | `lmstudio` |
+| on another machine only | `<address>` of that machine | `PI_LMSTUDIO_`, plus `PI_LMSTUDIO_BASE_URL` | `lmstudio` |
+| on both | `localhost` and `<address>` | `PI_LMSTUDIO_` and `PI_LMSTUDIO_REMOTE_` | `lmstudio` and `lmstudio-remote` |
+
 1. In [LM Studio](https://lmstudio.ai), download a model that can use tools, and load it with a context length of **at least 32768**.
-2. Start LM Studio's local server.
-3. Find the model id:
+2. Start LM Studio's local server. If Pi runs on another machine, also allow serving on the local network.
+3. From the machine where you install Pi, find the model id (replace `localhost` with `<address>` for another machine):
 
    ```bash
    curl http://localhost:1234/v1/models
    ```
 
-4. From the harness folder, register it. Give the context length the model is **loaded** with:
+4. From the harness folder, run the bootstrap with the line for your case. It can be your first installation. Give the context length the model is **loaded** with.
+
+   LM Studio on this machine:
 
    ```bash
    PI_LMSTUDIO_MODEL=<model id> PI_LMSTUDIO_CONTEXT=<context length> ./bootstrap.sh
    ```
+
+   LM Studio on another machine only:
+
+   ```bash
+   PI_LMSTUDIO_BASE_URL=http://<address>:1234/v1 PI_LMSTUDIO_MODEL=<model id> PI_LMSTUDIO_CONTEXT=<context length> ./bootstrap.sh
+   ```
+
+   Another machine, added next to the one on this machine:
+
+   ```bash
+   PI_LMSTUDIO_REMOTE_BASE_URL=http://<address>:1234/v1 PI_LMSTUDIO_REMOTE_MODEL=<model id> PI_LMSTUDIO_REMOTE_CONTEXT=<context length> ./bootstrap.sh
+   ```
+
+   In PowerShell, set each variable first (`$env:PI_LMSTUDIO_BASE_URL = "http://<address>:1234/v1"`), then run `.\bootstrap.ps1`.
+
+With another machine, your code goes to it over unencrypted HTTP: use a private network or a VPN. To change the address later, run the line again.
 
 ### B and C. OpenRouter
 
