@@ -33,7 +33,7 @@ Pi sends `openRouterRouting` only with the OpenAI Chat Completions protocol. Ope
 
 ## Free models
 
-Models whose id ends in `:free` cost nothing: `/model` in Pi lists them. OpenRouter limits them to 20 requests a minute and 50 a day, or 1,000 a day once 10 credits have been bought (read on their limits page on 2026-12-26). One Pi task takes several requests.
+Models whose id ends in `:free` cost nothing: `/model` in Pi lists them. OpenRouter limits them to 20 requests a minute and 50 a day, or 1,000 a day once 10 credits have been bought (read on their limits page on 2026-12-26). One Pi task takes several requests. [`/free-models`](free-models.md) shows which ones answer now.
 
 ## Live check of `"deny"` (paid, by hand)
 

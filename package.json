@@ -31,7 +31,8 @@
     "extensions": [
       "./extensions/openrouter-privacy.ts",
       "./extensions/guard/index.ts",
-      "./extensions/review/index.ts"
+      "./extensions/review/index.ts",
+      "./extensions/free-models/index.ts"
     ]
   }
 }

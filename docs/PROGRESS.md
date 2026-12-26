@@ -45,6 +45,10 @@ Resume point for a new session. Update at every step.
 - `guard` also confirms discarding Git changes, forced branch deletion and `truncate`.
 - No Claude session link in commit messages. The nine earlier local commits were rewritten without it (content unchanged, nothing had been pushed).
 
+## Added after Lot 1
+
+- **`/free-models`** (2026-12-26, J-024, owner request): [free-models.md](free-models.md). To do: the owner tries it with a real key.
+
 ## Decision: data collection allowed on OpenRouter (owner, 2026-12-26)
 
 The default is now `data_collection: "allow"`, so that free models can be used: free matters more than confidentiality for now. This departs from the mission and the architecture document, which required `"deny"`. To revisit before using the harness on sensitive data.

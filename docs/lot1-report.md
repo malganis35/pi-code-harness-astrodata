@@ -12,7 +12,8 @@ Lot 1 is built. Everything below was checked on one macOS machine only, with Pi 
 | `/init` | Fake model for loading; local model for behaviour |
 | [`/rewind`](rewind.md) (`pi-rewind` 0.5.1) | Inside real Pi on a throwaway repository, checksums compared |
 | [`/review`](review.md) | Fake model tries to write; one local-model review found the 3 seeded faults |
-| [Benchmark](benchmark.md) | Fake agent only |
+| [Benchmark](benchmark.md) | Fake agent, then real runs on the `/init` task |
+| [`/free-models`](free-models.md) (added after the report) | Inside real Pi with a fake OpenRouter; not tried with the real one |
 
 `scripts/check.sh` passes. From an empty home, the bootstrap ends with `/init`, `/review` and `/rewind` available.
 
