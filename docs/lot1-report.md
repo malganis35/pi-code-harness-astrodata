@@ -23,7 +23,7 @@ Lot 1 is built. Everything below was checked on one macOS machine only, with Pi 
 | Windows, PowerShell 5.1, Linux, WSL | No such machine here |
 | GitHub and GitLab pipelines | No remote repository (needs approval). The Pi integration tests may well fail on the Windows runner |
 | Interactive interface: `guard` questions, `/rewind` menu, Esc Esc, `/review` display | Tests drive Pi through its programmatic mode |
-| A real OpenRouter request | The key is not readable from the agent session |
+| OpenRouter accepting a real request | First owner run refused with `402` (credit too low for the default answer size); the key itself was not reported as wrong |
 | Benchmark with a real model | Needs approval |
 | `pi install` from a Git tag | No remote |
 
@@ -42,6 +42,7 @@ Lot 1 is built. Everything below was checked on one macOS machine only, with Pi 
 - **`/review` sends the diff to the model provider**, and text in the diff can try to steer it.
 - The package is installed from this folder: moving or deleting the clone breaks the installation.
 - How OpenRouter applies the data restriction has not been observed.
+- With little OpenRouter credit, normal use fails with `402`: Pi allows up to 64,000 output tokens by default ([openrouter-privacy.md](openrouter-privacy.md)).
 
 ## What the owner has to do
 

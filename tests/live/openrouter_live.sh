@@ -13,7 +13,12 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/agent" "$TMP/work"
 export HOME="$TMP" PI_CODING_AGENT_DIR="$TMP/agent" PI_OFFLINE=1
-echo '{"providers":{"openrouter":{"compat":{"openRouterRouting":{"data_collection":"deny"}}}}}' >"$TMP/agent/models.json"
+# Short answers: OpenRouter reserves credit for the whole allowed output, or refuses with 402.
+SHORT='{"maxTokens":64}'
+cat >"$TMP/agent/models.json" <<JSON
+{"providers":{"openrouter":{"compat":{"openRouterRouting":{"data_collection":"deny"}},
+"modelOverrides":{"anthropic/claude-haiku-4.5":$SHORT,"qwen/qwen3-coder":$SHORT}}}}
+JSON
 echo '{"retry":{"enabled":false}}' >"$TMP/agent/settings.json"
 "$PI" install "$ROOT" </dev/null >/dev/null
 cd "$TMP/work"
