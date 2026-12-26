@@ -4,6 +4,8 @@ A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository i
 
 > **Status: under construction.** The bootstrap installs Pi and an empty starting configuration; models are configured (see [docs/openrouter-privacy.md](docs/openrouter-privacy.md)); risky actions are confirmed or blocked ([docs/guard.md](docs/guard.md), not a sandbox); `/rewind` brings files back ([docs/rewind.md](docs/rewind.md), third-party, with limits); `/review` has a second, read-only Pi review your change ([docs/review.md](docs/review.md)); a benchmark compares models ([docs/benchmark.md](docs/benchmark.md)); status and limits are in [docs/lot1-report.md](docs/lot1-report.md); `/free-models` offers the free models that answer ([docs/free-models.md](docs/free-models.md)); `/init` writes a project's `AGENTS.md` (it leaves a project that only has a `CLAUDE.md` alone, because `AGENTS.md` would hide it); the other features below do not exist yet. Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, in [JOURNAL.md](JOURNAL.md).
 
+**New here?** Follow the [tutorial](docs/tutorial.md): install, then try every feature on a small example project.
+
 ## What it will provide
 
 - Models: LM Studio (local) and OpenRouter.
