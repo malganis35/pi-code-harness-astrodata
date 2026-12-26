@@ -17,8 +17,8 @@ No source code. One generated file set:
 | `@earendil-works/pi-coding-agent` (Pi) | 1.12.0 | MIT | The agent this harness configures | Used; minimum supported version |
 | chezmoi | 2.75.0 | MIT | Applies the configuration; downloaded by the bootstrap after a SHA-256 check if not already installed | Used |
 | SkillSpector (NVIDIA) | v2.14.0, commit `507556b02a3025923859f9e6bc3b539d46ef8c4e` | Apache-2.0 | Skill scanner, run as a tool (Step 2.1) | Evaluated in Step 0 |
-| `pi-rewind` | 0.5.1 | MIT | Candidate for `/rewind` (Step 1.6) | Candidate; reviewed from its tarball only |
-| `pi-workspace-history` | 0.5.4 | MIT | Fallback for `/rewind` | Candidate |
+| [`pi-rewind`](https://github.com/arpagon/pi-rewind) | 0.5.1 | MIT | `/rewind` ([docs/rewind.md](docs/rewind.md)), installed by the bootstraps with `pi install`, not copied here | Adopted 2026-12-26: all source files of the tarball read; `sha512-5VjafGAfUaxk6uPZqxwWDAjZDs45JodUrf9jlMtYoiRQSSa1pkjF9XVkyYBea5lPV1WQWgOQY+a4ElRCC3xlHg==` (recorded, not re-checked at install) |
+| `pi-workspace-history` | 0.5.4 | MIT | Was the fallback for `/rewind` | Not used |
 | `pi-web-access` | 0.49.0 | MIT | Web access | Deferred: privacy review first (Step 2.4) |
 | `pi-subagents` | 0.91.0 | MIT | Subagents | Not adopted: bundle cannot be reviewed by hand |
 | `@modelcontextprotocol/server-everything` | 2.5.0 | see its package | Test MCP server for verification probes only | Not redistributed |

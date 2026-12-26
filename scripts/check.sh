@@ -84,6 +84,8 @@ if want ts; then
     uv run --quiet --locked python tests/integration/openrouter_privacy.py
   stage "guard: inside Pi, checked on disk" \
     uv run --quiet --locked python tests/integration/guard.py
+  stage "rewind: files come back after change, delete and create" \
+    uv run --quiet --locked python tests/integration/rewind.py
   stage "init: the prompt and global instructions reach the model" \
     uv run --quiet --locked python tests/integration/init_prompt.py
   if [[ "$(count_tracked 'tests/ts/*.test.ts')" -gt 0 ]]; then

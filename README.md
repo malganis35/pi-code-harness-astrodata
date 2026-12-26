@@ -2,7 +2,7 @@
 
 A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository installs and configures Pi the same way on macOS, WSL/Linux and native Windows, for Python data and AI development and for teaching.
 
-> **Status: under construction.** The bootstrap installs Pi and an empty starting configuration; models are configured (see [docs/openrouter-privacy.md](docs/openrouter-privacy.md)); risky actions are confirmed or blocked ([docs/guard.md](docs/guard.md), not a sandbox); `/init` writes a project's `AGENTS.md` (it leaves a project that only has a `CLAUDE.md` alone, because `AGENTS.md` would hide it); the other features below do not exist yet. Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, in [JOURNAL.md](JOURNAL.md).
+> **Status: under construction.** The bootstrap installs Pi and an empty starting configuration; models are configured (see [docs/openrouter-privacy.md](docs/openrouter-privacy.md)); risky actions are confirmed or blocked ([docs/guard.md](docs/guard.md), not a sandbox); `/rewind` brings files back ([docs/rewind.md](docs/rewind.md), third-party, with limits); `/init` writes a project's `AGENTS.md` (it leaves a project that only has a `CLAUDE.md` alone, because `AGENTS.md` would hide it); the other features below do not exist yet. Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, in [JOURNAL.md](JOURNAL.md).
 
 ## What it will provide
 

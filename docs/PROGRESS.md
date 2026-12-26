@@ -12,10 +12,12 @@ Resume point for a new session. Update at every step.
 - **Step 1.3** (2026-12-26, J-006): `models.json` merge, `openrouter-privacy` extension, permissions fix for existing files. No live model call yet.
 - **Step 1.4** (2026-12-26, J-009): `guard` extension ([guard.md](guard.md)). J-010 added confirmations for discarding Git changes, `git branch -D` and `truncate`.
 - **Step 1.5** (2026-12-26, J-011): `/init` prompt and global `AGENTS.md`. The global file only reaches new installs (the bootstrap never overwrites it).
+- **Step 1.6** (2026-12-26, J-014): `/rewind` from `pi-rewind` 0.5.1 ([rewind.md](rewind.md)).
 
 ## Next
 
-- Step 1.6: `/rewind`.
+- Step 1.7: `/review`. Its `pi -p` child must not load extensions (`--no-extensions`), or `pi-rewind` deletes the checkpoints of the calling session.
+- Lot 1 manual checklist: `/rewind` and its Esc Esc shortcut on screen, and on Windows.
 - `/init` with the local model writes a wrong install command ([verification.md](verification.md), section l): compare models in the Step 1.8 benchmark.
 - Lot 1 manual checklist: `guard` in the interactive interface, and on Windows.
 - Owner: run `scripts/with-openrouter.sh tests/live/openrouter_live.sh` (the key was not readable from the agent session on 2026-12-26).
@@ -44,6 +46,8 @@ Resume point for a new session. Update at every step.
 ## Known limits to review later
 
 - **`/init` writes wrong commands with the local model** (noted 2026-12-26). `qwen/qwen3.6-35b-a3b` wrote `pip install -e ".[dev]"` in 3 runs of 3 on a small Python project where `dev` is a dependency group, not an extra; it did not always mark it "(not verified)", and prompt steps leaked into "Do not". **Until then:** read `AGENTS.md` before relying on it. **To try:** the same project with another model (local or OpenRouter) in the Step 1.8 benchmark; if only small models fail, document which model to use for `/init`. Detail: [verification.md](verification.md), section l.
+
+- **`pi-rewind` deletes the checkpoints of earlier or parallel sessions** (noted 2026-12-26, [rewind.md](rewind.md)). To decide: accept, report upstream, or keep a patched copy.
 
 ## Still open
 

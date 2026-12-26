@@ -14,6 +14,7 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
 $PiVersion = "1.12.0"
+$RewindSource = "npm:pi-rewind@0.5.1"
 $NodeMin = "22.19.0"
 $ChezmoiVersion = "2.75.0"
 $ChezmoiSha256 = "ff4a64907b5070cc1015e1cd6f038e2b1241a44de9077ec6bf9524504e310870"
@@ -253,10 +254,11 @@ function Publish-Configuration([string]$Chezmoi) {
 
 function Add-Package {
     if ($DryRun) {
-        Write-Info "would run: pi install $Package, then pi list and pi mcp list"
+        Write-Info "would run: pi install $Package, pi install $RewindSource, then pi list and pi mcp list"
         return
     }
-    foreach ($arguments in @(@("install", $Package), @("list"), @("mcp", "list"))) {
+    # pi-rewind is third-party, reviewed and pinned: see THIRD_PARTY.md.
+    foreach ($arguments in @(@("install", $Package), @("install", $RewindSource), @("list"), @("mcp", "list"))) {
         $null | & $PiBin @arguments
         if ($LASTEXITCODE) { Exit-Bootstrap "pi $($arguments -join ' ') failed (exit $LASTEXITCODE)" }
     }

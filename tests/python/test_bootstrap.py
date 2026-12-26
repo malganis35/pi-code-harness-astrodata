@@ -184,6 +184,7 @@ def test_fresh_install(box: Sandbox) -> None:
     assert "npm ci --ignore-scripts" in calls
     assert f"chezmoi apply --source {ROOT}" in calls
     assert f"pi install {ROOT}" in calls
+    assert "pi install npm:pi-rewind@0.5.1" in calls
     assert "pi list" in calls
     assert "pi mcp list" in calls
     assert box.launcher.is_file()

@@ -226,6 +226,15 @@ The pin moved from 1.11.0 to 1.12.0, the owner's version. On 1.12.0: the whole `
 | Same, final wording, 4 runs | 3 of 3 empty projects: `AGENTS.md` written, nothing else changed. With a `CLAUDE.md`: unchanged, additions proposed | Small sample, one model |
 | Quality of the written file, final wording | **The install command was wrong in all 3 runs** (`.[dev]`, although `dev` is a dependency group), not always marked as unverified; steps of the prompt leak into "Do not". Review the file before relying on it | Observed |
 
+## m. `/rewind` with `pi-rewind` 0.5.1 (Step 1.6, Pi 1.12.0)
+
+| Fact | Evidence | Confidence |
+| --- | --- | --- |
+| No network use, no dependency, `git` run without a shell | All four source files and two helpers of the tarball read; integrity matches the registry | High for the tarball; the Git repository was not compared |
+| Its imports of the old `@mariozechner/pi-coding-agent` name are types only and it loads in Pi 1.12.0 | `tests/integration/rewind.py` | High |
+| Changed, deleted and created files (tracked and untracked) come back; `HEAD` and `git status` unchanged | Same test, checksums | High on macOS |
+| A new session, including `pi -p`, deletes the checkpoints of earlier sessions | `src/index.ts` calls `pruneOldSessions` with nothing kept; same test | High |
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |
