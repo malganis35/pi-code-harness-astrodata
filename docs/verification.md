@@ -235,6 +235,15 @@ The pin moved from 1.11.0 to 1.12.0, the owner's version. On 1.12.0: the whole `
 | Changed, deleted and created files (tracked and untracked) come back; `HEAD` and `git status` unchanged | Same test, checksums | High on macOS |
 | A new session, including `pi -p`, deletes the checkpoints of earlier sessions | `src/index.ts` calls `pruneOldSessions` with nothing kept; same test | High |
 
+## n. `/review` (Step 1.7, Pi 1.12.0)
+
+| Fact | Evidence | Confidence |
+| --- | --- | --- |
+| `--no-extensions` still loads explicit `--extension` paths; `--tools read,grep,find,ls --no-mcp` leaves only those four | `docs/cli.md`; `tests/integration/review.py` reads the request | High |
+| In that process `write`, `bash`, `edit` calls change nothing, and `guard` blocks reading `.env` | Same test | High on macOS |
+| `pi -p` shows neither `ui.notify` nor `sendMessage` from a command; `console.log` reaches the terminal | Observed, then the same test | High |
+| Real review, local `qwen/qwen3.6-35b-a3b`, seeded change (hard-coded key, emails posted outside, join duplicating orders): all three reported, ranked, in 18 s | 2026-12-26, one run | One sample: not a measure of quality |
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |

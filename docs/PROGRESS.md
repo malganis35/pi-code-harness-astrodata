@@ -13,10 +13,12 @@ Resume point for a new session. Update at every step.
 - **Step 1.4** (2026-12-26, J-009): `guard` extension ([guard.md](guard.md)). J-010 added confirmations for discarding Git changes, `git branch -D` and `truncate`.
 - **Step 1.5** (2026-12-26, J-011): `/init` prompt and global `AGENTS.md`. The global file only reaches new installs (the bootstrap never overwrites it).
 - **Step 1.6** (2026-12-26, J-014): `/rewind` from `pi-rewind` 0.5.1 ([rewind.md](rewind.md)).
+- **Step 1.7** (2026-12-26, J-015): `/review` ([review.md](review.md)).
 
 ## Next
 
-- Step 1.7: `/review`. Its `pi -p` child must not load extensions (`--no-extensions`), or `pi-rewind` deletes the checkpoints of the calling session.
+- Step 1.8: benchmark (include the `/init` comparison below), then the Lot 1 report and **STOP**.
+- Lot 1 manual checklist: `/review` on screen.
 - Lot 1 manual checklist: `/rewind` and its Esc Esc shortcut on screen, and on Windows.
 - `/init` with the local model writes a wrong install command ([verification.md](verification.md), section l): compare models in the Step 1.8 benchmark.
 - Lot 1 manual checklist: `guard` in the interactive interface, and on Windows.
@@ -47,7 +49,7 @@ Resume point for a new session. Update at every step.
 
 - **`/init` writes wrong commands with the local model** (noted 2026-12-26). `qwen/qwen3.6-35b-a3b` wrote `pip install -e ".[dev]"` in 3 runs of 3 on a small Python project where `dev` is a dependency group, not an extra; it did not always mark it "(not verified)", and prompt steps leaked into "Do not". **Until then:** read `AGENTS.md` before relying on it. **To try:** the same project with another model (local or OpenRouter) in the Step 1.8 benchmark; if only small models fail, document which model to use for `/init`. Detail: [verification.md](verification.md), section l.
 
-- **`pi-rewind` deletes the checkpoints of earlier or parallel sessions** (noted 2026-12-26, [rewind.md](rewind.md)). To decide: accept, report upstream, or keep a patched copy.
+- **`pi-rewind` deletes the checkpoints of earlier or parallel sessions** (noted 2026-12-26, [rewind.md](rewind.md)). Owner, 2026-12-26: **accepted for Lot 1**. Revisit after Lot 1: report upstream (needs approval) or keep a patched copy.
 
 ## Still open
 

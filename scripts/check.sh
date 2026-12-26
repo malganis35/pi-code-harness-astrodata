@@ -86,6 +86,8 @@ if want ts; then
     uv run --quiet --locked python tests/integration/guard.py
   stage "rewind: files come back after change, delete and create" \
     uv run --quiet --locked python tests/integration/rewind.py
+  stage "review: the reviewer gets the diff and cannot write" \
+    uv run --quiet --locked python tests/integration/review.py
   stage "init: the prompt and global instructions reach the model" \
     uv run --quiet --locked python tests/integration/init_prompt.py
   if [[ "$(count_tracked 'tests/ts/*.test.ts')" -gt 0 ]]; then
