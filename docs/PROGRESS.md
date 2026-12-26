@@ -41,6 +41,10 @@ Resume point for a new session. Update at every step.
 - `guard` also confirms discarding Git changes, forced branch deletion and `truncate`.
 - No Claude session link in commit messages. The nine earlier local commits were rewritten without it (content unchanged, nothing had been pushed).
 
+## Known limits to review later
+
+- **`/init` writes wrong commands with the local model** (noted 2026-12-26). `qwen/qwen3.6-35b-a3b` wrote `pip install -e ".[dev]"` in 3 runs of 3 on a small Python project where `dev` is a dependency group, not an extra; it did not always mark it "(not verified)", and prompt steps leaked into "Do not". **Until then:** read `AGENTS.md` before relying on it. **To try:** the same project with another model (local or OpenRouter) in the Step 1.8 benchmark; if only small models fail, document which model to use for `/init`. Detail: [verification.md](verification.md), section l.
+
 ## Still open
 
 - The OpenRouter key and its spend cap (owner action) before the `data_collection` check and the benchmark.
