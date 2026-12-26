@@ -249,6 +249,9 @@ The pin moved from 1.11.0 to 1.12.0, the owner's version. On 1.12.0: the whole `
 | Model | Passed | Time | Cost | Failure |
 | --- | --- | --- | --- | --- |
 | `lmstudio/qwen/qwen3.6-35b-a3b` (262144 context) | 1 of 3 | 16 to 22 s | 0 | `pip install -e ".[dev]"` in both failures |
+| `openrouter/qwen/qwen3-coder` (paid) | 3 of 3 | 10 to 15 s | 0.012 USD for three | none |
+| `openrouter/anthropic/claude-haiku-4.5` (paid) | not measured | | | `402`: credit too low for 8,000 output tokens |
+| `openrouter/z-ai/glm-5.3:free`, `openrouter/google/gemma-4-31b-it:free` | not measured | | | `429`: rate-limited upstream (shared free pool), 3 of 3 each |
 
 The check only catches a missing heading and that one wrong command: a pass does not prove the file is right.
 
