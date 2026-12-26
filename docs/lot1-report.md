@@ -1,0 +1,83 @@
+# Lot 1 report (2026-12-26)
+
+Lot 1 is built. Everything below was checked on one macOS machine only, with Pi 1.12.0. **Nothing was tried by a person on screen, and nothing on Windows, Linux or WSL.** Nothing has been pushed; the CI has never run.
+
+## What works
+
+| Item | How it was checked |
+| --- | --- |
+| Bootstrap (`bootstrap.sh`, `bootstrap.ps1`), pinned Pi, create-only configuration | Real install twice in a temporary home; `.ps1` with PowerShell 7 on macOS |
+| LM Studio and OpenRouter templates, `data_collection: deny` | Inside real Pi with a fake server: every OpenRouter request carries it, compaction included |
+| [`guard`](guard.md) | Table of commands; inside real Pi, checked on disk |
+| `/init` | Fake model for loading; local model for behaviour |
+| [`/rewind`](rewind.md) (`pi-rewind` 0.5.1) | Inside real Pi on a throwaway repository, checksums compared |
+| [`/review`](review.md) | Fake model tries to write; one local-model review found the 3 seeded faults |
+| [Benchmark](benchmark.md) | Fake agent only |
+
+`scripts/check.sh` passes. From an empty home, the bootstrap ends with `/init`, `/review` and `/rewind` available.
+
+## Not tested, and why
+
+| Not tested | Why |
+| --- | --- |
+| Windows, PowerShell 5.1, Linux, WSL | No such machine here |
+| GitHub and GitLab pipelines | No remote repository (needs approval). The Pi integration tests may well fail on the Windows runner |
+| Interactive interface: `guard` questions, `/rewind` menu, Esc Esc, `/review` display | Tests drive Pi through its programmatic mode |
+| A real OpenRouter request | The key is not readable from the agent session |
+| Benchmark with a real model | Needs approval |
+| `pi install` from a Git tag | No remote |
+
+## Deviations from the plan
+
+- The bootstrap does not use Pi's official installers (they cannot pin a version) and does not install Git, Node.js or uv.
+- `/rewind` is a third-party package installed by the bootstraps, not our code.
+- `guard` also confirms discarding Git changes, forced branch deletion and `truncate` (owner decision).
+- Pi moved from 1.11.0 to 1.12.0 during the lot (owner decision).
+
+## Risks and known limits
+
+- **`guard` is an accident filter, not a sandbox.** A script or a variable gets around it.
+- **`/rewind` loses earlier restore points** when a new session starts in the same repository (accepted for Lot 1). It also copies non-ignored untracked files, secrets included, into `.git`.
+- **`/init` can write a wrong command** with the local model. Read the file it writes.
+- **`/review` sends the diff to the model provider**, and text in the diff can try to steer it.
+- The package is installed from this folder: moving or deleting the clone breaks the installation.
+- How OpenRouter applies the data restriction has not been observed.
+
+## What the owner has to do
+
+1. Enable the account-wide privacy setting at <https://openrouter.ai/settings/privacy>, and set a spend cap on the key.
+2. Run `scripts/with-openrouter.sh tests/live/openrouter_live.sh` in your own terminal (under 0.05 USD). Expected: `status=200` for both.
+3. Install: `PI_LMSTUDIO_MODEL=qwen/qwen3.6-35b-a3b PI_LMSTUDIO_CONTEXT=262144 ./bootstrap.sh` (use the context size really loaded).
+4. Go through the checklist below.
+5. Decide: a real benchmark run; creating the remote repositories.
+6. As planned in the architecture: use Lot 1 on real projects for two weeks before deciding the rest.
+
+## Manual checklist
+
+Use a throwaway Git repository with one committed file and a `.env` containing a made-up value.
+
+### macOS
+
+- [ ] `./bootstrap.sh --dry-run` changes nothing; the real run ends without error; a second run changes nothing.
+- [ ] Files you already had in `~/.pi/agent` are unchanged.
+- [ ] `pi` starts without an extension warning; `/model` lists LM Studio and OpenRouter.
+- [ ] Ask to delete a folder: a question appears. Refuse: the folder is still there. Accept: it is deleted.
+- [ ] Ask to show `.env`: blocked, and the value never appears.
+- [ ] `/init` writes `AGENTS.md`; its commands are right. In a project with only `CLAUDE.md`, no `AGENTS.md` is created.
+- [ ] Ask to change, delete and create files, then `/rewind`, "Session start", "Files only": everything is back.
+- [ ] Press Esc twice: note what opens.
+- [ ] Seed a fake key in a file, `/review`: it is reported, nothing is modified, then "fix 1" works.
+
+### Windows (native, PowerShell 5.1 then 7)
+
+- [ ] `powershell -ExecutionPolicy Bypass -File .\bootstrap.ps1 -DryRun`, then without `-DryRun`, twice.
+- [ ] `pwsh -File .\bootstrap.ps1` behaves the same.
+- [ ] `pi` starts from a new terminal and `pi --version` shows 1.12.0 or later.
+- [ ] Ask to run `Remove-Item -Recurse` on a folder: a question appears.
+- [ ] Ask to show `.env` with `Get-Content`: blocked.
+- [ ] `/init`, `/rewind` and `/review` as on macOS.
+
+### WSL and Linux
+
+- [ ] `./bootstrap.sh` twice; `pi` starts.
+- [ ] WSL: with `PI_LMSTUDIO_BASE_URL` set to the Windows host, a prompt is answered by LM Studio.

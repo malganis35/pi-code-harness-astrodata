@@ -18,7 +18,7 @@ Resume point for a new session. Update at every step.
 
 ## Next
 
-- Lot 1 report and manual checklist, then **STOP**.
+- **STOP**: end of Lot 1 ([lot1-report.md](lot1-report.md)). Wait for the owner before Lot 2.
 - Owner approval: a real benchmark run.
 - Lot 1 manual checklist: `/review` on screen.
 - Lot 1 manual checklist: `/rewind` and its Esc Esc shortcut on screen, and on Windows.
