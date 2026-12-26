@@ -7,7 +7,15 @@ uv run python scripts/benchmark.py --model lmstudio/<model-id> --out bench/resul
 scripts/with-openrouter.sh uv run python scripts/benchmark.py --model openrouter/<model-id> --max-cost 0.50
 ```
 
-It runs the `pi` on your `PATH` with your configuration, so install the harness first (the `init-instructions` task needs `/init`). `--task NAME` runs one task, `--timeout` limits each one.
+It runs the `pi` on your `PATH` with your configuration, so install the harness first (the `init-instructions` task needs `/init`). `--task NAME` runs one task, `--repeat N` runs each task several times, `--timeout` limits each one.
+
+To compare models on `/init` without touching your Pi configuration:
+
+```sh
+scripts/with-openrouter.sh tests/live/benchmark_init.sh openrouter/anthropic/claude-haiku-4.5 openrouter/qwen/qwen3-coder
+```
+
+Results go to `bench/results/` (not versioned).
 
 ## Before a real run
 

@@ -123,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--model", required=True, help="provider/id, as for pi --model")
     parser.add_argument("--task", action="append", help="run only this task (repeatable)")
+    parser.add_argument("--repeat", type=int, default=1, help="runs per task")
     parser.add_argument("--timeout", type=float, default=600, help="seconds per task")
     parser.add_argument("--max-cost", type=float, help="stop before the next task above this")
     parser.add_argument("--pi", default="pi", help="command that runs the agent")
@@ -134,6 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     if unknown:
         parser.error(f"unknown task: {', '.join(sorted(unknown))}")
     tasks = [t for t in tasks if not args.task or t.name in args.task]
+    tasks = [t for t in tasks for _ in range(args.repeat)]
     agent = shlex.split(args.pi)
     agent[0] = shutil.which(agent[0]) or agent[0]
 

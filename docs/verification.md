@@ -244,6 +244,14 @@ The pin moved from 1.11.0 to 1.12.0, the owner's version. On 1.12.0: the whole `
 | `pi -p` shows neither `ui.notify` nor `sendMessage` from a command; `console.log` reaches the terminal | Observed, then the same test | High |
 | Real review, local `qwen/qwen3.6-35b-a3b`, seeded change (hard-coded key, emails posted outside, join duplicating orders): all three reported, ranked, in 18 s | 2026-12-26, one run | One sample: not a measure of quality |
 
+## o. `/init` on the benchmark task (Pi 1.12.0, 2026-12-26)
+
+| Model | Passed | Time | Cost | Failure |
+| --- | --- | --- | --- | --- |
+| `lmstudio/qwen/qwen3.6-35b-a3b` (262144 context) | 1 of 3 | 16 to 22 s | 0 | `pip install -e ".[dev]"` in both failures |
+
+The check only catches a missing heading and that one wrong command: a pass does not prove the file is right.
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |

@@ -110,3 +110,10 @@ def test_the_check_does_not_get_keys(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "OPENROUTER_API_KEY" not in env
     assert "SOME_TOKEN" not in env
     assert "PATH" in env
+
+
+def test_repeat_runs_each_task_several_times(tmp_path: Path, agent: list[str]) -> None:
+    code, report = run_main(tmp_path, agent, "--task", TASKS[0].name, "--repeat", "3")
+    assert code == 0
+    assert report["passed"] == report["run"] == 3
+    assert report["not_run"] == 0
