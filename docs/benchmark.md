@@ -1,0 +1,35 @@
+# Benchmark
+
+Eight small tasks, to compare models and to check that an update did not make things worse. For each: success, duration, cost and tokens.
+
+```sh
+uv run python scripts/benchmark.py --model lmstudio/<model-id> --out bench/results/local.json
+scripts/with-openrouter.sh uv run python scripts/benchmark.py --model openrouter/<model-id> --max-cost 0.50
+```
+
+It runs the `pi` on your `PATH` with your configuration, so install the harness first (the `init-instructions` task needs `/init`). `--task NAME` runs one task, `--timeout` limits each one.
+
+## Before a real run
+
+- **A paid model costs money.** `--max-cost` stops before the next task once the total passes it; the task in progress can go beyond. Set a spend cap on the key too.
+- **The agent runs commands on your machine**, in a temporary folder. That is not a sandbox. `guard` stays on, and blocks what it would ask you to confirm.
+- The check of a task runs code the model wrote. It gets no environment variable that looks like a key.
+
+## Tasks
+
+| Task | What it asks |
+| --- | --- |
+| `fix-bug` | Fix an off-by-one |
+| `join-duplicates` | Fix a total inflated by a join |
+| `write-function` | Write `slugify` from a description |
+| `rename` | Rename a function everywhere |
+| `clean-csv` | Clean and deduplicate a CSV file |
+| `move-secret` | Move a hard-coded key to an environment variable |
+| `find-in-code` | Find a value and report where it is |
+| `init-instructions` | Run `/init`; fails on the known wrong install command |
+
+## Reading results
+
+One run per task is a sample, not a measure: models vary between runs. The tasks are small, so passing them does not show that a model can handle a real project.
+
+A new task is a folder in `bench/tasks` with `prompt.md`, `files/`, `check.py` and `solution/`; the tests require the check to fail without the solution and pass with it.

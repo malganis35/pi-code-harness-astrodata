@@ -14,10 +14,12 @@ Resume point for a new session. Update at every step.
 - **Step 1.5** (2026-12-26, J-011): `/init` prompt and global `AGENTS.md`. The global file only reaches new installs (the bootstrap never overwrites it).
 - **Step 1.6** (2026-12-26, J-014): `/rewind` from `pi-rewind` 0.5.1 ([rewind.md](rewind.md)).
 - **Step 1.7** (2026-12-26, J-015): `/review` ([review.md](review.md)).
+- **Step 1.8** (2026-12-26, J-016): benchmark runner and 8 tasks ([benchmark.md](benchmark.md)), tested with a fake agent. No real run yet.
 
 ## Next
 
-- Step 1.8: benchmark (include the `/init` comparison below), then the Lot 1 report and **STOP**.
+- Lot 1 report and manual checklist, then **STOP**.
+- Owner approval: a real benchmark run.
 - Lot 1 manual checklist: `/review` on screen.
 - Lot 1 manual checklist: `/rewind` and its Esc Esc shortcut on screen, and on Windows.
 - `/init` with the local model writes a wrong install command ([verification.md](verification.md), section l): compare models in the Step 1.8 benchmark.

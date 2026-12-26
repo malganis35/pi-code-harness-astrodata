@@ -21,6 +21,9 @@ __pycache__/
 coverage/
 *.log
 
+# Benchmark results
+bench/results/
+
 # OS and editor
 .DS_Store
 Thumbs.db
