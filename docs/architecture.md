@@ -167,7 +167,7 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 Not verified yet:
 
 - [ ] `guard` with the `powershell` tool on Windows, and the whole installation on Windows.
-- [ ] The CI pipelines: there is no remote repository.
+- [ ] The CI pipelines: the repository is on GitLab, but no pipeline result has been checked; there is no GitHub remote.
 - [ ] The features on screen with a real model (see [PROGRESS.md](PROGRESS.md)).
 
 ## Sources

@@ -31,7 +31,7 @@ Resume point for a new session. Update at every step.
 - Lot 1 manual checklist: `guard` in the interactive interface, and on Windows.
 - Before tagging a release: check `pi install git:...@<tag>`, including whether it installs the root `package.json` development dependencies.
 - For the Lot 1 manual checklist: run `bootstrap.ps1` on native Windows (PowerShell 5.1 and 7).
-- Remote repositories do not exist yet: the CI has never run. Needs the owner's approval to create them.
+- A GitLab remote exists; no pipeline result has been checked. There is no GitHub remote, so the macOS and Windows jobs have never run. Creating one needs the owner's approval.
 
 ## Decisions from the owner (2026-12-25)
 

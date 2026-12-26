@@ -30,4 +30,4 @@ The journal rule requires every non-merge commit to carry its own `[J-NNN]` ID a
 
 ## Status
 
-These pipelines have **not been run**: there is no remote repository yet. What was verified locally: `actionlint` and `yamllint` pass; the whole `scripts/check.sh` passes on macOS; the code groups (not data, secrets, journal) also pass with Node 22.19.0 and `CI=1`. The Linux, Windows and GitLab jobs are untested. Possible first-run problems are Windows path handling in the Bash scripts and the test that fakes a keychain tool.
+The repository is on GitLab, but **no pipeline result has been checked**. There is no GitHub remote, so the GitHub pipeline has never run. What was verified locally: `actionlint` and `yamllint` pass; the whole `scripts/check.sh` passes on macOS; the code groups (not data, secrets, journal) also pass with Node 22.19.0 and `CI=1`. The Linux, Windows and GitLab jobs are unverified. Possible first-run problems are Windows path handling in the Bash scripts and the test that fakes a keychain tool.
