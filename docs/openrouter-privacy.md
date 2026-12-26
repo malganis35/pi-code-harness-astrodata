@@ -38,6 +38,8 @@ Two tiny requests, well under 0.05 USD. A line `SENT ... provider={"data_collect
 
 First real run (owner, 2026-12-26): both requests left with the restriction and OpenRouter answered `402` (not enough credit for the 64,000 allowed output tokens Pi asked for), so acceptance was not observed. The cap was added after it.
 
+Second run, same day: `status=200` for both (`anthropic/claude-haiku-4.5` on `/messages`, `qwen/qwen3-coder` on `/chat/completions`). **OpenRouter accepts the restriction on both interfaces.** Which upstream provider then served the request, and its data policy, were not observed.
+
 **The same applies to normal use:** with a small balance, OpenRouter refuses a request whose allowed output it cannot cover. Add credit, or lower `maxTokens` with `modelOverrides` in `models.json`.
 
 ## Keys

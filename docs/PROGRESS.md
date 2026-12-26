@@ -9,7 +9,7 @@ Resume point for a new session. Update at every step.
 - **Step 1.1 - in progress** (2026-12-25): skeleton and docs committed (J-001); quality checks and `scripts/check.sh` done (J-002); key wrapper done (J-003); GitHub and GitLab pipelines written (J-004), not yet run.
 
 - **Step 1.2** (2026-12-25, J-005): `bootstrap.sh`, `bootstrap.ps1`, chezmoi source in `home/`, vendored Pi 1.11.0 lockfile, end-to-end test. Verified on macOS only; the Windows paths of `bootstrap.ps1` have never run.
-- **Step 1.3** (2026-12-26, J-006): `models.json` merge, `openrouter-privacy` extension, permissions fix for existing files. No live model call yet.
+- **Step 1.3** (2026-12-26, J-006): `models.json` merge, `openrouter-privacy` extension, permissions fix for existing files. Live check passed on 2026-12-26 (`200` on both OpenRouter interfaces).
 - **Step 1.4** (2026-12-26, J-009): `guard` extension ([guard.md](guard.md)). J-010 added confirmations for discarding Git changes, `git branch -D` and `truncate`.
 - **Step 1.5** (2026-12-26, J-011): `/init` prompt and global `AGENTS.md`. The global file only reaches new installs (the bootstrap never overwrites it).
 - **Step 1.6** (2026-12-26, J-014): `/rewind` from `pi-rewind` 0.5.1 ([rewind.md](rewind.md)).
@@ -24,8 +24,6 @@ Resume point for a new session. Update at every step.
 - Lot 1 manual checklist: `/rewind` and its Esc Esc shortcut on screen, and on Windows.
 - `/init` with the local model writes a wrong install command ([verification.md](verification.md), section l): compare models in the Step 1.8 benchmark.
 - Lot 1 manual checklist: `guard` in the interactive interface, and on Windows.
-- Owner: run `scripts/with-openrouter.sh tests/live/openrouter_live.sh` (the key was not readable from the agent session on 2026-12-26).
-- With the owner's approval: one real request per provider, to see OpenRouter apply `data_collection` (announce the cost first).
 - Before tagging a release: check `pi install git:...@<tag>`, including whether it installs the root `package.json` development dependencies.
 - For the Lot 1 manual checklist: run `bootstrap.ps1` on native Windows (PowerShell 5.1 and 7).
 - Remote repositories do not exist yet: the CI has never run. Needs the owner's approval to create them.

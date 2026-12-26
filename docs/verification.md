@@ -199,7 +199,7 @@ All run on 2026-12-26 with a fake local server and a fake key: no model was call
 | A provider-level `api` in `models.json` does not change the protocol of built-in models | Captured request bodies | High |
 | Compaction and branch summaries do not run `before_provider_request` | `dist/core/sdk.js`: `onPayload` is set on the agent loop; `completeSummarization` calls `streamFn` without it | High (read in code) |
 | `pi.registerProvider("openrouter", { api: "anthropic-messages", streamSimple })` covers turns and compaction | `tests/integration/openrouter_privacy.py` | High |
-| OpenRouter accepts `provider.data_collection` on `/messages` and `/chat/completions` | `https://openrouter.ai/openapi.json`, `ProviderPreferences` | Medium (documented, not observed) |
+| OpenRouter accepts `provider.data_collection` on `/messages` and `/chat/completions` | `https://openrouter.ai/openapi.json`, `ProviderPreferences`; live run by the owner on 2026-12-26, `status=200` on both | High for acceptance; enforcement relies on OpenRouter's documentation |
 | The four tool interception probes give the same output on 1.11.0 and 1.12.0 | `probes/run-probe.sh` | High |
 | chezmoi loosened existing `600` files to `644` without the `private_` attribute (present in J-005) | `tests/integration/models_merge.py` | High on macOS |
 
