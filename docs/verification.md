@@ -255,6 +255,23 @@ The pin moved from 1.11.0 to 1.12.0, the owner's version. On 1.12.0: the whole `
 
 The check only catches a missing heading and that one wrong command: a pass does not prove the file is right.
 
+## p. Questions from the model (Pi 1.12.0, 2026-12-26)
+
+Seven npm packages and Pi's `questionnaire.ts` example were run in a macOS sandbox (no outside network, temporary home) with a fake model, on 13 criteria taken from Claude Code's AskUserQuestion, each scored 0 to 2. One run per scenario; the scores are a judgement, and no real model was used.
+
+| Candidate | Score /26 |
+| --- | --- |
+| `@juicesharp/rpiv-ask-user-question` 2.16.0 | 25 |
+| `@shiina18/pi-ask-user-question` 0.1.1 | 23 |
+| `@eko24ive/pi-ask` 1.2.0 | 23 |
+| `pi-ask-user` 0.18.0 | 20 |
+| `@mazli/pi-ask-user-question` 1.4.0 | 20 |
+| `@ghoseb/pi-askuserquestion` 1.0.1 | 20 |
+| `questionnaire.ts` (Pi example) | 14 |
+| `@fractary/pi-claude-code` 1.0.3 | 7 |
+
+For `rpiv` 2.16.0: a pattern search found no network call and no install script; it starts a process only for the external editor. `index.ts`, `reconcile.ts`, `rpc-fallback.ts`, `state/external-editor.ts` and `rpiv-config/config.ts` were read; the other files were not.
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |

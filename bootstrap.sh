@@ -5,6 +5,7 @@ set -euo pipefail
 
 PI_VERSION="1.12.0"
 REWIND_SOURCE="npm:pi-rewind@0.5.1"
+ASK_SOURCE="npm:@juicesharp/rpiv-ask-user-question@2.16.0"
 NODE_MIN="22.19.0"
 CHEZMOI_VERSION="2.75.0"
 LAUNCHER_MARKER="# managed by pi-code-harness"
@@ -239,12 +240,13 @@ apply_configuration() {
 
 install_package() {
   if ((DRY_RUN)); then
-    info "would run: pi install $PACKAGE, pi install $REWIND_SOURCE, then pi list and pi mcp list"
+    info "would run: pi install $PACKAGE, pi install $REWIND_SOURCE, pi install $ASK_SOURCE, then pi list and pi mcp list"
     return 0
   fi
   "$PI_BIN" install "$PACKAGE" </dev/null
-  # Third-party package, reviewed and pinned: see THIRD_PARTY.md.
+  # Third-party packages, reviewed and pinned: see THIRD_PARTY.md.
   "$PI_BIN" install "$REWIND_SOURCE" </dev/null
+  "$PI_BIN" install "$ASK_SOURCE" </dev/null
   "$PI_BIN" list </dev/null
   "$PI_BIN" mcp list </dev/null
 }

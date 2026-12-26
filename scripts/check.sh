@@ -86,6 +86,8 @@ if want ts; then
     uv run --quiet --locked python tests/integration/guard.py
   stage "rewind: files come back after change, delete and create" \
     uv run --quiet --locked python tests/integration/rewind.py
+  stage "ask-user: the model's questions reach the user, answers reach the model" \
+    uv run --quiet --locked python tests/integration/ask_user.py
   stage "review: the reviewer gets the diff and cannot write" \
     uv run --quiet --locked python tests/integration/review.py
   stage "free-models: only answering models are offered" \

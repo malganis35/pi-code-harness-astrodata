@@ -28,6 +28,7 @@ The idea is the same: you type in a terminal, the model reads files, edits them 
 | `Shift+Tab` changes the permission mode | `Shift+Tab` changes the thinking level |
 | `/rewind` | `/rewind` (a third-party package, installed by the harness) |
 | `/review` | `/review` (added by the harness) |
+| Multiple-choice questions (AskUserQuestion) | `ask_user_question` (a third-party package, installed by the harness; [ask-user.md](ask-user.md)) |
 | `/clear` | `/new` |
 | `/resume`, `/compact`, `/model`, `/login` | Same names |
 | `!command` | `!command`, or `!!command` to keep the output away from the model |
@@ -69,7 +70,7 @@ Check the result:
 
 ```bash
 pi --version     # 1.12.0 or later
-pi list          # your clone and pi-rewind
+pi list          # your clone, pi-rewind and rpiv-ask-user-question
 ```
 
 If `pi` is not found, add `~/.local/bin` to your `PATH` and open a new terminal.
@@ -392,4 +393,4 @@ A good routine: commit, ask for one small thing, read `git diff`, run the tests,
 | `404` mentioning "data policy" | Your OpenRouter privacy settings exclude this model (step 3C). |
 | The model says it did something but did not | Check with `!git status`. Small models do this: use a stronger one. |
 
-To uninstall: `pi remove <path of your clone>` and `pi remove npm:pi-rewind`. The files in `~/.pi/agent` are yours. See the [README](../README.md#uninstall) to remove Pi itself.
+To uninstall: `pi remove <path of your clone>`, `pi remove npm:pi-rewind` and `pi remove npm:@juicesharp/rpiv-ask-user-question`. The files in `~/.pi/agent` are yours. See the [README](../README.md#uninstall) to remove Pi itself.

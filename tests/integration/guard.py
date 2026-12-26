@@ -54,6 +54,9 @@ class Model(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         self.rfile.read(int(self.headers["content-length"]))
+        self.reply()
+
+    def reply(self) -> None:
         base = {"id": "x", "object": "chat.completion.chunk", "created": 0, "model": "fake"}
         if SCRIPT:
             name, arguments = SCRIPT.pop(0)
