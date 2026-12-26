@@ -1,6 +1,6 @@
 # Continuous integration
 
-Both pipelines run the same entry point, `scripts/check.sh`, with `CI=1`. No model and no secret are used. The model benchmark (`tests/bench/`) is run by hand and its dated results are committed.
+Both pipelines run the same entry point, `scripts/check.sh`, with `CI=1`. No model and no secret are used. The model benchmark (tasks in `bench/tasks`) is run by hand; its results in `bench/results/` are not versioned.
 
 | | GitHub (`.github/workflows/ci.yml`) | GitLab (`.gitlab-ci.yml`) |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Both pipelines run the same entry point, `scripts/check.sh`, with `CI=1`. No mod
 
 ## What each run checks
 
-Python format, lint, types, tests and coverage floor; TypeScript format, lint and types (and unit tests once they exist); `shellcheck` and `shfmt`; PowerShell analysis; the bootstrap installed for real, twice, in a temporary HOME (`bootstrap.sh`, or `bootstrap.ps1` on Windows); JSON validity; relative documentation links; workflow and YAML lint; `gitleaks` on history and files; the journal rule for every non-merge commit in the range; the coverage floor ratchet.
+Python format, lint, types, tests and coverage floor; TypeScript format, lint, types and unit tests; the integration tests (real Pi, fake servers); `shellcheck` and `shfmt`; PowerShell analysis; the bootstrap installed for real, twice, in a temporary HOME (`bootstrap.sh`, or `bootstrap.ps1` on Windows); JSON validity; relative documentation links; workflow and YAML lint; `gitleaks` on history and files; the journal rule for every non-merge commit in the range; the coverage floor ratchet.
 
 The range is the pull or merge request against its target branch, or the pushed commits on the default branch (`CHECK_BASE`).
 

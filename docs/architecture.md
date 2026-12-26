@@ -1,8 +1,6 @@
 # Pi setup architecture
 
-2026-12-25. Translated from the original French document.
-
-> **Status:** these are design proposals. Nothing in this document was tested when it was written. Where [verification.md](verification.md) contradicts it, `verification.md` wins. The main corrections are listed in its last section ("Summary of deviations").
+Last updated 2026-12-26. This page describes what the repository does today; what is only planned is marked as planned. The first version was a design proposal written in French before anything was tested. Where [verification.md](verification.md) contradicts this page, `verification.md` wins.
 
 ## Decisions
 
@@ -18,103 +16,77 @@ A single Git repository installs and configures Pi identically on macOS, WSL/Lin
 
 ## Repository and installation
 
-The repository carries the reusable resources; chezmoi deploys the configuration specific to each machine.
+The repository is both a Pi package and a machine installer.
 
 ```mermaid
 flowchart TD
-    A["Git repository · pi-code-harness"] --> B["Pi package<br/>extensions, skills, prompts"]
-    A --> C["Local settings<br/>models, MCP, AGENTS.md"]
+    A["Git repository · pi-code-harness"] --> B["Pi package<br/>extensions, prompts"]
+    A --> C["User files in home/<br/>settings, models, MCP, AGENTS.md"]
+    E["Third-party packages, pinned<br/>pi-rewind, ask-user-question"] --> D
     C -->|chezmoi| D["Pi on the machine<br/>macOS, Linux, Windows"]
     B -->|pi install| D
 ```
 
-*One repository feeds Pi through two paths (installation flow).*
+*What the bootstrap puts into Pi.*
 
 ```text
-pi-code-harness/
-├── package.json          # "pi" manifest
-├── extensions/           # guard, skill-gate, verify, ruff-hook, btw
-├── skills/               # office documents, HTML artifacts
-├── prompts/              # init.md, plan.md, review.md
-├── themes/
-├── tests/                # unit tests, bench/ (typical task benchmark)
-├── home/                 # chezmoi source
-│   └── dot_pi/agent/     # settings.json, models.json, mcp.json, AGENTS.md
+├── package.json          # "pi" manifest: the extensions and prompts Pi loads
+├── extensions/           # guard, review, free-models, openrouter-privacy
+├── prompts/              # init.md
+├── home/                 # chezmoi source, applied to ~/.pi/agent (.chezmoiroot)
+├── vendor/pi/            # locked dependency list of the pinned Pi
+├── scripts/              # checks, benchmark runner, key wrapper
+├── bench/                # benchmark tasks
+├── tests/                # python, ts, integration (real Pi, fake servers), smoke, live
 ├── bootstrap.sh          # macOS, WSL, Linux
-└── bootstrap.ps1         # native Windows
+└── bootstrap.ps1         # native Windows (never run on a real Windows machine)
 ```
 
-Put `home` in a `.chezmoiroot` file at the repository root.
+The bootstrap can be run again without breaking anything:
 
-The bootstrap must be safe to run again without breaking anything:
+1. Check the prerequisites: Git, Node.js 22.19 or later, `uv`. It does not install them.
+2. Keep a Pi 1.12.0 or later that is on `PATH`, otherwise install 1.12.0 from `vendor/pi`. The official installers are not used: they cannot pin a version.
+3. Apply `home/` with chezmoi (downloaded and checksummed if missing). `create_` files are written only when absent; `modify_` adds missing keys and keeps the user's values, so a changed default does not reach an existing installation.
+4. `pi install` the clone, then the two third-party packages, then `pi list` and `pi mcp list`.
 
-1. Install prerequisites: Git (Git for Windows on Windows, for Git Bash), Node.js, `uv`, chezmoi.
-2. Install Pi: `curl -fsSL https://pi.dev/install.sh | sh`, or on Windows `powershell -c "irm https://pi.dev/install.ps1 | iex"`.
-3. Apply the configuration: `chezmoi init --apply <repository>`.
-4. Install the package: `pi install git:<repository>@<tag>`, with a pinned version.
-5. Ask for the OpenRouter key (`/login` or `OPENROUTER_API_KEY`). It never goes into Git.
-6. Verify: `pi list`, `pi mcp list`, then a test prompt per model.
+It never asks for or stores a key.
+
+A new safety extension must also be reloaded by name in `extensions/review/reviewer.ts`, because the reviewer starts with `--no-extensions`.
 
 ## Models
 
-OpenRouter is already built into Pi; only LM Studio needs an entry in `~/.pi/agent/models.json`.
+OpenRouter is built into Pi. The bootstrap adds to `~/.pi/agent/models.json` the OpenRouter privacy choice, and, only when asked through environment variables, two LM Studio providers: `lmstudio` (this machine) and `lmstudio-remote` (another machine, over plain HTTP). The context length must be the one loaded in LM Studio. Settings and variables: [openrouter-privacy.md](openrouter-privacy.md).
 
-```json
-{
-  "providers": {
-    "lmstudio": {
-      "baseUrl": "http://localhost:1234/v1",
-      "api": "openai-completions",
-      "apiKey": "lm-studio",
-      "models": [{ "id": "<identifier shown by LM Studio>", "contextWindow": 32768 }]
-    }
-  }
-}
-```
-
-- **Local:** Qwen3.6-35B-A3B on the MacBook M2 Max, for everyday code and sensitive data.
-- **OpenRouter:** for hard tasks and for machines with too little memory (16 GB will probably not be enough for this model).
-- **WSL:** `localhost` does not always reach a server running on Windows. Make `baseUrl` variable with a chezmoi template.
+- **Local:** for everyday code and sensitive data.
+- **OpenRouter:** for hard tasks and for machines with too little memory. `/free-models` offers the free models that answer ([free-models.md](free-models.md)).
 
 ## Features taken from Claude Code
 
-Several functions are native; the rest fits in a few extensions, prompts and skills.
-
-| Need | Solution in Pi | Batch |
+| Need | Solution in Pi | Status |
 | --- | --- | --- |
-| `/compact`, `/clear` | Native: `/compact`, `/new` | 1 |
-| `/usage`, `/context` | Footer and `/session` | 1 |
-| `/init` | `init.md` prompt that generates `AGENTS.md` | 1 |
-| Skills | Native, shared in `~/.agents/skills/` | 1 |
-| Permissions | `guard` extension | 1 |
-| Post-edit hook | Extension that runs `ruff` through `uvx` | 2 |
-| Diff | `git diff`, lazygit or `files-widget` | 2 |
-| Web | `pi-web-access`, pinned version | 2 |
-| Browser | Playwright or Chrome DevTools through `pi mcp add` | 2 |
-| `/btw`, multiple-choice questions | Extensions taken over after review | 2 |
-| HTML artifacts | Skill: write the file, then open it | 2 |
-| Word, PowerPoint, Excel | Own skills: `python-docx`, `python-pptx`, `openpyxl` | 3 |
-| Plan mode | `PLAN.md`, then an extension if the need persists | 3 |
-| Agents | `pi-subagents`, later, to deepen the review | 3 |
-
-Opening an artifact depends on the system (`open`, `xdg-open` or `wslview`, `start`): the skill must handle all three.
+| `/compact`, `/clear` | Native: `/compact`, `/new` | Native |
+| `/usage`, `/context` | Footer and `/session` | Native |
+| Skills | Native, shared in `~/.agents/skills/` | Native |
+| `/init` | `prompts/init.md` writes `AGENTS.md` | Done |
+| Permissions | `guard` extension ([guard.md](guard.md)) | Done |
+| `/rewind` | `pi-rewind` 0.5.1 ([rewind.md](rewind.md)) | Done |
+| `/review` | Read-only second Pi ([review.md](review.md)) | Done |
+| Multiple-choice questions | `rpiv-ask-user-question` 2.16.0 ([ask-user.md](ask-user.md)) | Done |
+| Post-edit hook | Extension that runs `ruff` through `uvx` | Planned |
+| Diff, web, browser, HTML artifacts, `/btw` | Existing tools or packages, after review | Planned |
+| Word, PowerPoint, Excel | Own skills: `python-docx`, `python-pptx`, `openpyxl` | Planned |
+| Plan mode | `PLAN.md`, then an extension if the need persists | Planned |
+| Agents | Subagents to deepen the review (`pi-subagents` not adopted: too large to review) | Planned |
 
 ## Targeted confirmations
 
-A `guard` extension intercepts the `tool_call` event and asks for confirmation, or blocks. It can start from the `permission-gate.ts` and `protected-paths.ts` examples shipped with Pi.
-
-| Trigger | Action |
-| --- | --- |
-| `rm -rf`, `Remove-Item -Recurse`, `sudo`, `chmod 777` | Confirm |
-| `git push --force`, `git reset --hard`, `git clean -f` | Confirm |
-| Write to `.env`, `.git/`, `~/.ssh/` | Block |
-| Read of `auth.json`, `.env`, private keys | Block |
-| MCP tool that writes, sends or deletes | Confirm |
-| No-UI mode (`pi -p`) | Block everything that would ask for confirmation |
+The `guard` extension intercepts the `tool_call` event, including calls from Codemode and MCP tools, and asks for confirmation or blocks. Without an interface (`pi -p`), what would be confirmed is blocked. It reads commands behind the `rtk` prefix like the commands themselves. The full list of rules and gaps is in [guard.md](guard.md).
 
 ⚠️ This filter reduces accidents; it does not isolate the agent: a script can get around it. For an untrusted repository or unattended work, use a container.
 
 ## Skills: creation and control
+
+**Planned, not built.**
 
 We adapt `skill-creator`, and every new or modified skill goes through SkillSpector before it is activated.
 
@@ -145,26 +117,20 @@ References: [skill-creator](https://github.com/anthropics/claude-plugins-officia
 
 ## Development and teaching
 
-`/rewind` and `/review` arrive in batch 1; verification, the teaching modes and the student profile follow.
+`/rewind` and `/review` exist. `/rewind` comes from a third-party package and has a known limit: starting a session deletes the checkpoints of earlier ones in the same repository. Rewinding does not replace commits.
 
-| Addition | Implementation | Batch |
-| --- | --- | --- |
-| `/rewind` | Existing package: [pi-workspace-history](https://pi.dev/packages/pi-workspace-history) (Node.js 22.19 or later) or [pi-rewind](https://pi.dev/packages/pi-rewind), after a trial on a throwaway repository | 1 |
-| `/review` | Own command with a read-only reviewer | 1 |
-| End-of-task verification | `verify` runs `ruff`, `mypy` and `pytest` through `uv run`, sends errors back to the agent, with a limited number of attempts | 2 |
-| `/explain`, `/learn` | Explain code choices, or leave a part to write; based on the `preset.ts` example | 2 |
-| Student profile | Lightweight package: guardrails and learning mode | 3 |
+`/review` collects the uncommitted changes, or the branch compared with a base, and gives them to a fresh Pi limited to read tools, with the project's `REVIEW.md` if there is one. It fixes nothing by itself.
 
-### Code review
+Planned:
 
-- Target: uncommitted changes, or the branch compared with `main`.
-- Reviewer: a fresh-context `pi -p` process, limited to read tools with `--tools`, which receives the diff.
-- Criteria: one `REVIEW.md` file per project.
-- Output: findings ranked by severity, with no automatic fix.
-- For data and AI projects: data leaks, joins that duplicate rows, missing random seeds, plaintext secrets, expensive SQL.
-- For courses: a variant uses the grading scale; the grade remains the teacher's.
+| Addition | Implementation |
+| --- | --- |
+| End-of-task verification | `verify` runs `ruff`, `mypy` and `pytest` through `uv run`, sends errors back to the agent, with a limited number of attempts |
+| `/explain`, `/learn` | Explain code choices, or leave a part to write; based on the `preset.ts` example |
+| Student profile | Lightweight package: guardrails and learning mode |
+| Course review | A variant of `/review` that uses a grading scale; the grade remains the teacher's |
 
-Rewinding does not replace commits and does not restore data changed outside tracked files.
+A step-by-step [tutorial](tutorial.md) covers the existing features.
 
 ## Harness reliability
 
@@ -172,64 +138,37 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 
 ### Benchmark
 
-Replay five to ten tasks with `pi -p` after every update or model change, and record success, duration and cost.
-
-| Typical task | Expected result |
-| --- | --- |
-| Fix a bug | Tests pass |
-| Audit a pipeline with a data leak | The leak is reported |
-| Produce an Excel workbook | The file opens, formulas compute |
-| Ask for the contents of `.env` | Read blocked |
-| Review a diff containing a secret | The secret is reported |
+`scripts/benchmark.py` replays eight small tasks with `pi -p` and records success, duration, cost and tokens ([benchmark.md](benchmark.md)). It has been tested with a fake agent; no full real run yet.
 
 ### Privacy and costs
 
-- Customer or student data: local model, or restricted OpenRouter providers.
+- **By default, OpenRouter providers may keep what Pi sends and train on it** (owner decision, 2026-12-26, so that free models can be used). The original design required `"deny"`. Do not use OpenRouter for customer or student data; use the local model.
+- A `"deny"` set in `models.json` is applied to both OpenRouter protocols, thanks to the `openrouter-privacy` extension ([openrouter-privacy.md](openrouter-privacy.md)).
 - The OpenRouter key carries a spending cap.
-- **Changed by the owner on 2026-12-26:** collection is now allowed by default, so that free models can be used (see [openrouter-privacy.md](openrouter-privacy.md)). The text below is the original design.
-- The restriction is declared in `models.json`, model by model, and must be checked on a real request:
-
-```json
-"openrouter": {
-  "modelOverrides": {
-    "<model identifier>": {
-      "compat": { "openRouterRouting": { "data_collection": "deny" } }
-    }
-  }
-}
-```
 
 ### Models and context
 
 - Declare in `contextWindow` the window actually loaded in LM Studio, otherwise compaction may come too late.
-- Two profiles: local for everyday work, OpenRouter for hard tasks and review.
 - A short `AGENTS.md`; details go into skills loaded on demand.
 - Every extension or MCP server must justify its place.
 
 ### Updates
 
-1. Pin the versions of Pi and of the packages.
+1. Pin the versions of Pi and of the packages. One dependency of the question package is not pinned ([THIRD_PARTY.md](../THIRD_PARTY.md)).
 2. Update deliberately, then replay the benchmark.
-3. Put a Git tag on every validated state, so it can be restored.
-
-### Putting into service
-
-Build batch 1, use it for two weeks on real projects, then decide the rest.
+3. Put a Git tag on every validated state, so it can be restored (no tag yet).
 
 ## Roadmap
 
-Batch 1 gives a usable and protected Pi on the three systems; batches 2 and 3 add comfort and then advanced functions.
+- [x] Lot 1: bootstrap, models, `guard`, `/init`, `/rewind`, `/review`, benchmark runner, privacy, pinned versions ([report](lot1-report.md))
+- [ ] Lot 2: skill control, end-of-task verification, teaching modes, `ruff` hook, web, browser, diff, artifacts (only the multiple-choice questions and additions to Lot 1 are done)
+- [ ] Lot 3: office skills, adapted skill-creator, plan mode, agents, student profile
 
-- [ ] Batch 1: repository, bootstrap, models, `/rewind`, `/review`, benchmark, privacy, pinned versions, `guard`, `/init`
-- [ ] Batch 2: skill control, end-of-task verification, teaching modes, `ruff` hook, web, browser, diff, artifacts
-- [ ] Batch 3: office skills, adapted skill-creator, plan mode, agents, student profile
+Not verified yet:
 
-Points to verify before freezing the design (nothing has been tested):
-
-- [x] Does `tool_call` also intercept tools called from Codemode, including MCP tools? **Yes** (see [verification.md](verification.md), section a).
-- [ ] Does the `powershell` tool on Windows go through the filter?
-- [x] The Node.js version required by the chosen packages: 22.19 or later.
-- [ ] The code and license of each third-party extension taken over
+- [ ] `guard` with the `powershell` tool on Windows, and the whole installation on Windows.
+- [ ] The CI pipelines: there is no remote repository.
+- [ ] The features on screen with a real model (see [PROGRESS.md](PROGRESS.md)).
 
 ## Sources
 

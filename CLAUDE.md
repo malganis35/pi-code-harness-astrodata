@@ -35,7 +35,7 @@ Cross-file traps:
 
 - `extensions/review/reviewer.ts` starts a second Pi with `--no-extensions` and reloads `guard` and `openrouter-privacy` by name: a new safety extension must be added there.
 - Integration tests copy only `extensions/`, `prompts/` and `package.json` (`install_package`): a new resource folder must be added.
-- OpenRouter defaults to `data_collection: "allow"` (owner decision, 2026-12-26); `docs/architecture.md` still describes the original `"deny"`.
+- OpenRouter defaults to `data_collection: "allow"` (owner decision, 2026-12-26).
 - Text files are LF everywhere except `*.ps1`: the Windows CI depends on it.
 
 ## Non-negotiable rules

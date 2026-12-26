@@ -16,6 +16,11 @@ Resume point for a new session. Update at every step.
 - **Step 1.7** (2026-12-26, J-015): `/review` ([review.md](review.md)).
 - **Step 1.8** (2026-12-26, J-016): benchmark runner and 8 tasks ([benchmark.md](benchmark.md)), tested with a fake agent. No real run yet.
 
+- **J-026, J-029** (2026-12-26): beginner [tutorial](tutorial.md). On-screen steps not walked through by hand.
+- **J-028** (2026-12-26): `ask_user_question` from a pinned third-party package ([ask-user.md](ask-user.md)). Not tried with a real model or on Windows.
+- **J-030** (2026-12-26): optional second LM Studio server on another machine. Not tried from a second computer.
+- **J-031** (2026-12-26): `guard` recognizes commands behind the `rtk` prefix. Not tried in a real session.
+
 ## Next
 
 - **STOP**: end of Lot 1 ([lot1-report.md](lot1-report.md)). Wait for the owner before Lot 2.
@@ -66,7 +71,7 @@ The default is now `data_collection: "allow"`, so that free models can be used: 
 
 ## Items in `ARCHITECTURE.md` that no step covers
 
-These are in the French architecture document but not in the mission steps. Decide whether to add a step or drop them.
+These were in the original French architecture document but not in the mission steps (the section names below are those of that version). Decide whether to add a step or drop them.
 
 | Item | Where in the architecture | Proposal |
 | --- | --- | --- |
