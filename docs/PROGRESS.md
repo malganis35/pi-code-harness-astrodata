@@ -16,7 +16,7 @@ Resume point for a new session. Update at every step.
 ## Next
 
 - Step 1.6: `/rewind`.
-- Rerun `/init` on a sample project with a local model loaded with at least 32768 tokens, and check the commands it writes.
+- `/init` with the local model writes a wrong install command ([verification.md](verification.md), section l): compare models in the Step 1.8 benchmark.
 - Lot 1 manual checklist: `guard` in the interactive interface, and on Windows.
 - Owner: run `scripts/with-openrouter.sh tests/live/openrouter_live.sh` (the key was not readable from the agent session on 2026-12-26).
 - With the owner's approval: one real request per provider, to see OpenRouter apply `data_collection` (announce the cost first).

@@ -222,7 +222,9 @@ The pin moved from 1.11.0 to 1.12.0, the owner's version. On 1.12.0: the whole `
 | --- | --- | --- |
 | In one folder Pi reads only the first of `AGENTS.override.md`, `AGENTS.md`, `CLAUDE.md`, so a new `AGENTS.md` hides `CLAUDE.md` | `dist/core/resource-loader.js` `loadContextFileFromDir`; `tests/integration/init_prompt.py` | High |
 | A package prompt listed in `pi.prompts` becomes a command, including with `pi -p` | Same test | High |
-| Real run, local `qwen/qwen3.6-35b-a3b` loaded with 8192 tokens, sample project | First wording: `AGENTS.md` written, but one invented, wrong install command and one missing heading. Tightened wording: the three runs were cut off by the context limit before finishing; with a `CLAUDE.md` present nothing had been created or changed | Partial: final wording not seen to complete |
+| Real runs, local `qwen/qwen3.6-35b-a3b` loaded with 262144 tokens, sample Python project (2026-12-26) | The command files now complete. Earlier wordings ran `uv run pytest` (which created `uv.lock` and `.venv`), and once showed the file in the reply without writing it | High for what was observed |
+| Same, final wording, 4 runs | 3 of 3 empty projects: `AGENTS.md` written, nothing else changed. With a `CLAUDE.md`: unchanged, additions proposed | Small sample, one model |
+| Quality of the written file, final wording | **The install command was wrong in all 3 runs** (`.[dev]`, although `dev` is a dependency group), not always marked as unverified; steps of the prompt leak into "Do not". Review the file before relying on it | Observed |
 
 ## Summary of deviations from `ARCHITECTURE.md`
 
