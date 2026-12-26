@@ -10,13 +10,12 @@ Resume point for a new session. Update at every step.
 
 - **Step 1.2** (2026-12-25, J-005): `bootstrap.sh`, `bootstrap.ps1`, chezmoi source in `home/`, vendored Pi 1.11.0 lockfile, end-to-end test. Verified on macOS only; the Windows paths of `bootstrap.ps1` have never run.
 - **Step 1.3** (2026-12-26, J-006): `models.json` merge, `openrouter-privacy` extension, permissions fix for existing files. No live model call yet.
-- **Step 1.4** (2026-12-26, J-009): `guard` extension ([guard.md](guard.md)).
+- **Step 1.4** (2026-12-26, J-009): `guard` extension ([guard.md](guard.md)). J-010 added confirmations for discarding Git changes, `git branch -D` and `truncate`.
 
 ## Next
 
 - Step 1.5: `/init` prompt and a short global `AGENTS.md`.
 - Lot 1 manual checklist: `guard` in the interactive interface, and on Windows.
-- Owner decision: should `guard` also confirm `git checkout -- .`, `git branch -D` and `truncate`?
 - Owner: run `scripts/with-openrouter.sh tests/live/openrouter_live.sh` (the key was not readable from the agent session on 2026-12-26).
 - With the owner's approval: one real request per provider, to see OpenRouter apply `data_collection` (announce the cost first).
 - Before tagging a release: check `pi install git:...@<tag>`, including whether it installs the root `package.json` development dependencies.
@@ -34,6 +33,11 @@ Resume point for a new session. Update at every step.
 | Live model calls | Local (LM Studio) and OpenRouter allowed with a spend-capped key that the owner supplies. Announce the expected cost before each run; never write the key anywhere |
 | CI systems | GitHub hosted runners (Linux, macOS, Windows). GitLab: Linux only; document the difference |
 | Windows machine | Not stated: PowerShell and WSL-to-LM-Studio stay "not tested" except through the GitHub Windows job; the Lot 1 report will include a manual checklist |
+
+## Decisions from the owner (2026-12-26)
+
+- `guard` also confirms discarding Git changes, forced branch deletion and `truncate`.
+- No Claude session link in commit messages. The nine earlier local commits were rewritten without it (content unchanged, nothing had been pushed).
 
 ## Still open
 

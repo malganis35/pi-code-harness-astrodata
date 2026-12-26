@@ -288,6 +288,25 @@ function gitParts(args: string[]): { sub: string; rest: string[] } {
 const hasFlag = (args: string[], letter: string, long: string): boolean =>
   args.some((a) => a === long || (/^-[A-Za-z]+$/.test(a) && a.includes(letter)));
 
+/** Git commands that drop uncommitted work or an unmerged branch. */
+function discards(sub: string, rest: string[]): string | undefined {
+  const force = hasFlag(rest, "f", "--force");
+  const separator = rest.indexOf("--");
+  const paths = rest.includes(".") || (separator >= 0 && separator < rest.length - 1);
+  if (sub === "checkout" && (force || paths)) return "git checkout discards changes";
+  if (sub === "switch" && (force || rest.includes("--discard-changes"))) {
+    return "git switch discards changes";
+  }
+  // `restore --staged` alone only unstages.
+  const onlyIndex = hasFlag(rest, "S", "--staged") && !hasFlag(rest, "W", "--worktree");
+  if (sub === "restore" && !onlyIndex) return "git restore discards changes";
+  const deletes = hasFlag(rest, "d", "--delete");
+  if (sub === "branch" && (hasFlag(rest, "D", "-D") || (deletes && force))) {
+    return "git branch -D deletes an unmerged branch";
+  }
+  return undefined;
+}
+
 function dangerous(name: string, args: string[], powershell: boolean): string | undefined {
   if (powershell && PS_DELETE.has(name)) {
     // PowerShell accepts any unambiguous prefix of -Recurse and -Force.
@@ -318,7 +337,9 @@ function dangerous(name: string, args: string[], powershell: boolean): string | 
     if (sub === "push" && forcedPush) return "git push --force";
     if (sub === "reset" && rest.includes("--hard")) return "git reset --hard";
     if (sub === "clean" && hasFlag(rest, "f", "--force")) return "git clean -f";
+    return discards(sub, rest);
   }
+  if (name === "truncate") return "truncate empties or cuts a file";
   return undefined;
 }
 

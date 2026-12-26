@@ -101,6 +101,36 @@ bash([
   ["jq .env config.json", "allow"],
 ]);
 
+// Throwing away uncommitted work, deleting a branch, emptying a file.
+bash([
+  ["git checkout -- .", "confirm"],
+  ["git checkout .", "confirm"],
+  ["git checkout -- src/a.py", "confirm"],
+  ["git checkout HEAD -- src/a.py", "confirm"],
+  ["git checkout -f main", "confirm"],
+  ["git switch --discard-changes main", "confirm"],
+  ["git switch -f main", "confirm"],
+  ["git restore .", "confirm"],
+  ["git restore --source=HEAD~1 src/a.py", "confirm"],
+  ["git restore --staged --worktree .", "confirm"],
+  ["git restore -SW .", "confirm"],
+  ["git branch -D main", "confirm"],
+  ["git branch --delete --force topic", "confirm"],
+  ["git branch -d -f topic", "confirm"],
+  ["git -C repo branch -D topic", "confirm"],
+  ["truncate -s 0 data.csv", "confirm"],
+  ["truncate -s0 data.csv", "confirm"],
+  ["git checkout main", "allow"],
+  ["git checkout -b topic", "allow"],
+  ["git switch -c topic", "allow"],
+  ["git restore --staged .", "allow"],
+  ["git restore -S src/a.py", "allow"],
+  ["git branch -d merged", "allow"],
+  ["git branch --list", "allow"],
+  ["git branch -f topic HEAD", "allow"],
+  ["echo truncate", "allow"],
+]);
+
 // Secrets: never read, never written.
 bash([
   ["cat .env", "block"],

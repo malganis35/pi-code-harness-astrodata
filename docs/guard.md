@@ -9,6 +9,8 @@ Confirms or blocks risky tool calls made by the model. **It prevents accidents. 
 | Recursive or forced deletion (`rm -r`, `rm -f`, `Remove-Item -Recurse` or `-Force`, `rmdir /s`, `del /s`, `find -delete`) | Confirm |
 | `sudo`, `doas`, `Start-Process -Verb RunAs`, `chmod 777` | Confirm |
 | `git push --force` (also `-f`, `--force-with-lease`, `+branch`), `git reset --hard`, `git clean -f` | Confirm |
+| `git checkout -- <paths>`, `git checkout .`, `git restore` (not `--staged` alone), `checkout -f`, `switch -f` or `--discard-changes` | Confirm |
+| `git branch -D` (or `-d` with `--force`), `truncate` | Confirm |
 | MCP tool, unless its server declares it read-only and not destructive | Confirm |
 | Read of a secret: `.env`, `.env.*`, `auth.json`, `mcp-auth.json`, private keys (`id_rsa`, `*.pem`, `*.key`, `*.p12`, `*.pfx`), anything in `~/.ssh` except `*.pub` | Block |
 | Write to a secret, to `.git/` or to `~/.ssh/` | Block |
@@ -24,7 +26,7 @@ It applies to the built-in tools, PowerShell, tools called from Codemode and MCP
 Not detected:
 
 - Indirection: a script file, `python -c` or any interpreter code, a variable (`f=.env; cat $f`), an encoded string.
-- Other destructive commands: `git checkout -- .`, `git branch -D`, `git config`, `truncate`, `>` over an ordinary file, database or cloud commands.
+- Other destructive commands: `git checkout <file>` without `--`, `git stash drop`, `git config`, `Clear-Content`, `>` over an ordinary file, database or cloud commands.
 - A search over a whole folder (`grep`, `rg`) can show lines of a secret file that Git does not ignore.
 - Tools added by other extensions.
 - Commands you type yourself with `!`.
