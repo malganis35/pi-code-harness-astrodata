@@ -20,8 +20,8 @@ Lot 1 is built. Everything below was checked on one macOS machine only, with Pi 
 
 | Not tested | Why |
 | --- | --- |
-| Windows, PowerShell 5.1, Linux, WSL | No such machine here |
-| GitHub and GitLab pipelines | No remote repository (needs approval). The Pi integration tests may well fail on the Windows runner |
+| Windows, PowerShell 5.1, WSL, a Linux desktop | No such machine here (the checks have run in a Linux container only) |
+| GitHub pipeline (macOS, Windows) | No GitHub repository. The Pi integration tests may well fail on the Windows runner. The first GitLab run failed before the checks; the fixed job passed when replayed in the same image with Docker on 2026-12-26 |
 | Interactive interface: `guard` questions, `/rewind` menu, Esc Esc, `/review` display | Tests drive Pi through its programmatic mode |
 | Benchmark with a real model | Needs approval |
 | `pi install` from a Git tag | No remote |

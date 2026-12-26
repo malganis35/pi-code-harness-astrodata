@@ -8,6 +8,7 @@ variables:
   GIT_DEPTH: "0"
   CI: "1"
   UV_VERSION: "0.12.5"
+  UV_SHA256: "68a509da24b06b4223a1c0175fb5eb5bc79342b76cbeff0cfe51ac3f5b17b6b2"
   PWSH_VERSION: "7.7.1"
   PWSH_SHA256: "a65a8c81e51dbc4d4f492c737b0a0c635444107748bfb470b04819932dde79eb"
 
@@ -20,9 +21,13 @@ check:
   stage: test
   timeout: 30 minutes
   before_script:
-    - python3 -m venv /tmp/uv-venv
-    - /tmp/uv-venv/bin/pip install --quiet "uv==${UV_VERSION}"
-    - export PATH="/tmp/uv-venv/bin:$PATH"
+    # The image has no python3-venv: take the official uv binary and check it.
+    - |
+      curl -fsSL --retry 3 -o /tmp/uv.tgz \
+        "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-x86_64-unknown-linux-gnu.tar.gz"
+      echo "${UV_SHA256}  /tmp/uv.tgz" | sha256sum --check
+      mkdir -p /tmp/uv && tar -xzf /tmp/uv.tgz -C /tmp/uv --strip-components=1
+      export PATH="/tmp/uv:$PATH"
     - |
       curl -fsSL --retry 3 -o /tmp/pwsh.tgz \
         "https://github.com/PowerShell/PowerShell/releases/download/v${PWSH_VERSION}/powershell-${PWSH_VERSION}-linux-x64.tar.gz"
