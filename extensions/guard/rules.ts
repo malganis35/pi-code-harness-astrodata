@@ -233,6 +233,8 @@ function parse(line: string, powershell: boolean): Command[] {
 const KEYWORDS = new Set(["if", "then", "else", "elif", "do", "while", "until", "!", "&", "."]);
 const WRAPPERS = new Set(["env", "command", "builtin", "exec", "nohup", "nice", "time", "xargs"]);
 const SHELLS = new Set(["bash", "sh", "zsh", "dash", "ksh", "pwsh", "powershell", "cmd"]);
+/** RTK sub-commands that run the command written after them. */
+const RTK_RUNNERS = new Set(["proxy", "run", "err", "test", "summary"]);
 /** Programs whose arguments are not files whose content they read. */
 const NAMES_ONLY = new Set(["echo", "printf", "ls", "test", "[", "find", "write-output"]);
 const PS_DELETE = new Set(["remove-item", "rm", "ri", "del", "erase", "rd", "rmdir"]);
@@ -274,6 +276,17 @@ function unwrap(words: string[]): { name: string; args: string[]; elevated: bool
       // Options, their numeric values (`-n 5`) and assignments.
       while (/^(-|\d+$|[A-Za-z_]\w*=)/.test(rest[0] ?? "")) rest.shift();
       if (name === "timeout" && /^[\d.]+[smhd]$/.test(rest[0] ?? "")) rest.shift();
+    } else if (name === "rtk") {
+      // RTK is a prefix: `rtk git push` runs `git push`.
+      rest.shift();
+      while (rest[0]?.startsWith("-")) rest.shift();
+      if (!RTK_RUNNERS.has(rest[0] ?? "")) continue;
+      rest.shift();
+      // Its options, including `run -c <line>` and `--command=<line>`.
+      while (rest[0]?.startsWith("-") && !rest[0].startsWith("--command=")) rest.shift();
+      const line = rest[0]?.replace(/^--command=/, "") ?? "";
+      // A single quoted argument is a whole command line.
+      if (rest.length === 1 && /\s/.test(line)) return { name: "eval", args: [line], elevated };
     } else return { name, args: rest.slice(1), elevated };
   }
 }

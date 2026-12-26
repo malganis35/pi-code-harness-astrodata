@@ -17,6 +17,8 @@ Confirms or blocks risky tool calls made by the model. **It prevents accidents. 
 
 `.env.example`, `.env.sample`, `.env.template` and `.env.dist` are not secrets.
 
+A command behind the [RTK](https://github.com/rtk-ai/rtk) prefix is judged like the command itself: `rtk git push --force`, `rtk proxy rm -rf x`, `rtk read .env`. This covers commands the model writes that way. An extension that rewrites commands must still load after the guard, so that the guard sees what the model asked for.
+
 **Without an interface** (`pi -p`, JSON mode) everything that would be confirmed is blocked.
 
 It applies to the built-in tools, PowerShell, tools called from Codemode and MCP tools. There is no setting and no allow list. To do a blocked action yourself, type it with `!` in Pi, or run it in your own terminal.

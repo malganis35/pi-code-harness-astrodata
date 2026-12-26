@@ -101,6 +101,33 @@ bash([
   ["jq .env config.json", "allow"],
 ]);
 
+// The RTK prefix runs the command behind it (rtk 0.45.0).
+bash([
+  ["rtk git push --force", "confirm"],
+  ["rtk rm -rf x", "confirm"],
+  ["rtk -v git reset --hard", "confirm"],
+  ["rtk --ultra-compact git clean -fd", "confirm"],
+  ["/opt/homebrew/bin/rtk git push -f", "confirm"],
+  ["rtk proxy git push --force", "confirm"],
+  ["rtk proxy --skip-env rm -rf x", "confirm"],
+  ["rtk proxy 'git push --force'", "confirm"],
+  ["rtk err rm -rf x", "confirm"],
+  ["rtk test 'echo a; rm -rf x'", "confirm"],
+  ["rtk summary sudo ls", "confirm"],
+  ["rtk run -c 'rm -rf x'", "confirm"],
+  ["rtk run --command='rm -rf x'", "confirm"],
+  ["echo 'rm -rf x' | rtk proxy sh", "confirm"],
+  ["timeout 5 rtk rm -rf x", "confirm"],
+  ["rtk read .env", "block"],
+  ["rtk proxy cat .env", "block"],
+  ["rtk run -c 'cat .env'", "block"],
+  ["rtk git status", "allow"],
+  ["rtk ls -la", "allow"],
+  ["rtk ls .env", "allow"],
+  ["rtk test npm test", "allow"],
+  ["rtk gain", "allow"],
+]);
+
 // Throwing away uncommitted work, deleting a branch, emptying a file.
 bash([
   ["git checkout -- .", "confirm"],
