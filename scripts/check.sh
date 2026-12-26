@@ -80,7 +80,7 @@ if want ts; then
   [[ -d node_modules ]] || npm ci --no-audit --no-fund
   stage "ts: biome format + lint" npx --no-install biome check --error-on-warnings .
   stage "ts: tsc --noEmit" npx --no-install tsc --noEmit
-  stage "privacy: every OpenRouter request carries the restriction" \
+  stage "privacy: a deny set in models.json reaches every OpenRouter request" \
     uv run --quiet --locked python tests/integration/openrouter_privacy.py
   stage "guard: inside Pi, checked on disk" \
     uv run --quiet --locked python tests/integration/guard.py

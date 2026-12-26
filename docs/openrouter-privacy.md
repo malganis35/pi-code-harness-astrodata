@@ -1,10 +1,14 @@
-# Models and the OpenRouter data restriction
+# Models and OpenRouter data collection
+
+**By default, OpenRouter providers may keep what Pi sends and train on it** (owner decision, 2026-12-26: being able to use free models matters more, for now, than data confidentiality). That includes your files as Pi reads them. Do not use OpenRouter on personal, student or client data; use a local model for those.
+
+To refuse collection, write `"deny"` instead of `"allow"` in `~/.pi/agent/models.json`. Most free models may then stop being available.
 
 ## What gets configured
 
 The bootstrap merges these keys into `~/.pi/agent/models.json`. A value you already set is kept.
 
-- **OpenRouter:** `compat.openRouterRouting.data_collection: "deny"` for the whole provider, so a mistyped model id cannot switch it off (per-model overrides are silently ignored for unknown ids).
+- **OpenRouter:** `compat.openRouterRouting.data_collection: "allow"` for the whole provider. An installation made before 2026-12-26 has `"deny"`, and the bootstrap keeps it: change it by hand.
 - **LM Studio:** only when you ask for it:
 
   ```bash
@@ -17,18 +21,21 @@ The bootstrap merges these keys into `~/.pi/agent/models.json`. A value you alre
 
 ## Why there is also an extension
 
-Pi sends `openRouterRouting` only with the OpenAI Chat Completions protocol. OpenRouter's Anthropic models (25 of them on 2026-12-26) use the Messages protocol, where Pi drops it without a warning. `extensions/openrouter-privacy.ts` adds it for that protocol, including for compaction and summaries. `tests/integration/openrouter_privacy.py` runs the real Pi against a local fake server and fails if any request lacks the restriction.
+Pi sends `openRouterRouting` only with the OpenAI Chat Completions protocol. OpenRouter's Anthropic models (25 of them on 2026-12-26) use the Messages protocol, where Pi drops it without a warning, so a `"deny"` you set would not be applied. `extensions/openrouter-privacy.ts` adds your preferences for that protocol, including for compaction and summaries. `tests/integration/openrouter_privacy.py` sets `"deny"`, runs the real Pi against a local fake server and fails if any request lacks it.
 
-## Limits
+## Limits of a `"deny"`
 
-- **Set the account-wide setting too.** In [OpenRouter privacy settings](https://openrouter.ai/settings/privacy), disable providers that store or train on inputs. It is enforced by OpenRouter and covers every case below.
-- If the extension does not load (`pi -ne`, a load error, the package removed), Anthropic models are sent **without** the restriction.
+- The account-wide setting in [OpenRouter privacy settings](https://openrouter.ai/settings/privacy) is separate and is enforced by OpenRouter. If it disables providers that train on inputs, it also blocks them when `models.json` says `"allow"`: turn it off to use such free models.
+- If the extension does not load (`pi -ne`, a load error, the package removed), Anthropic models are sent **without** your `"deny"`.
 - Image and classifier models are not covered.
 - Another extension that calls the model libraries directly, without going through Pi, is not covered.
-- A `data_collection: "allow"` that you write in `models.json` is respected.
-- Verified: what Pi **sends**. Not verified: that OpenRouter **applies** it. That is stated by their API reference and needs a paid request to observe.
+- Verified: what Pi **sends**, and that OpenRouter accepts it. That it enforces it is stated by their API reference.
 
-## Live check (paid, by hand)
+## Free models
+
+Models whose id ends in `:free` cost nothing: `/model` in Pi lists them. OpenRouter limits them to 20 requests a minute and 50 a day, or 1,000 a day once 10 credits have been bought (read on their limits page on 2026-12-26). One Pi task takes several requests.
+
+## Live check of `"deny"` (paid, by hand)
 
 ```bash
 scripts/with-openrouter.sh tests/live/openrouter_live.sh

@@ -18,4 +18,4 @@ Use the private vulnerability reporting feature of the hosting platform (GitHub 
 
 ## Data sent to model providers
 
-Local models (LM Studio) keep data on the machine. OpenRouter forwards prompts to upstream providers: for sensitive data use the local model or restrict providers (see [docs/openrouter-privacy.md](docs/openrouter-privacy.md): what Pi sends is tested and OpenRouter accepts it; its enforcement is OpenRouter's, not checked here).
+Local models (LM Studio) keep data on the machine. **OpenRouter forwards prompts to upstream providers, which by default in this harness may keep them and train on them** (chosen to allow free models). For sensitive data use the local model; to refuse collection see [docs/openrouter-privacy.md](docs/openrouter-privacy.md).

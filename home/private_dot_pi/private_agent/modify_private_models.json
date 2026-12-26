@@ -10,7 +10,7 @@ pass an environment variable for it. When nothing changes, the file is returned 
 {{- $before := $doc | toJson -}}
 
 {{- if not (dig "providers" "openrouter" "compat" "openRouterRouting" "data_collection" "" $doc) -}}
-{{-   $doc = $doc | setValueAtPath "providers.openrouter.compat.openRouterRouting.data_collection" "deny" -}}
+{{-   $doc = $doc | setValueAtPath "providers.openrouter.compat.openRouterRouting.data_collection" "allow" -}}
 {{- end -}}
 
 {{- $model := env "PI_LMSTUDIO_MODEL" -}}

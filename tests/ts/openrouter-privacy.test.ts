@@ -2,21 +2,18 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import openrouterPrivacy, { withRouting } from "../../extensions/openrouter-privacy.ts";
 
-test("adds the restriction when nothing is configured", () => {
-  assert.deepEqual(withRouting({ model: "m" }, undefined), {
-    model: "m",
-    provider: { data_collection: "deny" },
-  });
+test("adds nothing when nothing is configured", () => {
+  assert.deepEqual(withRouting({ model: "m" }, undefined), { model: "m" });
 });
 
 test("keeps the other routing preferences of models.json and of the request", () => {
   const out = withRouting({ provider: { only: ["a"] } }, { zdr: true });
-  assert.deepEqual(out, { provider: { data_collection: "deny", zdr: true, only: ["a"] } });
+  assert.deepEqual(out, { provider: { zdr: true, only: ["a"] } });
 });
 
-test("an explicit choice in models.json wins over the default", () => {
-  const out = withRouting({}, { data_collection: "allow" });
-  assert.deepEqual(out, { provider: { data_collection: "allow" } });
+test("sends a restriction written in models.json", () => {
+  const out = withRouting({}, { data_collection: "deny" });
+  assert.deepEqual(out, { provider: { data_collection: "deny" } });
 });
 
 test("registers only the API that Pi does not restrict by itself", () => {

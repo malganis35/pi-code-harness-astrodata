@@ -1,5 +1,7 @@
 /**
- * Send OpenRouter's data-collection restriction on every request.
+ * Send the OpenRouter routing preferences of models.json on every request, among them
+ * `data_collection: "deny"` when you set it. The harness default is "allow", so that free models
+ * can be used (owner decision, 2026-12-26).
  *
  * Pi applies `compat.openRouterRouting` from models.json only to the OpenAI Chat Completions
  * protocol. OpenRouter's Anthropic models use the Messages protocol, where the preference is
@@ -12,10 +14,11 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 type Routing = Record<string, unknown>;
 
-/** Add routing preferences to a request payload: default, then models.json, then the request. */
+/** Add routing preferences to a request payload: models.json, then what the request has. */
 export function withRouting(payload: unknown, configured: object | undefined): object {
   const body = payload as { provider?: Routing };
-  return { ...body, provider: { data_collection: "deny", ...configured, ...body.provider } };
+  const provider = { ...configured, ...body.provider };
+  return Object.keys(provider).length ? { ...body, provider } : body;
 }
 
 export default function openrouterPrivacy(pi: ExtensionAPI) {

@@ -186,6 +186,7 @@ Replay five to ten tasks with `pi -p` after every update or model change, and re
 
 - Customer or student data: local model, or restricted OpenRouter providers.
 - The OpenRouter key carries a spending cap.
+- **Changed by the owner on 2026-12-26:** collection is now allowed by default, so that free models can be used (see [openrouter-privacy.md](openrouter-privacy.md)). The text below is the original design.
 - The restriction is declared in `models.json`, model by model, and must be checked on a real request:
 
 ```json

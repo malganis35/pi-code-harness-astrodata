@@ -46,7 +46,7 @@ def check(chezmoi: str, base: Path) -> None:
     home = base / "home"
     home.mkdir()
     models = home / ".pi" / "agent" / "models.json"
-    restricted = {"compat": {"openRouterRouting": {"data_collection": "deny"}}}
+    openrouter = {"compat": {"openRouterRouting": {"data_collection": "allow"}}}
 
     # Permissions of files you already have are not loosened.
     if os.name != "nt":
@@ -62,7 +62,7 @@ def check(chezmoi: str, base: Path) -> None:
             (models.parent / name).unlink()
 
     # A new machine, nothing configured for LM Studio.
-    assert ok(chezmoi, home) == {"providers": {"openrouter": restricted}}
+    assert ok(chezmoi, home) == {"providers": {"openrouter": openrouter}}
 
     # An LM Studio model is added from the environment.
     variables = {"PI_LMSTUDIO_MODEL": MODEL, "PI_LMSTUDIO_CONTEXT": "32768"}
@@ -100,7 +100,7 @@ def check(chezmoi: str, base: Path) -> None:
 
     # Choices already in the file are kept, and an unchanged file keeps its comments.
     mine = '// mine\n{"providers":{"openrouter":{"compat":{"openRouterRouting":'
-    mine += '{"data_collection":"allow"}}}}}\n'
+    mine += '{"data_collection":"deny"}}}}}\n'
     models.write_text(mine, encoding="utf-8", newline="\n")
     ok(chezmoi, home)
     assert models.read_text(encoding="utf-8") == mine
@@ -108,7 +108,7 @@ def check(chezmoi: str, base: Path) -> None:
     # Other providers survive a merge that has something to add.
     models.write_text('{"providers":{"other":{"baseUrl":"u"}}}', encoding="utf-8")
     merged = ok(chezmoi, home)["providers"]
-    assert merged == {"other": {"baseUrl": "u"}, "openrouter": restricted}
+    assert merged == {"other": {"baseUrl": "u"}, "openrouter": openrouter}
 
     # A missing context length or a broken file stops with an error and changes nothing.
     before = models.read_bytes()

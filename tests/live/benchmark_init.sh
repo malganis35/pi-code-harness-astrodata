@@ -28,7 +28,7 @@ for model in "$@"; do
 done
 cat >"$TMP/agent/models.json" <<JSON
 {"providers":{
-"openrouter":{"compat":{"openRouterRouting":{"data_collection":"deny"}},"modelOverrides":{$overrides}},
+"openrouter":{"compat":{"openRouterRouting":{"data_collection":"allow"}},"modelOverrides":{$overrides}},
 "lmstudio":{"baseUrl":"${PI_LMSTUDIO_BASE_URL:-http://127.0.0.1:1234/v1}","api":"openai-completions","apiKey":"local","models":[$locals]}
 }}
 JSON

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every request Pi sends to OpenRouter must carry `data_collection: deny`.
+"""With `data_collection: deny` in models.json, every OpenRouter request must carry it.
 
 Runs the real Pi against a local fake server with a fake key: no network, no cost.
 Covers both wire protocols, a normal turn and a compaction. The package is installed

@@ -7,7 +7,7 @@ Lot 1 is built. Everything below was checked on one macOS machine only, with Pi 
 | Item | How it was checked |
 | --- | --- |
 | Bootstrap (`bootstrap.sh`, `bootstrap.ps1`), pinned Pi, create-only configuration | Real install twice in a temporary home; `.ps1` with PowerShell 7 on macOS |
-| LM Studio and OpenRouter templates, `data_collection: deny` | Inside real Pi with a fake server: every OpenRouter request carries it, compaction included. Live: accepted by OpenRouter for one Claude and one open model |
+| LM Studio and OpenRouter templates, data collection preference | Inside real Pi with a fake server: a `"deny"` set in `models.json` reaches every OpenRouter request, compaction included. Live: `"deny"` accepted by OpenRouter for one Claude and one open model |
 | [`guard`](guard.md) | Table of commands; inside real Pi, checked on disk |
 | `/init` | Fake model for loading; local model for behaviour |
 | [`/rewind`](rewind.md) (`pi-rewind` 0.5.1) | Inside real Pi on a throwaway repository, checksums compared |
@@ -30,6 +30,7 @@ Lot 1 is built. Everything below was checked on one macOS machine only, with Pi 
 
 - The bootstrap does not use Pi's official installers (they cannot pin a version) and does not install Git, Node.js or uv.
 - `/rewind` is a third-party package installed by the bootstraps, not our code.
+- OpenRouter data collection is **allowed** by default, not denied, so that free models can be used (owner decision).
 - `guard` also confirms discarding Git changes, forced branch deletion and `truncate` (owner decision).
 - Pi moved from 1.11.0 to 1.12.0 during the lot (owner decision).
 
@@ -40,12 +41,12 @@ Lot 1 is built. Everything below was checked on one macOS machine only, with Pi 
 - **`/init` can write a wrong command** with the local model. Read the file it writes.
 - **`/review` sends the diff to the model provider**, and text in the diff can try to steer it.
 - The package is installed from this folder: moving or deleting the clone breaks the installation.
-- OpenRouter accepts the data restriction (live check, `200` on both interfaces); that it enforces it rests on its documentation.
+- **OpenRouter providers may keep and train on what Pi sends** ([openrouter-privacy.md](openrouter-privacy.md)).
 - With little OpenRouter credit, normal use fails with `402`: Pi allows up to 64,000 output tokens by default ([openrouter-privacy.md](openrouter-privacy.md)).
 
 ## What the owner has to do
 
-1. Enable the account-wide privacy setting at <https://openrouter.ai/settings/privacy>, and set a spend cap on the key.
+1. Set a spend cap on the key. To use free models that train on inputs, the account-wide setting at <https://openrouter.ai/settings/privacy> must allow them.
 2. Add OpenRouter credit, or lower `maxTokens` for the models you use (see the risks above).
 3. Install: `PI_LMSTUDIO_MODEL=qwen/qwen3.6-35b-a3b PI_LMSTUDIO_CONTEXT=262144 ./bootstrap.sh` (use the context size really loaded).
 4. Go through the checklist below.
