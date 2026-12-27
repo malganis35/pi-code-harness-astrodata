@@ -2,7 +2,7 @@
 
 A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository installs and configures Pi the same way on macOS, WSL/Linux and native Windows, for Python data and AI development and for teaching.
 
-> **Status: under construction.** Lots 1 and 2 are built and Lot 3 is in progress; most of it was never tried by hand. See the reports of [Lot 1](docs/lot1-report.md) and [Lot 2](docs/lot2-report.md), [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, [JOURNAL.md](JOURNAL.md).
+> **Status: under construction.** Lots 1 to 3 are built; most of it was never tried by hand. See the reports of [Lot 1](docs/lot1-report.md), [Lot 2](docs/lot2-report.md) and [Lot 3](docs/lot3-report.md), [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, [JOURNAL.md](JOURNAL.md).
 
 **New here?** Follow the [tutorial](docs/tutorial.md): install, then try every feature on a small example project.
 

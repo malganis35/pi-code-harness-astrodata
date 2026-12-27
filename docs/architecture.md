@@ -124,7 +124,6 @@ Planned:
 
 | Addition | Implementation |
 | --- | --- |
-| Student profile | Lightweight package: guardrails and learning mode |
 | Course review | A variant of `/review` that uses a grading scale; the grade remains the teacher's |
 
 A step-by-step [tutorial](tutorial.md) covers the features.
@@ -161,7 +160,7 @@ Steps and checks for Lots 2 and 3: [roadmap.md](roadmap.md).
 
 - [x] Lot 1: bootstrap, models, `guard`, `/init`, `/rewind`, `/review`, benchmark runner, privacy, pinned versions ([report](lot1-report.md))
 - [x] Lot 2: skill control, checks of the Python written, teaching modes, `/diff`, `/btw`, HTML artifacts, browser ([report](lot2-report.md)); web search not adopted
-- [ ] Lot 3: office skills (done), own skill-creator (done), adapted skill-creator, agents, student profile (plan mode is done)
+- [x] Lot 3: office skills, own skill-creator, plan mode, review by the agent ([report](lot3-report.md)); student profile dropped
 
 Not verified yet:
 
