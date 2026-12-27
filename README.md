@@ -23,7 +23,7 @@ Install these first: Git (Git for Windows on Windows), Node.js 22.19 or later, [
 ```
 
 ```powershell
-.\bootstrap.ps1 -DryRun      # native Windows (never run on a real Windows machine yet)
+.\bootstrap.ps1 -DryRun      # native Windows (tested by CI only, never on a personal machine)
 .\bootstrap.ps1
 ```
 

@@ -1,5 +1,7 @@
 # Lot 1 report (2026-12-26)
 
+> **Update, 2026-12-27:** since this report, the repository was pushed and the GitHub pipeline passes on Linux, macOS and Windows ([ci.md](ci.md)). The text below is kept as written.
+
 Lot 1 is built. Everything below was checked on one macOS machine only, with Pi 1.12.0. **Nothing was tried by a person on screen, and nothing on Windows, Linux or WSL.** Nothing has been pushed; the CI has never run.
 
 ## What works

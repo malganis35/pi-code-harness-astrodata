@@ -28,6 +28,21 @@ The range is the pull or merge request against its target branch, or the pushed 
 
 The journal rule requires every non-merge commit to carry its own `[J-NNN]` ID and add exactly one journal row. **Do not use "squash and merge"**: it would combine several rows into one commit and fail the check on `main`. Use "rebase and merge" or a merge commit.
 
+## Where the repository lives
+
+The main repository is private, on GitLab. A public mirror on GitHub runs the GitHub pipeline.
+
 ## Status
 
-The repository is on GitLab, but **no pipeline result has been checked**. There is no GitHub remote, so the GitHub pipeline has never run. What was verified locally: `actionlint` and `yamllint` pass; the whole `scripts/check.sh` passes on macOS; the code groups (not data, secrets, journal) also pass with Node 22.19.0 and `CI=1`. The Linux, Windows and GitLab jobs are unverified. Possible first-run problems are Windows path handling in the Bash scripts and the test that fakes a keychain tool.
+Checked on 2026-12-27, at commit `58cfec2` (the head of `main` on the mirror at that time).
+
+- **GitHub: passes on Linux, macOS and Windows.** The last five runs succeeded on all three systems. The two runs before them failed on Windows only; J-025 fixed this.
+- **GitLab: no pipeline result has been checked.**
+
+What the Windows job does not cover:
+
+- The unit tests of the bootstrap (`tests/python/test_bootstrap.py`) are skipped, because their fake tools are shell scripts. The real install with `bootstrap.ps1` still runs.
+- The symbolic link cases of the `guard` tests are skipped.
+- `bootstrap.ps1` runs with PowerShell 7 (`pwsh`), not Windows PowerShell 5.1.
+
+No pipeline covers a real user's machine, WSL, the on-screen interface or a real model.

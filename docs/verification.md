@@ -272,6 +272,19 @@ Seven npm packages and Pi's `questionnaire.ts` example were run in a macOS sandb
 
 For `rpiv` 2.16.0: a pattern search found no network call and no install script; it starts a process only for the external editor. `index.ts`, `reconcile.ts`, `rpc-fallback.ts`, `state/external-editor.ts` and `rpiv-config/config.ts` were read; the other files were not.
 
+## q. Continuous integration on GitHub (2026-12-27)
+
+Source: the public GitHub API of the mirror (`actions/runs`, `actions/runs/<id>/jobs`). Job logs were not read (they need a signed-in account), so what each job ran is read from `.github/workflows/ci.yml` and `scripts/check.sh`.
+
+| Run | Commit | Result |
+| --- | --- | --- |
+| 51918501391 | `a4e2805` | Windows failed at `scripts/check.sh`; Linux and macOS passed |
+| 51920429064 | `08a2997` | Windows failed at `scripts/check.sh`; Linux and macOS passed |
+| 51921106533 | `04f5f40` | All three passed |
+| 51924893317 to 51960466648 | `6c81d2a` to `58cfec2` (four runs) | All runs succeeded |
+
+Confidence: high for the results, medium for what each job covered.
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |

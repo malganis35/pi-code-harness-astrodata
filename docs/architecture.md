@@ -39,7 +39,7 @@ flowchart TD
 ├── bench/                # benchmark tasks
 ├── tests/                # python, ts, integration (real Pi, fake servers), smoke, live
 ├── bootstrap.sh          # macOS, WSL, Linux
-└── bootstrap.ps1         # native Windows (never run on a real Windows machine)
+└── bootstrap.ps1         # native Windows (tested by CI only)
 ```
 
 The bootstrap can be run again without breaking anything:
@@ -166,8 +166,8 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 
 Not verified yet:
 
-- [ ] `guard` with the `powershell` tool on Windows, and the whole installation on Windows.
-- [ ] The CI pipelines: the repository is on GitLab, but no pipeline result has been checked; there is no GitHub remote.
+- [ ] `guard` with the `powershell` tool on Windows, and the installation on a personal Windows machine (CI installs it on a Windows runner).
+- [ ] The GitLab pipeline: no result has been checked. The GitHub pipeline passes on Linux, macOS and Windows ([ci.md](ci.md)).
 - [ ] The features on screen with a real model (see [PROGRESS.md](PROGRESS.md)).
 
 ## Sources

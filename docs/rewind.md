@@ -22,4 +22,4 @@ Type `/rewind`, choose a point ("Session start", or a turn), choose "Files only"
 
 ## Tests
 
-`tests/integration/rewind.py` runs the real Pi with a fake model on a throwaway repository: it changes, deletes and creates files, rewinds, and compares checksums. Run on macOS only; never tried on screen or on Windows.
+`tests/integration/rewind.py` runs the real Pi with a fake model on a throwaway repository: it changes, deletes and creates files, rewinds, and compares checksums. It runs in CI on Linux, macOS and Windows ([ci.md](ci.md)); never tried on screen.

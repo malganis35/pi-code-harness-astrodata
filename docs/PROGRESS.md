@@ -31,7 +31,7 @@ Resume point for a new session. Update at every step.
 - Lot 1 manual checklist: `guard` in the interactive interface, and on Windows.
 - Before tagging a release: check `pi install git:...@<tag>`, including whether it installs the root `package.json` development dependencies.
 - For the Lot 1 manual checklist: run `bootstrap.ps1` on native Windows (PowerShell 5.1 and 7).
-- A GitLab remote exists; no pipeline result has been checked. There is no GitHub remote, so the macOS and Windows jobs have never run. Creating one needs the owner's approval.
+- CI (checked 2026-12-27, [ci.md](ci.md)): the GitHub mirror passes on Linux, macOS and Windows. No GitLab pipeline result has been checked.
 
 ## Decisions from the owner (2026-12-25)
 
@@ -67,7 +67,6 @@ The default is now `data_collection: "allow"`, so that free models can be used: 
 ## Still open
 
 - The OpenRouter key and its spend cap (owner action) before the `data_collection` check and the benchmark.
-- GitHub and GitLab namespaces (needed only when the owner approves creating remotes).
 
 ## Items in `ARCHITECTURE.md` that no step covers
 

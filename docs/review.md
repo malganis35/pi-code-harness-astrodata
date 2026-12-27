@@ -34,4 +34,4 @@ The review uses the model and thinking level of your session. To review with a s
 
 ## Tests
 
-`tests/ts/review.test.ts` covers what is collected and how the reviewer is started. `tests/integration/review.py` runs the real Pi with a fake model that tries to write. Run on macOS only; never tried on screen or on Windows.
+`tests/ts/review.test.ts` covers what is collected and how the reviewer is started. `tests/integration/review.py` runs the real Pi with a fake model that tries to write. It runs in CI on Linux, macOS and Windows ([ci.md](ci.md)); never tried on screen.

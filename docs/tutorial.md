@@ -64,7 +64,7 @@ cd pi-code-harness
 
 If you will use LM Studio, you can give its address and model in this same run: see [step 3A](#a-local-model-with-lm-studio).
 
-On native Windows, in PowerShell: `.\bootstrap.ps1 -DryRun`, then `.\bootstrap.ps1`. This path has never been run on a real Windows machine; WSL or macOS is the safer choice.
+On native Windows, in PowerShell: `.\bootstrap.ps1 -DryRun`, then `.\bootstrap.ps1`. The automatic checks run this install on a Windows runner, but nobody has tried it on a personal Windows machine; macOS is the safer choice.
 
 The script installs Pi if you do not have it, adds the harness commands, and creates the configuration in `~/.pi/agent` without overwriting files you already have. Running it again is safe. **Keep the cloned folder**: Pi loads the harness from it.
 

@@ -38,7 +38,7 @@ Other limits:
 - `pi -ne`, a load error or removing the package switches the guard off.
 - MCP hints are declared by the server and are not verified.
 - A certificate in a `.pem` file is blocked like a key.
-- PowerShell and Windows paths are tested as text only: never run on Windows.
+- PowerShell commands and Windows paths are tested as text only. The tests run on a Windows runner, but `guard` has never been tried with the real `powershell` tool.
 
 ## Tests
 
