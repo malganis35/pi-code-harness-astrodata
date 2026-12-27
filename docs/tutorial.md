@@ -361,6 +361,12 @@ Make an HTML page with a bar chart of the revenue per region.
 
 The agent writes it in `artifacts/` and opens it in your browser ([html-artifact.md](html-artifact.md)).
 
+For a spreadsheet (Word and PowerPoint work the same way, [office.md](office.md)):
+
+```text
+Make an Excel file report.xlsx from orders.csv, with a total computed by a formula.
+```
+
 With Google Chrome installed, try the agent's own browser:
 
 ```text

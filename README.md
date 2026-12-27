@@ -2,7 +2,7 @@
 
 A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository installs and configures Pi the same way on macOS, WSL/Linux and native Windows, for Python data and AI development and for teaching.
 
-> **Status: under construction.** Lots 1 and 2 are built; most of it was never tried by hand, and Lot 3 is not started. See the reports of [Lot 1](docs/lot1-report.md) and [Lot 2](docs/lot2-report.md), [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, [JOURNAL.md](JOURNAL.md).
+> **Status: under construction.** Lots 1 and 2 are built and Lot 3 is in progress; most of it was never tried by hand. See the reports of [Lot 1](docs/lot1-report.md) and [Lot 2](docs/lot2-report.md), [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, [JOURNAL.md](JOURNAL.md).
 
 **New here?** Follow the [tutorial](docs/tutorial.md): install, then try every feature on a small example project.
 
@@ -22,6 +22,7 @@ A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository i
 | `/explain` and `/learn` | [teach.md](docs/teach.md) |
 | `/skill-gate`: a skill is scanned before Pi loads it | [skill-gate.md](docs/skill-gate.md) |
 | `/diff`, `/btw`, HTML pages | [diff.md](docs/diff.md), [btw.md](docs/btw.md), [html-artifact.md](docs/html-artifact.md) |
+| Word, PowerPoint and Excel files | [office.md](docs/office.md) |
 | A web browser (no web search) | [web-access.md](docs/web-access.md) |
 | A benchmark to compare models | [benchmark.md](docs/benchmark.md) |
 

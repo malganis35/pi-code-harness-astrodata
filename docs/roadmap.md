@@ -22,7 +22,7 @@ End of Lot 2: report, then STOP. Done: [lot2-report.md](lot2-report.md).
 
 | Step | Build | Verify | State |
 | --- | --- | --- | --- |
-| 3.1 | Own Word, PowerPoint and Excel skills (`python-docx`, `python-pptx`, `openpyxl`) | Tests generate files, reopen them and check structure and formulas | Not started |
+| 3.1 | Own Word, PowerPoint and Excel skills (`python-docx`, `python-pptx`, `openpyxl`) | Tests generate files, reopen them and check structure and formulas | Done ([office.md](office.md)) |
 | 3.2 | Adapted `skill-creator` (`pi -p`, subagents, `uv run`, static report) | A sample skill goes through creation, the gate and activation | Not started |
 | 3.3 | Plan mode and a review subagent | Plan mode cannot edit anything except the plan file | Plan mode added from a third-party package, with limits ([plan-mode.md](plan-mode.md)); review subagent not started |
 | 3.4 | Lightweight student profile: guard rules and learning mode | Clean install contains only the intended resources | Not started |

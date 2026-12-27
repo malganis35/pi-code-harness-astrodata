@@ -35,7 +35,7 @@ flowchart TD
 ├── extensions/           # guard, review, free-models, openrouter-privacy,
 │                         # verify, teach, skill-gate, diff, btw
 ├── prompts/              # init.md
-├── skills/               # html-artifact
+├── skills/               # html-artifact, word, powerpoint, excel
 ├── home/                 # chezmoi source, applied to ~/.pi/agent (.chezmoiroot);
 │                         # .chezmoitemplates/ holds the browser server
 ├── vendor/pi/            # locked dependency list of the pinned Pi
@@ -80,7 +80,7 @@ OpenRouter is built into Pi. The bootstrap adds to `~/.pi/agent/models.json` the
 | Diff, HTML artifacts, `/btw` | Own `/diff`, `/btw` and `html-artifact` skill | Done |
 | Browser | `@playwright/mcp` 0.0.88 ([web-access.md](web-access.md)) | Done |
 | Web search | Existing tools or packages, after review | Not adopted |
-| Word, PowerPoint, Excel | Own skills: `python-docx`, `python-pptx`, `openpyxl` | Planned |
+| Word, PowerPoint, Excel | Own skills: `python-docx`, `python-pptx`, `openpyxl` ([office.md](office.md)) | Done |
 | Plan mode | `pi-plan-mode` 0.68.0 ([plan-mode.md](plan-mode.md)), not a sandbox | Done |
 | Agents | Subagents to deepen the review (`pi-subagents` not adopted: too large to review) | Planned |
 
@@ -169,7 +169,7 @@ Steps and checks for Lots 2 and 3: [roadmap.md](roadmap.md).
 
 - [x] Lot 1: bootstrap, models, `guard`, `/init`, `/rewind`, `/review`, benchmark runner, privacy, pinned versions ([report](lot1-report.md))
 - [x] Lot 2: skill control, checks of the Python written, teaching modes, `/diff`, `/btw`, HTML artifacts, browser ([report](lot2-report.md)); web search not adopted
-- [ ] Lot 3: office skills, adapted skill-creator, agents, student profile (plan mode is done)
+- [ ] Lot 3: office skills (done), adapted skill-creator, agents, student profile (plan mode is done)
 
 Not verified yet:
 

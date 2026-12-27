@@ -34,7 +34,8 @@ Resume point for a new session. Update at every step.
 
 ## Next
 
-- **STOP**: wait for the owner before Lot 3.
+- **Lot 3** approved by the owner on 2026-12-27, after a green CI. STOP at the end of the lot.
+- **Step 3.1** (2026-12-27, J-045): own [office skills](office.md). One Excel file made by the local model; no file opened in Office.
 - Owner: the steps listed at the end of the [Lot 2 report](lot2-report.md).
 - Owner approval: a real benchmark run.
 - Lot 1 manual checklist: `/review` on screen.

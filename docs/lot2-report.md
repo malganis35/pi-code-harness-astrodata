@@ -1,6 +1,6 @@
 # Lot 2 report (2026-12-27)
 
-Lot 2 is built. Everything was checked on one macOS machine, with Pi 1.12.0. **Nothing was tried by a person, and nothing on Windows or Linux by hand. The first online run failed on Windows, on a mistake in a test (J-044); no run has passed since.**
+Lot 2 is built. Everything was checked on one macOS machine, with Pi 1.12.0. **Nothing was tried by a person, and nothing on Windows or Linux by hand. The first online run failed on Windows, on a mistake in a test (J-044); the owner reported the next run green.**
 
 ## What works
 

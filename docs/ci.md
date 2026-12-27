@@ -37,7 +37,7 @@ The main repository is private, on GitLab. A public mirror on GitHub runs the Gi
 Checked on 2026-12-27, at commit `58cfec2` (the head of `main` on the mirror at that time).
 
 - **GitHub: passes on Linux, macOS and Windows.** The last five runs succeeded on all three systems. The two runs before them failed on Windows only; J-025 fixed this.
-- **GitLab: no pipeline result has been checked.**
+- **2026-12-27, at `8208363` (Lot 2): the owner reported the CI green.** The results were not read by the agent that wrote this line.
 
 What the Windows job does not cover:
 
