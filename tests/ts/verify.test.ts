@@ -33,6 +33,7 @@ function load(answer: (line: string) => Result, over: Record<string, unknown> = 
   const ctx = {
     cwd: project,
     isProjectTrusted: () => true,
+    sessionManager: { getBranch: () => [] },
     ui: { notify: (text: string) => notes.push(text) },
     ...over,
   };
@@ -165,4 +166,23 @@ test("untrusted projects, folders without pyproject and PI_VERIFY=0 run no proje
   } finally {
     delete process.env.PI_VERIFY;
   }
+});
+
+test("in learn mode, checks wait while a part is left for the user to write", async () => {
+  const learning = [{ type: "custom", customType: "teach-mode", data: { mode: "learn" } }];
+  let mode = learning;
+  const pi = load(failing("pytest"), { sessionManager: { getBranch: () => mode } });
+  writeFileSync(join(project, "todo.py"), "# TODO(you): add the numbers\n");
+  await pi.edit("todo.py");
+  assert.equal(await pi.settle(), undefined);
+  assert.match(pi.notes.join(), /TODO\(you\)/);
+
+  // Outside learn mode the marker changes nothing.
+  mode = [];
+  assert.equal(((await pi.settle()) as Boundary)?.continue, true);
+
+  // Once the user has written the part, the checks run again.
+  mode = learning;
+  writeFileSync(join(project, "todo.py"), "total = 1\n");
+  assert.equal(((await pi.settle()) as Boundary)?.continue, true);
 });

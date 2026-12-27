@@ -23,10 +23,11 @@ Resume point for a new session. Update at every step.
 - **J-031** (2026-12-26): `guard` recognizes commands behind the `rtk` prefix. Not tried in a real session.
 
 - **Step 2.2** (2026-12-27, J-037): `verify` extension ([verify.md](verify.md)). One run with the local model: a `mypy` error came back and was fixed. Not tried on screen or on Windows.
+- **Step 2.3** (2026-12-27, J-038): `/explain` and `/learn` ([teach.md](teach.md)). The local model ignored `/learn` until a reminder was added next to the request. Not tried on screen.
 
 ## Next
 
-- **Lot 2** (approved by the owner on 2026-12-27, order 2.2, 2.3, 2.1, 2.5, 2.4): step 2.3 next. STOP at the end of the lot. Plan: [roadmap.md](roadmap.md).
+- **Lot 2** (approved by the owner on 2026-12-27, order 2.2, 2.3, 2.1, 2.5, 2.4): step 2.1 next. STOP at the end of the lot. Plan: [roadmap.md](roadmap.md).
 - Owner approval: a real benchmark run.
 - Lot 1 manual checklist: `/review` on screen.
 - Lot 1 manual checklist: `/rewind` and its Esc Esc shortcut on screen, and on Windows.

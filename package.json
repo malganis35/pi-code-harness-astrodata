@@ -33,7 +33,8 @@
       "./extensions/guard/index.ts",
       "./extensions/review/index.ts",
       "./extensions/free-models/index.ts",
-      "./extensions/verify/index.ts"
+      "./extensions/verify/index.ts",
+      "./extensions/teach/index.ts"
     ]
   }
 }

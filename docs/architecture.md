@@ -126,7 +126,7 @@ Planned:
 | Addition | Implementation |
 | --- | --- |
 | End-of-task verification | `verify` runs `ruff`, `mypy` and `pytest` through `uv run`, sends errors back to the agent, with a limited number of attempts. Done ([verify.md](verify.md)) |
-| `/explain`, `/learn` | Explain code choices, or leave a part to write; based on the `preset.ts` example |
+| `/explain`, `/learn` | Explain code choices, or leave a part to write; based on the `preset.ts` example. Done ([teach.md](teach.md)) |
 | Student profile | Lightweight package: guardrails and learning mode |
 | Course review | A variant of `/review` that uses a grading scale; the grade remains the teacher's |
 
@@ -163,7 +163,7 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 Steps and checks for Lots 2 and 3: [roadmap.md](roadmap.md).
 
 - [x] Lot 1: bootstrap, models, `guard`, `/init`, `/rewind`, `/review`, benchmark runner, privacy, pinned versions ([report](lot1-report.md))
-- [ ] Lot 2: skill control, end-of-task verification, teaching modes, `ruff` hook, web, browser, diff, artifacts (done: end-of-task verification, `ruff` hook, multiple-choice questions, additions to Lot 1)
+- [ ] Lot 2: skill control, end-of-task verification, teaching modes, `ruff` hook, web, browser, diff, artifacts (done: end-of-task verification, teaching modes, `ruff` hook, multiple-choice questions, additions to Lot 1)
 - [ ] Lot 3: office skills, adapted skill-creator, agents, student profile (plan mode is done)
 
 Not verified yet:

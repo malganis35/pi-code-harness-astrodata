@@ -309,6 +309,14 @@ For `pi-plan-mode` 0.68.0: MIT; no install script; a pattern search of its files
 | An unconditional `continue: true` loops forever, so the extension counts | `docs/extensions.md`, same section | Documentation |
 | `uv run <tool>` for an absent tool exits 2 with ``Failed to spawn: `<tool>` ``, and creates `.venv` and `uv.lock` | Run on a temporary project | High on macOS |
 
+## Teaching modes (Step 2.3, 2026-12-27, Pi 1.12.0)
+
+| Fact | Evidence | Confidence |
+| --- | --- | --- |
+| `before_agent_start` can add a named section to the system prompt through `event.systemPromptOptions.sections`, and remove it by not setting it | `docs/extensions.md`, "before_agent_start"; `tests/integration/teach.py` reads the request | High |
+| Entries added with `pi.appendEntry` are found again in a resumed session | Same test, with `--continue` | High |
+| A returned `message` with `display: false` reaches the model with the request | `docs/extensions.md`, same section; `/learn` run with the local model | Medium |
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |

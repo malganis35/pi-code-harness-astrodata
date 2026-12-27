@@ -4,9 +4,10 @@
  *
  * The end checks run project code (conftest, tests): only in trusted projects.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { currentMode, MARKER } from "../teach/index.ts";
 import { type Exec, runChecks, tail } from "./checks.ts";
 
 /** How many times failures go back to the agent for one request of the user. */
@@ -18,8 +19,13 @@ const CHECK_TIMEOUT = 600_000;
 
 const enabled = (ctx: ExtensionContext) => process.env.PI_VERIFY !== "0" && ctx.isProjectTrusted();
 
+/** A file that still holds a part the user has to write. */
+const awaitsUser = (file: string) =>
+  existsSync(file) && readFileSync(file, "utf8").includes(MARKER);
+
 export default function verify(pi: ExtensionAPI) {
   let dirty = false;
+  const edited = new Set<string>();
   let rounds = 0;
 
   const execIn =
@@ -38,7 +44,10 @@ export default function verify(pi: ExtensionAPI) {
 
     const file = resolve(ctx.cwd, path);
     const inside = relative(ctx.cwd, file);
-    if (!inside.startsWith("..") && !isAbsolute(inside)) dirty = true;
+    if (!inside.startsWith("..") && !isAbsolute(inside)) {
+      dirty = true;
+      edited.add(file);
+    }
 
     const args = [RUFF, "check", "--no-fix", "--force-exclude", "--output-format", "concise"];
     const result = await execIn(ctx, EDIT_TIMEOUT)("uvx", [...args, "--", file]);
@@ -52,12 +61,19 @@ export default function verify(pi: ExtensionAPI) {
     if (!dirty || event.outcome !== "completed" || !enabled(ctx)) return;
     if (!existsSync(join(ctx.cwd, "pyproject.toml"))) return;
 
+    // In learn mode, failing checks would push the agent to write the user's part.
+    if (currentMode(ctx) === "learn" && [...edited].some(awaitsUser)) {
+      ctx.ui.notify(`verify: waiting while a ${MARKER} is left to write`, "info");
+      return;
+    }
+
     const { failures, missing } = await runChecks(execIn(ctx, CHECK_TIMEOUT));
     if (missing.length) {
       ctx.ui.notify(`verify: not run, not in this project: ${missing.join(", ")}`, "warning");
     }
     if (!failures.length) {
       dirty = false;
+      edited.clear();
       return;
     }
     const message = (content: string) => ({

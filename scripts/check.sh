@@ -94,6 +94,8 @@ if want ts; then
     uv run --quiet --locked python tests/integration/review.py
   stage "verify: errors reach the agent and the retry loop stops" \
     uv run --quiet --locked python tests/integration/verify.py
+  stage "teach: modes reach the model, stay in a resumed session and turn off" \
+    uv run --quiet --locked python tests/integration/teach.py
   stage "free-models: only answering models are offered" \
     uv run --quiet --locked python tests/integration/free_models.py
   stage "init: the prompt and global instructions reach the model" \

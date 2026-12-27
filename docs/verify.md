@@ -15,6 +15,7 @@ The end checks send failures back **3 times at most** for one request of yours. 
 - A tool the project does not have is skipped and named in a warning. Add it with `uv add --dev <tool>`.
 - `mypy` uses the files your configuration names, or the whole folder when it names none.
 - A folder without tests passes.
+- In [learn mode](teach.md), the end checks wait while an edited file contains `TODO(you)`.
 
 ## Turn it off
 
