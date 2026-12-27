@@ -8,14 +8,20 @@ Confirms or blocks risky tool calls made by the model. **It prevents accidents. 
 | --- | --- |
 | Recursive or forced deletion (`rm -r`, `rm -f`, `Remove-Item -Recurse` or `-Force`, `rmdir /s`, `del /s`, `find -delete`) | Confirm |
 | `sudo`, `doas`, `Start-Process -Verb RunAs`, `chmod 777` | Confirm |
-| `git push --force` (also `-f`, `--force-with-lease`, `+branch`), `git reset --hard`, `git clean -f` | Confirm |
+| `git push --force` (also `-f`, `--force-with-lease`, `+branch`) or deleting on the remote (`--delete`, `-d`, `:branch`, `--mirror`, `--prune`), `git reset --hard`, `git clean -f` | Confirm |
 | `git checkout -- <paths>`, `git checkout .`, `git restore` (not `--staged` alone), `checkout -f`, `switch -f` or `--discard-changes` | Confirm |
 | `git branch -D` (or `-d` with `--force`), `truncate` | Confirm |
 | MCP tool, unless its server declares it read-only and not destructive | Confirm |
 | Read of a secret: `.env`, `.env.*`, `auth.json`, `mcp-auth.json`, private keys (`id_rsa`, `*.pem`, `*.key`, `*.p12`, `*.pfx`), anything in `~/.ssh` except `*.pub` | Block |
 | Write to a secret, to `.git/` or to `~/.ssh/` | Block |
+| Write to Pi's folders (`~/.pi/`, and the agent folder if moved), except the [plan mode](plan-mode.md) drafts | Block |
+| Write to a shell startup file in your home folder (`.zshrc`, `.bashrc`, `.profile` and the like, fish configuration, PowerShell profiles) | Block |
 
 `.env.example`, `.env.sample`, `.env.template` and `.env.dist` are not secrets.
+
+The guard reads through the programs that run another command (`env`, `xargs`, `nice`, `timeout`, `stdbuf`, `setsid`, `sudo`, and their options) and judges the command given to `find -exec`, with the names searched for.
+
+A confirmation shows the whole command. Above 2,000 characters it shows both ends, and says how many characters are left out.
 
 A command behind the [RTK](https://github.com/rtk-ai/rtk) prefix is judged like the command itself: `rtk git push --force`, `rtk proxy rm -rf x`, `rtk read .env`. This covers commands the model writes that way. An extension that rewrites commands must still load after the guard, so that the guard sees what the model asked for.
 
@@ -27,6 +33,8 @@ It applies to the built-in tools, PowerShell, tools called from Codemode and MCP
 
 Not detected:
 
+- `find -exec` without `-name` or `-path`, a `{}` inside a quoted command line, or names passed to `xargs` through a pipe (`find . -name .env | xargs cat`).
+- `uv run`, `uvx` and `npx` in front of a command are not read through.
 - Indirection: a script file, `python -c` or any interpreter code, a variable (`f=.env; cat $f`), an encoded string.
 - Other destructive commands: `git checkout <file>` without `--`, `git stash drop`, `git config`, `Clear-Content`, `>` over an ordinary file, database or cloud commands.
 - A search over a whole folder (`grep`, `rg`) can show lines of a secret file that Git does not ignore.

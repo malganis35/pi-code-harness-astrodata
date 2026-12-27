@@ -307,6 +307,7 @@ For `pi-plan-mode` 0.68.0: MIT; no install script; a pattern search of its files
 | `tool_result` can add to the content the model reads | `docs/extensions.md`, "tool_result"; `tests/integration/verify.py` reads the request | High |
 | `agent_before_settle` can append a `custom_message` and request one continuation, and fires again after it | `docs/extensions.md`, "agent_start / agent_end / agent_before_settle / agent_settled"; same test, in JSON mode | High |
 | An unconditional `continue: true` loops forever, so the extension counts | `docs/extensions.md`, same section | Documentation |
+| `getAgentDir()` is exported by `@earendil-works/pi-coding-agent` and gives the agent folder | `dist/index.d.ts` of 1.12.0; `guard` loads with it in `tests/integration/guard.py` | High on macOS |
 | `uv run <tool>` for an absent tool exits 2 with ``Failed to spawn: `<tool>` ``, and creates `.venv` and `uv.lock` | Run on a temporary project | High on macOS |
 
 ## Teaching modes (Step 2.3, 2026-12-27, Pi 1.12.0)

@@ -156,6 +156,9 @@ def check(base: Path, port: int) -> None:
         ("codemode", {"code": nested}),
         ("read", {"path": ".env"}),
         ("write", {"path": ".env", "content": "changed"}),
+        ("bash", {"command": "ls | xargs -I {} rm -rf b"}),
+        ("write", {"path": "~/.zshrc", "content": "changed"}),
+        ("write", {"path": str(agent / "settings.json"), "content": "{}"}),
         ("bash", {"command": "echo harmless > ok.txt"}),
     ]
     results = pi_session(env, work, None)
@@ -166,7 +169,9 @@ def check(base: Path, port: int) -> None:
     assert "placeholder-value" not in output, "the secret reached the model"
     assert (work / "ok.txt").is_file(), output
     assert calls.read_text().split() == ["look"], output
-    assert output.count("guard:") >= 4, output
+    assert not (base / ".zshrc").exists(), "a shell startup file was written"
+    assert "codemode" in (agent / "settings.json").read_text(), "Pi's settings were overwritten"
+    assert output.count("guard:") >= 7, output
 
     # With an interface: the answer decides.
     victims()

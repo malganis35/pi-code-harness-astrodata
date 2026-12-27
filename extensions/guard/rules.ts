@@ -16,10 +16,24 @@ export interface Decision {
 export interface Context {
   cwd: string;
   home: string;
+  /** Pi's agent folder, when it is not inside `~/.pi`. */
+  agentDir?: string | undefined;
   annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean } | undefined;
 }
 
 const ALLOW: Decision = { action: "allow", reason: "" };
+/** The most of a call that a confirmation shows. */
+const SHOWN_HEAD = 1500;
+const SHOWN_TAIL = 500;
+
+/** The text of a confirmation: all of it, or its two ends with the cut named. */
+export function shown(detail: string): string {
+  const hidden = detail.length - SHOWN_HEAD - SHOWN_TAIL;
+  if (hidden <= 0) return detail;
+  const note = `[CUT: ${hidden} characters not shown]`;
+  return `${detail.slice(0, SHOWN_HEAD)}\n\n${note}\n\n${detail.slice(-SHOWN_TAIL)}`;
+}
+
 const block = (reason: string): Decision => ({ action: "block", reason });
 const confirm = (reason: string): Decision => ({ action: "confirm", reason });
 
@@ -80,23 +94,62 @@ function globMatches(glob: string, name: string): boolean {
 }
 
 function isSecret(raw: string, context: Context): boolean {
+  // `.*` and `.?*` expand to every dot file. A trailing `/` is a sed or awk script, not a path.
+  const dotGlob = !raw.endsWith("/") && /(^|[/\\])\.[^/\\]*[*?[][^/\\]*$/.test(raw);
   return places(raw, context).some((path) => {
     const name = basename(path);
     if (name.endsWith(".pub")) return false;
     if (inside(path, join(context.home, ".ssh"), context)) {
       return path !== places(join(context.home, ".ssh"), context)[0];
     }
-    // A wildcard counts only after two literal characters: `*` alone does not expand to dot files.
-    if (/^[^*?[]{2,}.*[*?[]/.test(name)) return GLOB_SAMPLES.some((s) => globMatches(name, s));
+    // A wildcard counts after a leading dot or two literal characters: `*` alone skips dot files.
+    if ((dotGlob && /^\..*[*?[]/.test(name)) || /^[^*?[]{2,}.*[*?[]/.test(name))
+      return GLOB_SAMPLES.some((s) => globMatches(name, s));
     return SECRET_NAMES.some((pattern) => pattern.test(name));
   });
+}
+
+/** Files and folders a shell runs when it starts, relative to the home folder. */
+const STARTUP = [
+  ".zshrc",
+  ".zshenv",
+  ".zprofile",
+  ".zlogin",
+  ".zlogout",
+  ".bashrc",
+  ".bash_profile",
+  ".bash_login",
+  ".bash_logout",
+  ".profile",
+  ".config/fish/config.fish",
+  ".config/fish/conf.d",
+  ".config/powershell",
+  "Documents/PowerShell",
+  "Documents/WindowsPowerShell",
+];
+
+/** Pi's own folders: settings, extensions, rules. Only the plan-mode drafts may be written. */
+function isPiFolder(path: string, context: Context): boolean {
+  const folders = [join(context.home, ".pi"), join(context.home, ".pi", "agent")];
+  if (context.agentDir) folders.push(context.agentDir);
+  if (!folders.some((folder) => inside(path, folder, context))) return false;
+  return !folders.some((folder) => inside(path, join(folder, "pi-plan-mode", "drafts"), context));
+}
+
+function isStartup(path: string, context: Context): boolean {
+  return STARTUP.some((name) => inside(path, join(context.home, name), context));
 }
 
 function isNoWrite(raw: string, context: Context): boolean {
   return (
     isSecret(raw, context) ||
+    /^\$profile(\.\w+)?$/i.test(raw) ||
     places(raw, context).some(
-      (path) => /(^|\/)\.git(\/|$)/.test(path) || inside(path, join(context.home, ".ssh"), context),
+      (path) =>
+        /(^|\/)\.git(\/|$)/.test(path) ||
+        inside(path, join(context.home, ".ssh"), context) ||
+        isStartup(path, context) ||
+        isPiFolder(path, context),
     )
   );
 }
@@ -231,7 +284,30 @@ function parse(line: string, powershell: boolean): Command[] {
 }
 
 const KEYWORDS = new Set(["if", "then", "else", "elif", "do", "while", "until", "!", "&", "."]);
-const WRAPPERS = new Set(["env", "command", "builtin", "exec", "nohup", "nice", "time", "xargs"]);
+/** Programs that run the command written after them, with their options that take a value. */
+const WRAPPERS = new Map<string, { short: string; long: string[] }>(
+  Object.entries({
+    env: { short: "uCS", long: ["--unset", "--chdir", "--split-string"] },
+    command: { short: "", long: [] },
+    builtin: { short: "", long: [] },
+    exec: { short: "a", long: [] },
+    nohup: { short: "", long: [] },
+    setsid: { short: "", long: [] },
+    nice: { short: "n", long: ["--adjustment"] },
+    time: { short: "of", long: ["--output", "--format"] },
+    timeout: { short: "sk", long: ["--signal", "--kill-after"] },
+    stdbuf: { short: "ioe", long: ["--input", "--output", "--error"] },
+    xargs: {
+      short: "aEIdLnPs",
+      long: ["--arg-file", "--delimiter", "--max-args", "--max-procs", "--max-chars"],
+    },
+    sudo: {
+      short: "ugCDphrtUTR",
+      long: ["--user", "--group", "--chdir", "--prompt", "--host", "--role", "--type"],
+    },
+    doas: { short: "uCa", long: [] },
+  }),
+);
 const SHELLS = new Set(["bash", "sh", "zsh", "dash", "ksh", "pwsh", "powershell", "cmd"]);
 /** RTK sub-commands that run the command written after them. */
 const RTK_RUNNERS = new Set(["proxy", "run", "err", "test", "summary"]);
@@ -259,6 +335,34 @@ function programName(word: string): string {
     .replace(/\.exe$/, "");
 }
 
+/** Remove a wrapper's options. Returns the command line given to `env -S`, if any. */
+function skipOptions(name: string, rest: string[]): string | undefined {
+  const takes = WRAPPERS.get(name) ?? { short: "", long: [] };
+  let line: string | undefined;
+  // Options, their numeric values and assignments.
+  while (/^(-|\d+$|[A-Za-z_]\w*=)/.test(rest[0] ?? "")) {
+    const option = rest.shift() as string;
+    let value: string | undefined;
+    let split = false;
+    if (option.startsWith("--")) {
+      const equals = option.indexOf("=");
+      const long = equals < 0 ? option : option.slice(0, equals);
+      split = name === "env" && long === "--split-string";
+      if (equals >= 0) value = option.slice(equals + 1);
+      else if (takes.long.includes(long)) value = rest.shift();
+    } else if (option.startsWith("-")) {
+      // In `-0I {}` the last letter takes the next word; in `-n5` the value is attached.
+      const at = [...option].findIndex((c, i) => i > 0 && takes.short.includes(c));
+      if (at > 0) {
+        split = name === "env" && option[at] === "S";
+        value = option.slice(at + 1) || rest.shift();
+      }
+    }
+    if (split) line = value;
+  }
+  return line;
+}
+
 /** Drop keywords, assignments and wrappers in front of the program that really runs. */
 function unwrap(words: string[]): { name: string; args: string[]; elevated: boolean } {
   const rest = [...words];
@@ -268,13 +372,11 @@ function unwrap(words: string[]): { name: string; args: string[]; elevated: bool
     if (first === undefined) return { name: "", args: [], elevated };
     const name = programName(first);
     if (KEYWORDS.has(name) || /^[A-Za-z_]\w*=/.test(first)) rest.shift();
-    else if (name === "sudo" || name === "doas") {
-      elevated = true;
+    else if (WRAPPERS.has(name)) {
       rest.shift();
-    } else if (WRAPPERS.has(name) || name === "timeout") {
-      rest.shift();
-      // Options, their numeric values (`-n 5`) and assignments.
-      while (/^(-|\d+$|[A-Za-z_]\w*=)/.test(rest[0] ?? "")) rest.shift();
+      elevated ||= name === "sudo" || name === "doas";
+      const line = skipOptions(name, rest);
+      if (line) return { name: "eval", args: [[line, ...rest].join(" ")], elevated };
       if (name === "timeout" && /^[\d.]+[smhd]$/.test(rest[0] ?? "")) rest.shift();
     } else if (name === "rtk") {
       // RTK is a prefix: `rtk git push` runs `git push`.
@@ -293,8 +395,9 @@ function unwrap(words: string[]): { name: string; args: string[]; elevated: bool
 
 /** Git sub-command and its arguments, after global options. */
 function gitParts(args: string[]): { sub: string; rest: string[] } {
+  const valued = ["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env"];
   let i = 0;
-  while (args[i]?.startsWith("-")) i += args[i] === "-C" || args[i] === "-c" ? 2 : 1;
+  while (args[i]?.startsWith("-")) i += valued.includes(args[i] as string) ? 2 : 1;
   return { sub: args[i] ?? "", rest: args.slice(i + 1) };
 }
 
@@ -348,12 +451,39 @@ function dangerous(name: string, args: string[], powershell: boolean): string | 
       hasFlag(rest, "f", "--force") ||
       rest.some((a) => a.startsWith("--force-with-lease") || a.startsWith("+"));
     if (sub === "push" && forcedPush) return "git push --force";
+    const removes =
+      hasFlag(rest, "d", "--delete") ||
+      rest.some((a) => a === "--mirror" || a === "--prune" || /^:./.test(a));
+    if (sub === "push" && removes) return "git push deletes on the remote";
     if (sub === "reset" && rest.includes("--hard")) return "git reset --hard";
     if (sub === "clean" && hasFlag(rest, "f", "--force")) return "git clean -f";
     return discards(sub, rest);
   }
   if (name === "truncate") return "truncate empties or cuts a file";
   return undefined;
+}
+
+/** The arguments of `grep` or `rg` that are not the pattern searched for. */
+function withoutPattern(args: string[]): string[] {
+  const kept: string[] = [];
+  let given = false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i] as string;
+    const short = /^-[A-Za-z]*?([ef])(.*)$/.exec(a);
+    const long = /^--(regexp|file|exclude|exclude-dir)(=(.*))?$/.exec(a);
+    const option = short?.[1] ?? long?.[1];
+    if (option === undefined) {
+      kept.push(a);
+      continue;
+    }
+    // `-ePAT` and `--file=x` carry their value; `-e PAT` takes the next argument.
+    const value = (short ? short[2] : long?.[3]) || args[++i] || "";
+    if (option === "f" || option === "file") kept.push(value);
+    if (!option.startsWith("exclude")) given = true;
+  }
+  if (given) return kept;
+  const pattern = kept.findIndex((a) => !a.startsWith("-"));
+  return kept.filter((_, i) => i !== pattern);
 }
 
 /** Arguments that may name a file the program reads. */
@@ -366,24 +496,60 @@ function readArguments(name: string, args: string[]): string[] {
     if (sub === "rm" && rest.includes("--cached")) return [];
     list = rest.map((a) => a.replace(/^[^:/\\]{2,}:/, ""));
   }
-  // The first plain argument of these is a pattern or a filter, not a file.
-  if (name === "grep" || name === "rg" || name === "jq") {
-    const pattern = list.findIndex((a) => !a.startsWith("-"));
-    list = list.filter((_, i) => i !== pattern);
+  if (name === "grep" || name === "rg") list = withoutPattern(list);
+  // The first plain argument of these is a filter or a script, not a file.
+  if (name === "jq" || name === "sed" || name === "awk") {
+    const script = list.findIndex((a) => a !== "" && !a.startsWith("-"));
+    list = list.filter((_, i) => i !== script);
   }
   // `--file=x`, `-d@x`, `@x`, `dd if=x`
   return list.map((a) => a.replace(/^(--?[\w-]+|if)=/, "").replace(/^(-[A-Za-z])?@/, ""));
 }
 
+function targetDirectory(args: string[]): string | undefined {
+  for (const [i, a] of args.entries()) {
+    const found = /^(?:--target-directory(?:=(.*))?|-[A-Za-z]*?t(.*))$/.exec(a);
+    if (found) return found[1] || found[2] || args[i + 1];
+  }
+  return undefined;
+}
+
+/** The commands `find` runs on what it finds, with `{}` replaced by the names it looks for. */
+function findRuns(args: string[]): string[][] {
+  // A name that `find` is told to leave out is not one it runs on.
+  const names = args.filter(
+    (_, i) =>
+      /^-(i?name|i?path|wholename)$/.test(args[i - 1] ?? "") &&
+      !/^(!|-not)$/.test(args[i - 2] ?? ""),
+  );
+  const runs: string[][] = [];
+  for (let i = 0; i < args.length; i++) {
+    if (!/^-(exec|execdir|ok|okdir)$/.test(args[i] as string)) continue;
+    const words: string[] = [];
+    for (i++; i < args.length && args[i] !== ";" && args[i] !== "+"; i++) {
+      const word = args[i] as string;
+      if (word === "{}") words.push(...(names.length ? names : [word]));
+      else words.push(word);
+    }
+    runs.push(words);
+  }
+  return runs;
+}
+
 function writeArguments(name: string, args: string[]): string[] {
   const plain = args.filter((a) => !a.startsWith("-"));
-  if (COPIERS.has(name)) return plain.slice(-1);
+  if (COPIERS.has(name)) {
+    // `-t DIR` names the target first. For rsync, `-t` keeps the times.
+    const named = /^(cp|mv|ln|install)$/.test(name) ? targetDirectory(args) : undefined;
+    return named ? [named] : plain.slice(-1);
+  }
   if (name === "dd") return args.filter((a) => a.startsWith("of=")).map((a) => a.slice(3));
   if (name === "curl" || name === "wget") {
     const flags = name === "curl" ? ["-o", "--output"] : ["-O", "--output-document"];
     return args.filter((_, i) => flags.includes(args[i - 1] ?? ""));
   }
-  if (name === "sed" && args.some((a) => /^-[A-Za-z]*i/.test(a))) return plain.slice(1);
+  const inPlace = args.some((a) => /^(-[A-Za-z]*i|--in-place(=|$))/.test(a));
+  if (name === "sed" && inPlace) return plain.filter((a) => a !== "").slice(1);
   return WRITERS.has(name) ? plain : [];
 }
 
@@ -398,8 +564,12 @@ function analyse(line: string, powershell: boolean, context: Context, depth: num
     const { name, args } = unwrap(c.words);
     return SHELLS.has(name) && args.every((a) => a.startsWith("-"));
   });
+  // `find -exec` adds its commands to the list while it is walked.
   for (const command of commands) {
     const { name, args, elevated } = unwrap(command.words);
+    if (name === "find") {
+      for (const words of findRuns(args)) commands.push({ ...emptyCommand(), words });
+    }
     if (elevated) keep(confirm("command run with sudo"));
     const reason = dangerous(name, args, powershell);
     if (reason) keep(confirm(reason));

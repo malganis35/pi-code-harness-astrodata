@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { type Action, decide } from "../../extensions/guard/rules.ts";
+import { type Action, decide, shown } from "../../extensions/guard/rules.ts";
 
 const root = mkdtempSync(join(tmpdir(), "guard-"));
 const home = join(root, "home");
@@ -240,6 +240,89 @@ powershell([
   ["Write-Output 'Remove-Item -Recurse'", "allow"],
   ["Get-Content README.md", "allow"],
 ]);
+
+// Step 0 of the permissions spec: each of these passed the guard before.
+bash([
+  ["xargs -I {} rm -rf {}", "confirm"],
+  ["ls | xargs -0I {} rm -rf {}", "confirm"],
+  ["env -u VAR rm -rf x", "confirm"],
+  ["env -S 'rm -rf x'", "confirm"],
+  ["stdbuf -o0 rm -rf x", "confirm"],
+  ["stdbuf -o L rm -rf x", "confirm"],
+  ["setsid rm -rf x", "confirm"],
+  ["timeout -s KILL 5 rm -rf x", "confirm"],
+  ["sudo -u root cat .env", "block"],
+  ["sudo -uroot cat .env", "block"],
+  ["git --git-dir .git push --force", "confirm"],
+  ["git --work-tree . --git-dir=.git reset --hard", "confirm"],
+  ["git push --delete origin topic", "confirm"],
+  ["git push -d origin topic", "confirm"],
+  ["git push origin :topic", "confirm"],
+  ["git push --mirror", "confirm"],
+  ["git push --prune origin", "confirm"],
+  ["git push origin main:main", "allow"],
+  ["grep -eKEY .env", "block"],
+  ["grep -re KEY .env", "block"],
+  ["grep --regexp=KEY .env", "block"],
+  ["grep -f .env notes.txt", "block"],
+  ["grep -e .env src", "allow"],
+  ["find . -name .env -exec cat {} +", "block"],
+  ["find . -name '*.pem' -execdir base64 {} \\;", "block"],
+  ["find . -exec sh -c 'rm -rf x' \\;", "confirm"],
+  ["find . -name .env -exec ls -l {} +", "allow"],
+  ["find . -name '*.py' -exec cat {} +", "allow"],
+  ["find . -type f ! -name .env -exec cat {} +", "allow"],
+  ["cat .*", "block"],
+  ["cat ./.?*", "block"],
+  ["sed 's/.*//' notes.txt", "allow"],
+  ["sed -i '' 's/.*/x/' notes.txt", "allow"],
+  ["grep -r --exclude='.*' KEY src", "allow"],
+  ["cp -t .git/hooks x", "block"],
+  ["cp -rt.git/hooks x", "block"],
+  ["cp --target-directory=.git/hooks x", "block"],
+  ["sed --in-place s/a/b/ .git/config", "block"],
+  ["sed --in-place=.bak s/a/b/ .git/config", "block"],
+  ["rsync -t a b", "allow"],
+]);
+
+// Pi's own folder and the files a shell runs at startup.
+bash([
+  ["echo x >> ~/.zshrc", "block"],
+  ["echo x >> $HOME/.bashrc", "block"],
+  ["tee -a ~/.profile", "block"],
+  ["cp x ~/.config/fish/conf.d/x.fish", "block"],
+  ["echo {} > ~/.pi/agent/harness.json", "block"],
+  ["rm ~/.pi/agent/settings.json", "block"],
+  ["cat ~/.zshrc", "allow"],
+  ["cat ~/.pi/agent/settings.json", "allow"],
+  ["echo x > .zshrc", "allow"],
+]);
+powershell([
+  ["Add-Content $PROFILE x", "block"],
+  ["Set-Content -Path ~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1 -Value x", "block"],
+]);
+check("write", [
+  [{ path: "~/.zshenv", content: "" }, "block"],
+  [{ path: "~/.pi/agent/extensions/x.ts", content: "" }, "block"],
+  [{ path: "~/.pi/agent/pi-plan-mode/drafts/a.md", content: "" }, "allow"],
+  [{ path: "~/.pi/agent/pi-plan-mode/drafts/../../settings.json", content: "" }, "block"],
+]);
+check("edit", [[{ path: "~/.bash_profile", edits: [] }, "block"]]);
+
+test("an agent folder moved elsewhere is protected too, except the plan drafts", () => {
+  const agentDir = join(root, "agent");
+  const at = (path: string) => decide("write", { path }, { ...context, agentDir }).action;
+  assert.equal(at(join(agentDir, "settings.json")), "block");
+  assert.equal(at(join(agentDir, "pi-plan-mode", "drafts", "a.md")), "allow");
+});
+
+test("a long command is cut in the confirmation, and says so", () => {
+  assert.equal(shown("rm -rf x"), "rm -rf x");
+  const long = `echo ${"a".repeat(5000)}; rm -rf END`;
+  assert.match(shown(long), /CUT: \d+ characters not shown/);
+  assert.ok(shown(long).endsWith("rm -rf END"));
+  assert.ok(shown(long).length < 2100);
+});
 
 check("read", [
   [{ path: ".env" }, "block"],
