@@ -2,8 +2,8 @@
 """With `data_collection: deny` in models.json, every OpenRouter request must carry it.
 
 Runs the real Pi against a local fake server with a fake key: no network, no cost.
-Covers both wire protocols, a normal turn and a compaction. The package is installed
-with `pi install` from a copy without node_modules, as on a user's machine.
+Covers both wire protocols, a normal turn, a side question (/btw) and a compaction. The
+package is installed with `pi install` from a copy without node_modules, as on a user's machine.
 """
 
 from __future__ import annotations
@@ -101,6 +101,7 @@ def install_package(base: Path, env: dict[str, str]) -> None:
     package = base / "package"
     shutil.copytree(ROOT / "extensions", package / "extensions")
     shutil.copytree(ROOT / "prompts", package / "prompts")
+    shutil.copytree(ROOT / "skills", package / "skills")
     shutil.copy(ROOT / "package.json", package)
     subprocess.run(
         pi_command("install", str(package)),
@@ -113,7 +114,7 @@ def install_package(base: Path, env: dict[str, str]) -> None:
 
 
 def rpc_session(model: str, env: dict[str, str], work: Path) -> None:
-    """Two prompts and one compaction in RPC mode."""
+    """Two prompts, one side question and one compaction in RPC mode."""
     args = pi_command("--mode", "rpc", "--no-session", "--model", f"openrouter/{model}")
     process = subprocess.Popen(
         args,
@@ -144,6 +145,7 @@ def rpc_session(model: str, env: dict[str, str], work: Path) -> None:
 
         for _ in range(2):
             send({"type": "prompt", "message": "question " * 200}, "agent_settled")
+        send({"type": "prompt", "message": "/btw and this"}, "prompt")
         answer = send({"type": "compact"}, "compact")
         assert answer.get("success"), answer
     finally:
@@ -196,7 +198,8 @@ def main(argv: list[str]) -> int:
         print(f"  {request['protocol']:9} {request['model']:30} {request['provider']}")
     for protocol in ("anthropic", "openai"):
         count = sum(r["protocol"] == protocol for r in requests)
-        assert count >= 3, f"{protocol}: expected 2 turns and a compaction, got {count} requests"
+        expected = "2 turns, a side question and a compaction"
+        assert count >= 4, f"{protocol}: expected {expected}, got {count} requests"
     bad = unrestricted(requests)
     if bad:
         print(f"privacy: {len(bad)} request(s) without data_collection=deny", file=sys.stderr)

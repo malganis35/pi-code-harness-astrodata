@@ -13,6 +13,7 @@
   "include": [
     "extensions/**/*.ts",
     "tests/ts/**/*.ts",
+    "skills/**/*.ts",
     "tests/live/**/*.ts",
     "docs/verification/probes/**/*.ts"
   ]

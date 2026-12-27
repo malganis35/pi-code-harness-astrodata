@@ -326,6 +326,14 @@ For `pi-plan-mode` 0.68.0: MIT; no install script; a pattern search of its files
 | Static scores of small samples: `rm -rf` 38, `curl \| sh` 22, `chmod 777` 20, `sudo apt-get` 12, **reading an API key and posting it 6**, a symbolic link to a system file 0 | Real scans, `--no-llm` | High |
 | Model-assisted mode with LM Studio (`qwen/qwen3.6-35b-a3b`): `StructuredOutputParseError`, retries, no report after 10 minutes for two one-line skills | One run | Medium |
 
+## Comfort features (Step 2.5, 2026-12-27, Pi 1.12.0)
+
+| Fact | Evidence | Confidence |
+| --- | --- | --- |
+| An entry added with `pi.appendEntry` and drawn by `pi.registerEntryRenderer` is shown and never sent to the model | `docs/extensions.md`; `tests/integration/comfort.py` reads the next request; simulated screen | High |
+| A request made with `ctx.modelRegistry.complete` carries `data_collection` on both OpenRouter protocols | `tests/integration/openrouter_privacy.py`, `/btw` added | High |
+| A skill folder listed in `pi.skills` of the package is advertised to the model | `tests/integration/comfort.py` | High |
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |

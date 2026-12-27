@@ -98,6 +98,8 @@ if want ts; then
     uv run --quiet --locked python tests/integration/teach.py
   stage "skill-gate: quarantined and modified skills never reach the model" \
     uv run --quiet --locked python tests/integration/skill_gate.py
+  stage "comfort: /diff and /btw stay out of the conversation" \
+    uv run --quiet --locked python tests/integration/comfort.py
   stage "free-models: only answering models are offered" \
     uv run --quiet --locked python tests/integration/free_models.py
   stage "init: the prompt and global instructions reach the model" \

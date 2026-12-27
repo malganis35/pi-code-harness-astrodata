@@ -25,7 +25,7 @@ Language: code, docs, commit messages and the journal in English. Talk to the ow
 
 The repository is both a Pi package and a machine installer.
 
-- **Pi package**: `package.json` (`pi.extensions`, `pi.prompts`) declares what Pi loads from a clone. A new extension must be listed there.
+- **Pi package**: `package.json` (`pi.extensions`, `pi.prompts`, `pi.skills`) declares what Pi loads from a clone. A new extension must be listed there.
 - **Installer**: `bootstrap.sh` / `bootstrap.ps1` install Pi (from the lock in `vendor/pi`), run chezmoi, then `pi install` the clone and `pi-rewind`. Keep both scripts in step.
 - **User files**: `home/` is the chezmoi source (`.chezmoiroot`). `create_` files are written only if absent; `modify_` adds missing keys and keeps the user's values, so a changed default does not reach existing installations.
 - **Tests**: `tests/python` and `tests/ts` are unit tests; `tests/integration` runs the real Pi against fake servers; `tests/smoke` runs the real bootstrap (network); `tests/live` calls real providers and is run by hand by the owner.
@@ -34,7 +34,7 @@ The repository is both a Pi package and a machine installer.
 Cross-file traps:
 
 - `extensions/review/reviewer.ts` starts a second Pi with `--no-extensions` and reloads `guard` and `openrouter-privacy` by name: a new safety extension must be added there.
-- Integration tests copy only `extensions/`, `prompts/` and `package.json` (`install_package`): a new resource folder must be added.
+- Integration tests copy only `extensions/`, `prompts/`, `skills/` and `package.json` (`install_package`): a new resource folder must be added.
 - OpenRouter defaults to `data_collection: "allow"` (owner decision, 2026-12-26).
 - Text files are LF everywhere except `*.ps1`: the Windows CI depends on it.
 

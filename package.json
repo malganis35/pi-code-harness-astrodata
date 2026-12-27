@@ -22,9 +22,13 @@
   },
   "peerDependencies": {
     "@earendil-works/pi-ai": "*",
-    "@earendil-works/pi-coding-agent": "*"
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
   },
   "pi": {
+    "skills": [
+      "./skills"
+    ],
     "prompts": [
       "./prompts/init.md"
     ],
@@ -35,7 +39,9 @@
       "./extensions/free-models/index.ts",
       "./extensions/verify/index.ts",
       "./extensions/teach/index.ts",
-      "./extensions/skill-gate/index.ts"
+      "./extensions/skill-gate/index.ts",
+      "./extensions/diff/index.ts",
+      "./extensions/btw/index.ts"
     ]
   }
 }
