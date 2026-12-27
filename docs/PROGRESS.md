@@ -26,10 +26,11 @@ Resume point for a new session. Update at every step.
 - **Step 2.3** (2026-12-27, J-038): `/explain` and `/learn` ([teach.md](teach.md)). The local model ignored `/learn` until a reminder was added next to the request. Not tried on screen.
 - **Step 2.1** (2026-12-27, J-039): `/skill-gate` ([skill-gate.md](skill-gate.md)), tried with the real SkillSpector 2.14.0 on three samples. The static scan scored a key-sending skill 6 of 100. Subagent comment not built; the scanner is not in the bootstrap. Not tried on screen.
 - **Step 2.5** (2026-12-27, J-040): own `/diff`, `/btw` and `html-artifact` skill. Seen on a simulated screen; a page opened on macOS. Not tried on Windows, Linux or WSL.
+- **Step 2.4 - review only** (2026-12-27, J-041): three candidates compared ([web-access.md](web-access.md)). Nothing installed. Waiting for the owner's choice.
 
 ## Next
 
-- **Lot 2** (approved by the owner on 2026-12-27, order 2.2, 2.3, 2.1, 2.5, 2.4): step 2.4 next (needs a code review and an owner decision). STOP at the end of the lot. Plan: [roadmap.md](roadmap.md).
+- **Lot 2** (approved by the owner on 2026-12-27, order 2.2, 2.3, 2.1, 2.5, 2.4): step 2.4 waits for the owner's choice. STOP at the end of the lot. Plan: [roadmap.md](roadmap.md).
 - Owner approval: a real benchmark run.
 - Lot 1 manual checklist: `/review` on screen.
 - Lot 1 manual checklist: `/rewind` and its Esc Esc shortcut on screen, and on Windows.
