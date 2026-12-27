@@ -22,9 +22,11 @@ Resume point for a new session. Update at every step.
 - **J-030** (2026-12-26): optional second LM Studio server on another machine. Not tried from a second computer.
 - **J-031** (2026-12-26): `guard` recognizes commands behind the `rtk` prefix. Not tried in a real session.
 
+- **Step 2.2** (2026-12-27, J-037): `verify` extension ([verify.md](verify.md)). One run with the local model: a `mypy` error came back and was fixed. Not tried on screen or on Windows.
+
 ## Next
 
-- **STOP**: end of Lot 1 ([lot1-report.md](lot1-report.md)). Wait for the owner before Lot 2. The plan for Lots 2 and 3 is in [roadmap.md](roadmap.md).
+- **Lot 2** (approved by the owner on 2026-12-27, order 2.2, 2.3, 2.1, 2.5, 2.4): step 2.3 next. STOP at the end of the lot. Plan: [roadmap.md](roadmap.md).
 - Owner approval: a real benchmark run.
 - Lot 1 manual checklist: `/review` on screen.
 - Lot 1 manual checklist: `/rewind` and its Esc Esc shortcut on screen, and on Windows.

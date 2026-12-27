@@ -72,7 +72,7 @@ OpenRouter is built into Pi. The bootstrap adds to `~/.pi/agent/models.json` the
 | `/rewind` | `pi-rewind` 0.5.1 ([rewind.md](rewind.md)) | Done |
 | `/review` | Read-only second Pi ([review.md](review.md)) | Done |
 | Multiple-choice questions | `rpiv-ask-user-question` 2.16.0 ([ask-user.md](ask-user.md)) | Done |
-| Post-edit hook | Extension that runs `ruff` through `uvx` | Planned |
+| Post-edit hook | `verify` extension, `ruff` through `uvx` ([verify.md](verify.md)) | Done |
 | Diff, web, browser, HTML artifacts, `/btw` | Existing tools or packages, after review | Planned |
 | Word, PowerPoint, Excel | Own skills: `python-docx`, `python-pptx`, `openpyxl` | Planned |
 | Plan mode | `pi-plan-mode` 0.68.0 ([plan-mode.md](plan-mode.md)), not a sandbox | Done |
@@ -125,7 +125,7 @@ Planned:
 
 | Addition | Implementation |
 | --- | --- |
-| End-of-task verification | `verify` runs `ruff`, `mypy` and `pytest` through `uv run`, sends errors back to the agent, with a limited number of attempts |
+| End-of-task verification | `verify` runs `ruff`, `mypy` and `pytest` through `uv run`, sends errors back to the agent, with a limited number of attempts. Done ([verify.md](verify.md)) |
 | `/explain`, `/learn` | Explain code choices, or leave a part to write; based on the `preset.ts` example |
 | Student profile | Lightweight package: guardrails and learning mode |
 | Course review | A variant of `/review` that uses a grading scale; the grade remains the teacher's |
@@ -163,7 +163,7 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 Steps and checks for Lots 2 and 3: [roadmap.md](roadmap.md).
 
 - [x] Lot 1: bootstrap, models, `guard`, `/init`, `/rewind`, `/review`, benchmark runner, privacy, pinned versions ([report](lot1-report.md))
-- [ ] Lot 2: skill control, end-of-task verification, teaching modes, `ruff` hook, web, browser, diff, artifacts (only the multiple-choice questions and additions to Lot 1 are done)
+- [ ] Lot 2: skill control, end-of-task verification, teaching modes, `ruff` hook, web, browser, diff, artifacts (done: end-of-task verification, `ruff` hook, multiple-choice questions, additions to Lot 1)
 - [ ] Lot 3: office skills, adapted skill-creator, agents, student profile (plan mode is done)
 
 Not verified yet:

@@ -2,14 +2,14 @@
 
 The plan for Lots 2 and 3 and the way of working, taken from the original mission. Current state and open questions are in [PROGRESS.md](PROGRESS.md); rules and commands are in [CLAUDE.md](../CLAUDE.md).
 
-**STOP gate:** Lot 1 is finished ([lot1-report.md](lot1-report.md)). Wait for the owner before starting Lot 2. Items marked done below were added on the owner's request.
+Lot 1 is finished ([lot1-report.md](lot1-report.md)). The owner approved Lot 2 on 2026-12-27, in this order: 2.2, 2.3, 2.1, 2.5, 2.4.
 
 ## Lot 2 - Quality and comfort
 
 | Step | Build | Verify | State |
 | --- | --- | --- | --- |
 | 2.1 | `skill-gate`: quarantine in `~/.agents/skills-quarantine/`; the extension itself runs `skillspector scan --format json`; score 0-20 activate, 21-50 confirm, above 50 or incomplete block; hash registry; optional read-only subagent comment that can never lift a block | Fixtures for each band, a scanner failure and a modified approved skill; failure means blocked | Not started |
-| 2.2 | `ruff` after edits, and end-of-task `verify` (`ruff`, `mypy`, `pytest` via `uv run`) with a retry limit | Broken sample project: errors reach the agent and the loop stops at the limit | Not started |
+| 2.2 | `ruff` after edits, and end-of-task `verify` (`ruff`, `mypy`, `pytest` via `uv run`) with a retry limit | Broken sample project: errors reach the agent and the loop stops at the limit | Done ([verify.md](verify.md)) |
 | 2.3 | `/explain` and `/learn` teaching modes | Mode switches, persists as documented and can be turned off | Not started |
 | 2.4 | Web access and browser (Playwright or Chrome DevTools MCP), pinned; code review and provider restriction of `pi-web-access` before any decision | Servers list correctly; guard rules still apply to their tools | Not started |
 | 2.5 | Diff view, `/btw`, multiple-choice questions, HTML artifact skill | One test or documented manual check each; artifact opening works on the three systems | Questions only ([ask-user.md](ask-user.md)) |

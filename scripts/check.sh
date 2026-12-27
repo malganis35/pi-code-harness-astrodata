@@ -92,6 +92,8 @@ if want ts; then
     uv run --quiet --locked python tests/integration/plan_mode.py
   stage "review: the reviewer gets the diff and cannot write" \
     uv run --quiet --locked python tests/integration/review.py
+  stage "verify: errors reach the agent and the retry loop stops" \
+    uv run --quiet --locked python tests/integration/verify.py
   stage "free-models: only answering models are offered" \
     uv run --quiet --locked python tests/integration/free_models.py
   stage "init: the prompt and global instructions reach the model" \

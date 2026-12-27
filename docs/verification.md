@@ -300,6 +300,15 @@ Ways through `pi-plan-mode` seen in runs: `sort -ro` overwrote a file; `npm test
 
 For `pi-plan-mode` 0.68.0: MIT; no install script; a pattern search of its files and of `pi-tui-kit` 0.80.2 found no network call; a process is started only for the external editor. `tool-policy.ts` was read in part; most files were not. `tests/integration/plan_mode.py` covers the default flow with the draft file, `Stay in Plan mode` and `Implement here` over RPC. The keys of the [tutorial](tutorial.md) were replayed on a simulated screen.
 
+## Verification hooks (Step 2.2, 2026-12-27, Pi 1.12.0, uv 0.12.5)
+
+| Fact | Evidence | Confidence |
+| --- | --- | --- |
+| `tool_result` can add to the content the model reads | `docs/extensions.md`, "tool_result"; `tests/integration/verify.py` reads the request | High |
+| `agent_before_settle` can append a `custom_message` and request one continuation, and fires again after it | `docs/extensions.md`, "agent_start / agent_end / agent_before_settle / agent_settled"; same test, in JSON mode | High |
+| An unconditional `continue: true` loops forever, so the extension counts | `docs/extensions.md`, same section | Documentation |
+| `uv run <tool>` for an absent tool exits 2 with ``Failed to spawn: `<tool>` ``, and creates `.venv` and `uv.lock` | Run on a temporary project | High on macOS |
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |
