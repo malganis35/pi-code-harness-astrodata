@@ -459,6 +459,8 @@ A second Pi, which did not write the code and can only read, reports problems. I
 fix 1
 ```
 
+You can also ask in plain words ("review my change before I commit"): the agent then calls the same reviewer itself.
+
 `/review main` reviews everything your branch changed since `main`. The diff is sent to your model provider. See [review.md](review.md).
 
 ### 5.12 Questions from the model

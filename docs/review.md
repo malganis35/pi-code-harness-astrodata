@@ -1,4 +1,4 @@
-# /review
+# Review by a second agent
 
 `/review` asks a second Pi to review your change. It did not write the code, it can only read, and it fixes nothing. **It is an aid, not a guarantee:** read the change yourself.
 
@@ -19,6 +19,18 @@ The report is added to the conversation, so you can then ask "fix 1". With `pi -
 
 The review uses the model and thinking level of your session. To review with a stronger model, pick it with `/model` first.
 
+## When the agent asks for it
+
+The agent can start the same review itself, with its `review_change` tool: ask "review my change before I commit". It reads the report and tells you what was found.
+
+- At most **two reviews per request** of yours; each one is a model run, paid if your model is.
+- The tool's instructions also ask the agent to review after changing several files. **Do not count on it:** in one try (2026-12-27, local model) it reviewed when asked, and did not after changing two files by itself.
+- The report enters the conversation as a tool result. It comes from a model that read an untrusted diff: read the changes the agent makes afterwards.
+- In [plan mode](plan-mode.md) the tool is refused unless you select it with `/plan tools`.
+- To turn it off: `pi --exclude-tools review_change`.
+
+Why not Pi's example subagent extension: it starts general agents with any tool, from definition files. Reusing `/review` keeps one read-only reviewer to check.
+
 ## What the reviewer can do
 
 - Tools: `read`, `grep`, `find`, `ls`. No shell, no write, no edit, no MCP.
@@ -34,4 +46,4 @@ The review uses the model and thinking level of your session. To review with a s
 
 ## Tests
 
-`tests/ts/review.test.ts` covers what is collected and how the reviewer is started. `tests/integration/review.py` runs the real Pi with a fake model that tries to write. It runs in CI on Linux, macOS and Windows ([ci.md](ci.md)); never tried on screen.
+`tests/ts/review.test.ts` covers what is collected and how the reviewer is started. `tests/integration/review.py` runs the real Pi with a fake model that tries to write, by command and by the tool. It runs in CI on Linux, macOS and Windows ([ci.md](ci.md)); never tried on screen.

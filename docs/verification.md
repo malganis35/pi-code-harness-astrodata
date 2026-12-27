@@ -366,3 +366,9 @@ For `pi-plan-mode` 0.68.0: MIT; no install script; a pattern search of its files
 - MCP annotations seen from `tool_call` on a real server.
 - Behavior of `before_agent_start` skill filtering, and of `/rewind` candidates.
 - chezmoi (not installed here).
+
+## Step 3.3: a tool registered by an extension (2026-12-27, Pi 1.12.0)
+
+- `pi.registerTool()` with `promptSnippet` and `promptGuidelines`; a thrown error in `execute` is reported to the model as a failed call (`docs/extensions.md`, "Signaling errors"). **Confidence: high** (`tests/integration/review.py`).
+- `typebox` is provided by the host and declared in `peerDependencies` with `"*"` (`docs/packages.md`).
+- `before_agent_start` runs once per request of the user: used to reset the review count, as `verify` does.

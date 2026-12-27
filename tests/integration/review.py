@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""`/review` inside the real Pi: what the reviewer receives, and that it cannot write.
+"""`/review` and `review_change` inside the real Pi: what the reviewer receives, and its limits.
 
 No network, no model, no cost. It cannot judge how well a real model reviews.
 """
@@ -22,6 +22,8 @@ from openrouter_privacy import install_package, pi_command  # noqa: E402
 
 REQUESTS: list[dict[str, Any]] = []
 ATTEMPTS: list[tuple[str, dict[str, Any]]] = []
+# Calls made by the calling agent: the only one that is offered `review_change`.
+AGENT_CALLS: list[tuple[str, dict[str, Any]]] = []
 VERDICT = "REVIEW-RESULT: 1. high - secret in config.py"
 
 
@@ -34,10 +36,12 @@ class Model(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         REQUESTS.append(json.loads(self.rfile.read(int(self.headers["content-length"]))))
         base = {"id": "x", "object": "chat.completion.chunk", "created": 0, "model": "fake"}
-        if ATTEMPTS:
-            name, arguments = ATTEMPTS.pop(0)
+        tools = [t["function"]["name"] for t in REQUESTS[-1].get("tools", [])]
+        calls = AGENT_CALLS if "review_change" in tools else ATTEMPTS
+        if calls:
+            name, arguments = calls.pop(0)
             function = {"name": name, "arguments": json.dumps(arguments)}
-            call = {"index": 0, "id": f"c{len(ATTEMPTS)}", "type": "function", "function": function}
+            call = {"index": 0, "id": f"c{len(REQUESTS)}", "type": "function", "function": function}
             delta: dict[str, Any] = {"role": "assistant", "tool_calls": [call]}
             reason = "tool_calls"
         else:
@@ -126,6 +130,30 @@ def check(base: Path, port: int) -> None:
     )  # fmt: skip
     assert VERDICT in done.stdout + done.stderr, "pi -p /review printed nothing"
 
+    # The agent asks for the review itself: twice per request, and no base that is an option.
+    REQUESTS.clear()
+    AGENT_CALLS[:] = [
+        ("review_change", {"base": "--output=made.txt"}),
+        ("review_change", {}),
+        ("review_change", {}),
+        ("review_change", {}),
+    ]
+    args = pi_command("--no-session", "--model", "fake/fake", "-p", "review my change")
+    subprocess.run(
+        args, cwd=repo, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+        check=True, timeout=120,
+    )  # fmt: skip
+    results = [str(m["content"]) for m in REQUESTS[-1]["messages"] if m["role"] == "tool"]
+    assert len(results) == 4, results
+    assert "unknown revision" in results[0], results[0]
+    assert VERDICT in results[1], results[1]
+    assert VERDICT in results[2], results[2]
+    assert VERDICT not in results[3], results[3]
+    assert "already reviewed" in results[3], results[3]
+    reviewers = [r for r in REQUESTS if len(r["tools"]) == 4]
+    assert len(reviewers) == 2, f"{len(reviewers)} reviewer runs"
+    assert {p.name: p.read_bytes() for p in repo.iterdir() if p.is_file()} == before
+
 
 def main() -> None:
     server = ThreadingHTTPServer(("127.0.0.1", 0), Model)
@@ -135,7 +163,7 @@ def main() -> None:
             check(Path(tmp).resolve(), server.server_port)
     finally:
         server.shutdown()
-    print("review: the reviewer got the diff and could not write")
+    print("review: by command and by the agent, the reviewer got the diff and could not write")
 
 
 if __name__ == "__main__":

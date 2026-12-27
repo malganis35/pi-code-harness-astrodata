@@ -83,7 +83,7 @@ OpenRouter is built into Pi. The bootstrap adds to `~/.pi/agent/models.json` the
 | Web search | Existing tools or packages, after review | Not adopted |
 | Word, PowerPoint, Excel | Own skills: `python-docx`, `python-pptx`, `openpyxl` ([office.md](office.md)) | Done |
 | Plan mode | `pi-plan-mode` 0.68.0 ([plan-mode.md](plan-mode.md)), not a sandbox | Done |
-| Agents | Subagents to deepen the review (`pi-subagents` not adopted: too large to review) | Planned |
+| Agents | `review_change`: the agent can call a read-only second Pi ([review.md](review.md)); no general subagents (`pi-subagents` not adopted: too large to review) | Done for review |
 
 ## Targeted confirmations
 
@@ -116,7 +116,7 @@ Creating a skill: [skill-creator.md](skill-creator.md) writes into the quarantin
 
 `/rewind` and `/review` exist. `/rewind` comes from a third-party package and has a known limit: starting a session deletes the checkpoints of earlier ones in the same repository. Rewinding does not replace commits.
 
-`/review` collects the uncommitted changes, or the branch compared with a base, and gives them to a fresh Pi limited to read tools, with the project's `REVIEW.md` if there is one. It fixes nothing by itself.
+`/review` collects the uncommitted changes, or the branch compared with a base, and gives them to a fresh Pi limited to read tools, with the project's `REVIEW.md` if there is one. It fixes nothing by itself. The agent can start the same review with its `review_change` tool, twice per request at most.
 
 Also built: the checks of the Python written ([verify.md](verify.md)) and the teaching modes ([teach.md](teach.md)).
 
