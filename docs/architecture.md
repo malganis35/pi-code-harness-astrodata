@@ -35,7 +35,8 @@ flowchart TD
 ├── extensions/           # guard, review, free-models, openrouter-privacy,
 │                         # verify, teach, skill-gate, diff, btw
 ├── prompts/              # init.md
-├── skills/               # html-artifact, word, powerpoint, excel
+├── skills/               # html-artifact, word, powerpoint, excel,
+│                         # skill-creator
 ├── home/                 # chezmoi source, applied to ~/.pi/agent (.chezmoiroot);
 │                         # .chezmoitemplates/ holds the browser server
 ├── vendor/pi/            # locked dependency list of the pinned Pi
@@ -109,16 +110,7 @@ A skill waits in `~/.agents/skills-quarantine/`, which Pi does not load. `/skill
 
 Not built: the second reading by a read-only subagent, the scanner in the bootstrap.
 
-**Planned (Lot 3):** an adapted `skill-creator`, after checking its license.
-
-| In the original version | In Pi |
-| --- | --- |
-| `claude -p` | `pi -p` |
-| Test and grading subagents | Subagents, to be chosen |
-| `python -m scripts.…` | `uv run python -m scripts.…` |
-| `open`, `nohup`, `kill` | Static HTML report (`--static`), Windows-compatible |
-
-References: [skill-creator](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/skill-creator/skills/skill-creator/SKILL.md), [SkillSpector](https://github.com/NVIDIA/SkillSpector).
+Creating a skill: [skill-creator.md](skill-creator.md) writes into the quarantine, checks the form, and tries an approved skill with `pi -p`, with and without it. Written from scratch (owner decision, 2026-12-27): the original was not adapted.
 
 ## Development and teaching
 
@@ -169,7 +161,7 @@ Steps and checks for Lots 2 and 3: [roadmap.md](roadmap.md).
 
 - [x] Lot 1: bootstrap, models, `guard`, `/init`, `/rewind`, `/review`, benchmark runner, privacy, pinned versions ([report](lot1-report.md))
 - [x] Lot 2: skill control, checks of the Python written, teaching modes, `/diff`, `/btw`, HTML artifacts, browser ([report](lot2-report.md)); web search not adopted
-- [ ] Lot 3: office skills (done), adapted skill-creator, agents, student profile (plan mode is done)
+- [ ] Lot 3: office skills (done), own skill-creator (done), adapted skill-creator, agents, student profile (plan mode is done)
 
 Not verified yet:
 

@@ -71,7 +71,8 @@ if want python; then
   stage "python: ruff format" uv run --quiet --locked ruff format --check .
   stage "python: ruff lint" uv run --quiet --locked ruff check .
   stage "python: mypy" uv run --quiet --locked mypy scripts tests/python tests/smoke tests/integration \
-    skills/word/word.py skills/powerpoint/slides.py skills/excel/sheet.py
+    skills/word/word.py skills/powerpoint/slides.py skills/excel/sheet.py \
+    skills/skill-creator/creator.py
   FLOOR="$(uv run --quiet --locked python scripts/check_coverage_floor.py get python)"
   stage "python: pytest + coverage floor (${FLOOR}%)" \
     uv run --quiet --locked pytest -q --cov=scripts --cov-fail-under="${FLOOR}"
@@ -105,6 +106,8 @@ if want ts; then
     uv run --quiet --locked python tests/integration/web.py
   stage "office: the skills are offered to the model and their scripts run" \
     uv run --quiet --locked python tests/integration/office.py
+  stage "skill-creator: a skill is created, gated, activated and tried" \
+    uv run --quiet --locked python tests/integration/skill_creator.py
   stage "free-models: only answering models are offered" \
     uv run --quiet --locked python tests/integration/free_models.py
   stage "init: the prompt and global instructions reach the model" \

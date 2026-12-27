@@ -21,6 +21,7 @@ A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository i
 | The Python written is checked, errors go back to the agent | [verify.md](docs/verify.md) |
 | `/explain` and `/learn` | [teach.md](docs/teach.md) |
 | `/skill-gate`: a skill is scanned before Pi loads it | [skill-gate.md](docs/skill-gate.md) |
+| Create a skill, check it and try it | [skill-creator.md](docs/skill-creator.md) |
 | `/diff`, `/btw`, HTML pages | [diff.md](docs/diff.md), [btw.md](docs/btw.md), [html-artifact.md](docs/html-artifact.md) |
 | Word, PowerPoint and Excel files | [office.md](docs/office.md) |
 | A web browser (no web search) | [web-access.md](docs/web-access.md) |

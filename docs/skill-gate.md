@@ -26,6 +26,8 @@ That is v2.14.0. `PI_SKILLSPECTOR` names another path to it. Without the scanner
 
 `/skill-gate` alone lists what waits, what is blocked and what was never checked. The findings of the scan are shown with the result.
 
+To write a skill, see [skill-creator.md](skill-creator.md).
+
 ## After approval
 
 The fingerprint of each approved folder is kept in `~/.agents/skill-gate.json`. When a file of an approved skill changes, the skill is blocked: it is not offered to the model, `/skill:<name>` does nothing and reading its files is refused. `/skill-gate <name>` scans it again. If the register cannot be read, every installed skill is blocked.
