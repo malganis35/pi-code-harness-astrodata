@@ -308,6 +308,9 @@ For `pi-plan-mode` 0.68.0: MIT; no install script; a pattern search of its files
 | `agent_before_settle` can append a `custom_message` and request one continuation, and fires again after it | `docs/extensions.md`, "agent_start / agent_end / agent_before_settle / agent_settled"; same test, in JSON mode | High |
 | An unconditional `continue: true` loops forever, so the extension counts | `docs/extensions.md`, same section | Documentation |
 | `getAgentDir()` is exported by `@earendil-works/pi-coding-agent` and gives the agent folder | `dist/index.d.ts` of 1.12.0; `guard` loads with it in `tests/integration/guard.py` | High on macOS |
+| In RPC mode a dialog opened in `session_start` is never answered: Pi reads stdin only after that event | `dist/modes/rpc/rpc-mode.js` 1.12.0 (`await rebindSession()` before the line reader); seen as a hang in `tests/integration/guard.py` | High on macOS |
+| A `ctx.ui.confirm` in `before_agent_start` is shown and answered, in RPC and in the interface | `tests/integration/guard.py`; the interface replayed on a simulated screen | High on macOS |
+| A folder whose `.pi/` holds only `harness.json` is trusted without a question | `dist/core/project-trust.js` 1.12.0; `resolveProjectTrusted` run on such a folder | High on macOS |
 | `uv run <tool>` for an absent tool exits 2 with ``Failed to spawn: `<tool>` ``, and creates `.venv` and `uv.lock` | Run on a temporary project | High on macOS |
 
 ## Teaching modes (Step 2.3, 2026-12-27, Pi 1.12.0)

@@ -428,6 +428,14 @@ A model often declines such requests by itself, without trying: then you do not 
 
 `guard` catches accidents. **It is not a sandbox**: a script or a disguised command gets past it. See [guard.md](guard.md).
 
+To add your own rules, write them in a `.pi/harness.json` file at the root of the project, restart Pi and type `/permissions`:
+
+```json
+{ "permissions": { "deny": ["write(data/raw/**)"] } }
+```
+
+See [permissions.md](permissions.md).
+
 ### 5.10 `/rewind`: undo what the model did
 
 ```text

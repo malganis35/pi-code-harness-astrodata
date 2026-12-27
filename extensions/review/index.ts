@@ -21,12 +21,13 @@ function runReviewer(
   cwd: string,
   input: string,
   signal: AbortSignal | undefined,
+  env: NodeJS.ProcessEnv,
 ): Promise<string> {
   const script = process.argv[1];
   const [command, commandArgs] =
     script && existsSync(script) ? [process.execPath, [script, ...args]] : ["pi", args];
   return new Promise((resolve, reject) => {
-    const child = spawn(command, commandArgs, { cwd, signal, timeout: TIMEOUT_MS });
+    const child = spawn(command, commandArgs, { cwd, env, signal, timeout: TIMEOUT_MS });
     let out = "";
     let err = "";
     child.stdout.setEncoding("utf8").on("data", (data: string) => {
@@ -63,7 +64,9 @@ async function reviewChange(
   ctx.ui.setStatus("review", "reviewing...");
   try {
     const model = `${ctx.model.provider}/${ctx.model.id}`;
-    return await runReviewer(reviewerArgs(model, thinking), ctx.cwd, input, signal);
+    // The reviewer's guard reads the project's rules only if this session trusts the folder.
+    const env = { ...process.env, PI_HARNESS_PROJECT_RULES: ctx.isProjectTrusted() ? "1" : "0" };
+    return await runReviewer(reviewerArgs(model, thinking), ctx.cwd, input, signal, env);
   } finally {
     ctx.ui.setStatus("review", undefined);
   }

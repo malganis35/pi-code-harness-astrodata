@@ -73,7 +73,7 @@ OpenRouter is built into Pi. The bootstrap adds to `~/.pi/agent/models.json` the
 | `/usage`, `/context` | Footer and `/session` | Native |
 | Skills | Native, shared in `~/.agents/skills/` | Native |
 | `/init` | `prompts/init.md` writes `AGENTS.md` | Done |
-| Permissions | `guard` extension ([guard.md](guard.md)) | Done |
+| Permissions | `guard` extension ([guard.md](guard.md)), with your own rules ([permissions.md](permissions.md)) | Done |
 | `/rewind` | `pi-rewind` 0.5.1 ([rewind.md](rewind.md)) | Done |
 | `/review` | Read-only second Pi ([review.md](review.md)) | Done |
 | Multiple-choice questions | `rpiv-ask-user-question` 2.16.0 ([ask-user.md](ask-user.md)) | Done |

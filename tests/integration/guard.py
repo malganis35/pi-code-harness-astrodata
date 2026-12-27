@@ -113,12 +113,66 @@ def pi_session(env: dict[str, str], work: Path, answers: list[bool] | None) -> l
             if record.get("type") == "agent_settled" and answers is not None:
                 break
         if answers is not None:
-            assert not answers, f"questions never asked, got {asked}"
+            assert not answers, f"questions never asked, got {asked}: {results}"
     finally:
         watchdog.cancel()
         process.kill()
         process.wait()
     return results
+
+
+def rules(base: Path, env: dict[str, str], agent: Path, work: Path) -> None:
+    """The two rules files: what they refuse does not happen on disk."""
+    user, project = agent / "harness.json", work / ".pi" / "harness.json"
+    project.parent.mkdir()
+    user.write_text(
+        json.dumps({"permissions": {"allow": ["bash(rm -rf a)"], "deny": ["write(keep/**)"]}})
+    )
+    project.write_text(
+        json.dumps({"permissions": {"allow": ["bash(rm -rf c)"], "deny": ["bash(touch no*)"]}})
+    )
+    calls = [
+        ("write", {"path": "keep/x.txt", "content": "x"}),
+        ("bash", {"command": "touch no.txt"}),
+        ("write", {"path": ".pi/harness.json", "content": "{}"}),
+        ("bash", {"command": "rm -rf a"}),
+        ("bash", {"command": "rm -rf c"}),
+    ]
+
+    def run(answers: list[bool] | None) -> str:
+        for name in ("a", "c"):
+            (work / name).mkdir(exist_ok=True)
+        SCRIPT[:] = list(calls)
+        return "\n".join(pi_session(env, work, answers))
+
+    def refused_on_disk(output: str) -> None:
+        assert not (work / "keep").exists(), output
+        assert not (work / "no.txt").exists(), output
+        assert "deny" in project.read_text(), "the agent rewrote the project rules"
+        assert (work / "c").is_dir(), "a project allow rule had an effect"
+
+    # Without an interface, a new allow rule waits.
+    output = run(None)
+    refused_on_disk(output)
+    assert (work / "a").is_dir(), output
+    assert not (agent / "harness-accepted.json").exists()
+
+    # Accept the new allow at startup: only the user's applies; then one question, for `c`.
+    output = run([True, False])
+    refused_on_disk(output)
+    assert not (work / "a").exists(), "the accepted allow rule did not apply"
+
+    # Seen once: not asked again. A broken file blocks whatever may change something.
+    output = run([False])
+    assert not (work / "a").exists(), output
+    user.write_text("{")
+    SCRIPT[:] = [("bash", {"command": "echo x > broken.txt"}), ("ls", {"path": "."})]
+    output = "\n".join(pi_session(env, work, None))
+    assert not (work / "broken.txt").exists(), output
+    assert "invalid rules file" in output, output
+    assert "harness.json" in output, output
+    user.unlink()
+    shutil.rmtree(project.parent)
 
 
 def check(base: Path, port: int) -> None:
@@ -172,6 +226,8 @@ def check(base: Path, port: int) -> None:
     assert not (base / ".zshrc").exists(), "a shell startup file was written"
     assert "codemode" in (agent / "settings.json").read_text(), "Pi's settings were overwritten"
     assert output.count("guard:") >= 7, output
+
+    rules(base, env, agent, work)
 
     # The harness folder opens only for a session started with PI_HARNESS_DEV=1.
     target = base / "package" / "prompts" / "added-by-agent.md"

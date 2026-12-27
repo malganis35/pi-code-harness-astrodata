@@ -50,7 +50,7 @@ const SECRET_NAMES = [
 /** Names a wildcard is tested against: `.e*` or `id_*` must not slip through. */
 const GLOB_SAMPLES = [".env", ".env.local", "auth.json", "id_rsa", "id_ed25519"];
 
-function expand(raw: string, context: Context): string {
+export function expand(raw: string, context: Context): string {
   let path = raw.replace(/^@/, "");
   if (path.startsWith("file://")) {
     try {
@@ -65,7 +65,7 @@ function expand(raw: string, context: Context): string {
 }
 
 /** The path as written and, when it exists, where its links really lead. Lower case, `/`. */
-function places(raw: string, context: Context): string[] {
+export function places(raw: string, context: Context): string[] {
   const written = resolve(context.cwd, expand(raw, context));
   const all = [written];
   let existing = written;
@@ -159,6 +159,7 @@ function isNoWrite(raw: string, context: Context): boolean {
     places(raw, context).some(
       (path) =>
         /(^|\/)\.git(\/|$)/.test(path) ||
+        /(^|\/)\.pi\/harness\.json$/.test(path) ||
         inside(path, join(context.home, ".ssh"), context) ||
         isStartup(path, context) ||
         isPiFolder(path, context) ||
@@ -179,6 +180,27 @@ interface Command {
   nested: string[];
   /** Here-document bodies: data, unless a shell reads them. */
   documents: string[];
+  /** A quote is never closed: what follows may not be read as the shell would. */
+  unclosed?: boolean;
+  /** Added by the guard: run by another command of the line. */
+  derived?: boolean;
+}
+
+/** A command the line would run, as the configured rules see it. */
+export interface Ran {
+  words: string[];
+  name: string;
+  args: string[];
+  elevated: boolean;
+  /** Files it may read and write, redirections included. */
+  reads: string[];
+  writes: string[];
+  redirected: boolean;
+  /** Has a substitution or an unclosed quote. */
+  indirect: boolean;
+  derived: boolean;
+  /** 0 for the line itself, more inside a substitution or a nested shell. */
+  depth: number;
 }
 
 const emptyCommand = (): Command => ({
@@ -277,10 +299,14 @@ function parse(line: string, powershell: boolean): Command[] {
       if (word !== undefined && /^\d+$/.test(word)) word = undefined;
       endWord();
       if (next === ">") i++;
-      if (line[i + 1] === "&") {
+      // `2>&1` copies a descriptor; `>& file` writes a file.
+      if (line[i + 1] === "&" && /[\d-]/.test(line[i + 2] ?? "")) {
         i++;
         while (/[\d-]/.test(line[i + 1] ?? "")) i++;
-      } else target = c === ">" ? "writes" : "reads";
+      } else {
+        if (line[i + 1] === "&") i++;
+        target = c === ">" ? "writes" : "reads";
+      }
     } else if (c === "\n" && pending.length) {
       endCommand();
       i = documents(i);
@@ -292,6 +318,7 @@ function parse(line: string, powershell: boolean): Command[] {
       while (i + 1 < line.length && line[i + 1] !== "\n") i++;
     } else word = (word ?? "") + c;
   }
+  if (quote) current.unclosed = true;
   endCommand();
   return commands;
 }
@@ -549,6 +576,41 @@ function findRuns(args: string[]): string[][] {
   return runs;
 }
 
+const RUNNER_VALUES: Record<string, string[]> = {
+  uv: [
+    ...["--with", "--with-editable", "--with-requirements", "--python", "-p", "--project"],
+    ...["--directory", "--env-file", "--extra", "--group", "--only-group", "--index", "--package"],
+  ],
+  uvx: ["--from", "--with", "--with-editable", "--with-requirements", "--python", "-p", "--index"],
+  npx: ["--package", "-p"],
+};
+
+/** What `uv run`, `uvx`, `npx` or `python -m` runs: its words, or a line for a shell. */
+function runnerRun(name: string, args: string[]): { words?: string[]; line?: string } {
+  if (/^python[\d.]*$/.test(name)) {
+    const at = args.indexOf("-m");
+    return at >= 0 ? { words: args.slice(at + 1) } : {};
+  }
+  let rest = [...args];
+  if (name === "uv") {
+    const run = rest.indexOf("run");
+    if (run < 0) return {};
+    rest = rest.slice(run + 1);
+  }
+  const valued = RUNNER_VALUES[name];
+  if (!valued) return {};
+  while (rest[0]?.startsWith("-")) {
+    const option = rest.shift() as string;
+    if (name === "npx" && (option === "-c" || option === "--call")) return { line: rest[0] ?? "" };
+    if (option === "-m" || option === "--module") break;
+    if (valued.includes(option)) rest.shift();
+  }
+  const [program, ...others] = rest;
+  if (program === undefined) return {};
+  // `uvx dbt@1.9` runs `dbt`.
+  return { words: [program.replace(/(?<=.)@[\w.^~*-]*$/, ""), ...others] };
+}
+
 function writeArguments(name: string, args: string[]): string[] {
   const plain = args.filter((a) => !a.startsWith("-"));
   if (COPIERS.has(name)) {
@@ -566,7 +628,20 @@ function writeArguments(name: string, args: string[]): string[] {
   return WRITERS.has(name) ? plain : [];
 }
 
-function analyse(line: string, powershell: boolean, context: Context, depth: number): Decision {
+/** Every command of a line, nested ones included. */
+export function inspect(line: string, powershell: boolean, context: Context): Ran[] {
+  const seen: Ran[] = [];
+  analyse(line, powershell, context, 0, seen);
+  return seen;
+}
+
+function analyse(
+  line: string,
+  powershell: boolean,
+  context: Context,
+  depth: number,
+  seen?: Ran[],
+): Decision {
   let worst = ALLOW;
   const keep = (decision: Decision) => {
     if (decision.action === "block" || worst.action === "allow") worst = decision;
@@ -580,24 +655,35 @@ function analyse(line: string, powershell: boolean, context: Context, depth: num
   // `find -exec` adds its commands to the list while it is walked.
   for (const command of commands) {
     const { name, args, elevated } = unwrap(command.words);
-    if (name === "find") {
-      for (const words of findRuns(args)) commands.push({ ...emptyCommand(), words });
-    }
+    const runner = runnerRun(name, args);
+    const added = name === "find" ? findRuns(args) : runner.words ? [runner.words] : [];
+    for (const words of added) commands.push({ ...emptyCommand(), words, derived: true });
     if (elevated) keep(confirm("command run with sudo"));
     const reason = dangerous(name, args, powershell);
     if (reason) keep(confirm(reason));
 
-    const secret = [...command.reads, ...readArguments(name, args)].find(
-      (a) => a && !/\s/.test(a) && isSecret(a, context),
-    );
+    const reads = [...command.reads, ...readArguments(name, args)];
+    const writes = [...command.writes, ...writeArguments(name, args)];
+    seen?.push({
+      words: command.words,
+      name,
+      args,
+      elevated,
+      reads,
+      writes,
+      redirected: command.reads.length + command.writes.length + command.documents.length > 0,
+      indirect: command.nested.length > 0 || command.unclosed === true,
+      derived: command.derived === true,
+      depth,
+    });
+    const secret = reads.find((a) => a && !/\s/.test(a) && isSecret(a, context));
     if (secret) keep(block(`access to a secret file: ${secret}`));
-    const target = [...command.writes, ...writeArguments(name, args)].find((a) =>
-      isNoWrite(a, context),
-    );
+    const target = writes.find((a) => isNoWrite(a, context));
     if (target) keep(block(refusal(target, context)));
 
     if (depth < 4) {
       const inner = [...command.nested];
+      if (runner.line) inner.push(runner.line);
       if (fed) {
         inner.push(...command.documents);
         if (name === "echo" || name === "printf") inner.push(args.join(" "));
@@ -610,7 +696,7 @@ function analyse(line: string, powershell: boolean, context: Context, depth: num
         inner.push(args.join(" "));
       }
       const ps = name === "pwsh" || name === "powershell" || powershell;
-      for (const text of inner) keep(analyse(text, ps, context, depth + 1));
+      for (const text of inner) keep(analyse(text, ps, context, depth + 1, seen));
     }
   }
   return worst;

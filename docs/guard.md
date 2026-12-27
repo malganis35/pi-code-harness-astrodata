@@ -16,11 +16,12 @@ Confirms or blocks risky tool calls made by the model. **It prevents accidents. 
 | Write to a secret, to `.git/` or to `~/.ssh/` | Block |
 | Write to Pi's folders (`~/.pi/`, and the agent folder if moved), except the [plan mode](plan-mode.md) drafts | Block |
 | Write to the folder the harness is loaded from (your clone), unless Pi was started with `PI_HARNESS_DEV=1` | Block |
+| Write to a `.pi/harness.json` ([permission rules](permissions.md)) | Block |
 | Write to a shell startup file in your home folder (`.zshrc`, `.bashrc`, `.profile` and the like, fish configuration, PowerShell profiles) | Block |
 
 `.env.example`, `.env.sample`, `.env.template` and `.env.dist` are not secrets.
 
-The guard reads through the programs that run another command (`env`, `xargs`, `nice`, `timeout`, `stdbuf`, `setsid`, `sudo`, and their options) and judges the command given to `find -exec`, with the names searched for.
+The guard reads through the programs that run another command (`env`, `xargs`, `nice`, `timeout`, `stdbuf`, `setsid`, `sudo`, `uv run`, `uvx`, `npx`, `python -m`, and their options) and judges the command given to `find -exec`, with the names searched for.
 
 A confirmation shows the whole command. Above 2,000 characters it shows both ends, and says how many characters are left out.
 
@@ -28,7 +29,7 @@ A command behind the [RTK](https://github.com/rtk-ai/rtk) prefix is judged like 
 
 **Without an interface** (`pi -p`, JSON mode) everything that would be confirmed is blocked.
 
-It applies to the built-in tools, PowerShell, tools called from Codemode and MCP tools. There is no allow list; the only switch is the one above. To do a blocked action yourself, type it with `!` in Pi, or run it in your own terminal.
+It applies to the built-in tools, PowerShell, tools called from Codemode and MCP tools. Your own rules go in [permissions.md](permissions.md). To do a blocked action yourself, type it with `!` in Pi, or run it in your own terminal.
 
 ## Working on the harness
 
@@ -45,7 +46,6 @@ In PowerShell: `$env:PI_HARNESS_DEV = "1"; pi`, then `Remove-Item Env:PI_HARNESS
 Not detected:
 
 - `find -exec` without `-name` or `-path`, a `{}` inside a quoted command line, or names passed to `xargs` through a pipe (`find . -name .env | xargs cat`).
-- `uv run`, `uvx` and `npx` in front of a command are not read through.
 - Indirection: a script file, `python -c` or any interpreter code, a variable (`f=.env; cat $f`), an encoded string.
 - Other destructive commands: `git checkout <file>` without `--`, `git stash drop`, `git config`, `Clear-Content`, `>` over an ordinary file, database or cloud commands.
 - A search over a whole folder (`grep`, `rg`) can show lines of a secret file that Git does not ignore.

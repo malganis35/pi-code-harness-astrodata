@@ -8,6 +8,7 @@ Use the private vulnerability reporting feature of the hosting platform (GitHub 
 
 - The [`guard` extension](docs/guard.md) is an **accident filter, not a sandbox**. A script run by the agent can get around it; its known gaps are listed on that page. For untrusted repositories or unattended work, use a container or another isolation layer.
 - The [skill gate](docs/skill-gate.md) reduces the risk of installing a hostile skill. It is a static check, not a guarantee.
+- [Permission rules](docs/permissions.md) add your own `deny`, `ask` and `allow` to the guard. They have the same limits: a script gets past them, and can change the rules file.
 - The [end checks](docs/verify.md) run the project's code (tests) without asking. Set `PI_VERIFY=0` for a repository you do not trust.
 - A [skill-creator](docs/skill-creator.md) trial runs the skill and the model with their tools, on your machine: a new folder is not a sandbox. What the run reads goes to the model provider, including the project folder you copy into it.
 - A [review](docs/review.md), by `/review` or asked by the agent, sends the diff to the model provider.
