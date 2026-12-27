@@ -226,7 +226,7 @@ function Resolve-Chezmoi {
     return $exe
 }
 
-# create_ files are only written when absent; the modify_ one (models.json) adds missing keys.
+# create_ files are only written when absent; modify_ ones (models.json, mcp.json) add what is missing.
 function Publish-Configuration([string]$Chezmoi) {
     foreach ($file in (Get-ChildItem -Path (Join-Path $PSScriptRoot "home/private_dot_pi/private_agent/*"))) {
         $name = $file.Name -replace "^.*_private_", ""
@@ -260,10 +260,13 @@ function Add-Package {
         return
     }
     # Third-party packages, reviewed and pinned: see THIRD_PARTY.md.
-    foreach ($arguments in @(@("install", $Package), @("install", $RewindSource), @("install", $AskSource), @("install", $PlanSource), @("list"), @("mcp", "list"))) {
+    foreach ($arguments in @(@("install", $Package), @("install", $RewindSource), @("install", $AskSource), @("install", $PlanSource), @("list"))) {
         $null | & $PiBin @arguments
         if ($LASTEXITCODE) { Exit-Bootstrap "pi $($arguments -join ' ') failed (exit $LASTEXITCODE)" }
     }
+    # A server that cannot be reached now (no network) must not stop the installation.
+    $null | & $PiBin mcp list
+    if ($LASTEXITCODE) { Write-Warning "an MCP server is not connected: see the list above" }
 }
 
 if ($Help) {

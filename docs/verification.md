@@ -334,6 +334,14 @@ For `pi-plan-mode` 0.68.0: MIT; no install script; a pattern search of its files
 | A request made with `ctx.modelRegistry.complete` carries `data_collection` on both OpenRouter protocols | `tests/integration/openrouter_privacy.py`, `/btw` added | High |
 | A skill folder listed in `pi.skills` of the package is advertised to the model | `tests/integration/comfort.py` | High |
 
+## Browser server (Step 2.4, 2026-12-27, Pi 1.12.0, @playwright/mcp 0.0.88)
+
+| Fact | Evidence | Confidence |
+| --- | --- | --- |
+| `toolExposure` set to `hidden`, with a `*` pattern, makes a tool uncallable, also from Codemode | `docs/mcp.md`, "Control tool exposure"; `tests/integration/web.py` | High |
+| `guard` stops `browser_navigate` without an interface and asks once with one | Same test; `tests/live/web.py` | High on macOS |
+| `pi mcp list` exits 1 when an enabled server is not connected | `docs/mcp.md`; section d | Documentation |
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |

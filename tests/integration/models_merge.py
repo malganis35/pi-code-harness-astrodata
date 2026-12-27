@@ -42,6 +42,23 @@ def ok(chezmoi: str, home: Path, **variables: str) -> dict[str, Any]:
     return document
 
 
+def check_mcp(chezmoi: str, home: Path) -> None:
+    """The browser server is added to mcp.json, and a server of yours is never replaced."""
+    mcp = home / ".pi" / "agent" / "mcp.json"
+    server = json.loads((ROOT / "home" / ".chezmoitemplates" / "playwright.json").read_text())
+
+    mcp.write_text('{"mcpServers":{"mine":{"command":"x"}}}', encoding="utf-8")
+    ok(chezmoi, home)
+    servers = json.loads(mcp.read_text(encoding="utf-8"))["mcpServers"]
+    assert servers == {"mine": {"command": "x"}, "playwright": server}, servers
+
+    off = '// mine\n{"mcpServers":{"playwright":{"enabled":false}}}\n'
+    mcp.write_text(off, encoding="utf-8", newline="\n")
+    ok(chezmoi, home)
+    assert mcp.read_text(encoding="utf-8") == off
+    mcp.unlink()
+
+
 def check(chezmoi: str, base: Path) -> None:
     home = base / "home"
     home.mkdir()
@@ -60,6 +77,8 @@ def check(chezmoi: str, base: Path) -> None:
         assert modes == dict.fromkeys(names, 0o600), modes
         for name in names:
             (models.parent / name).unlink()
+
+    check_mcp(chezmoi, home)
 
     # A new machine, nothing configured for LM Studio.
     assert ok(chezmoi, home) == {"providers": {"openrouter": openrouter}}
@@ -138,7 +157,7 @@ def main(chezmoi: str | None = None) -> None:
     assert chezmoi, "chezmoi is required"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         check(chezmoi, Path(tmp).resolve())
-    print("models: merge OK, Pi lists lmstudio and openrouter")
+    print("config: merges OK, Pi lists lmstudio and openrouter")
 
 
 if __name__ == "__main__":

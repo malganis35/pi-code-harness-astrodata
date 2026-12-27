@@ -1,0 +1,9 @@
+{
+  "command": "npx",
+  "args": ["-y", "@playwright/mcp@0.0.88", "--isolated"],
+  "description": "A web browser: open pages, read them, click and type",
+  "toolExposure": {
+    "browser_run_code_unsafe": "hidden",
+    "browser_webmcp_*": "hidden"
+  }
+}

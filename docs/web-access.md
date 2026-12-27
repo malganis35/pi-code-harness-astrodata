@@ -1,29 +1,39 @@
-# Web access and browser: review of candidates (Step 2.4)
+# Browser
 
-**Nothing is installed or configured yet. The choice is the owner's.** Reviewed on 2026-12-27 from the npm packages, downloaded and read without installing or running them. This is a reading of documentation, package metadata and pattern searches, not a full code review.
+The agent can open pages, read them, click and type, through [Playwright MCP](https://github.com/microsoft/playwright-mcp) 0.0.88. There is **no web search tool**.
 
-| | `@playwright/mcp` 0.0.88 | `chrome-devtools-mcp` 1.17.0 | `pi-web-access` 0.49.0 |
-| --- | --- | --- | --- |
-| What it is | Browser, as an MCP server (Microsoft) | Browser and debugging, as an MCP server (Google) | Pi extension: web search, page reading, video |
-| License (npm) | Apache-2.0 | BSD-3-Clause | MIT |
-| Size unpacked | 0.1 MB, plus `playwright` and `playwright-core` (19 MB, **alpha** versions) | 9.9 MB, no runtime dependency | 5.4 MB, 9 dependencies |
-| Sends by default | Not stated in its README; `playwright-core` **not read** | **Usage statistics to Google**, on; trace addresses to a Google API; an update check on npm | Search queries to third parties: without any key, to Exa |
-| To limit it | `--isolated`; allowed and blocked sites (documented as **not** a security boundary) | `--no-usage-statistics`, `--no-performance-crux`, `CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS`, `--isolated` | `webSearch.allowedProviders`; hosted page readers off unless allowed |
-| Browser | Chrome, Edge, Firefox, WebKit; may need a download | An installed Google Chrome | None needed |
-| Logged-in sessions | A profile is kept unless `--isolated` | Same | Can read the cookies of your browser if `allowBrowserCookies` is set |
+## Setup
 
-## What `guard` does with them
+The bootstrap adds a `playwright` server to `~/.pi/agent/mcp.json` if none has that name. Its definition is in [home/.chezmoitemplates/playwright.json](../home/.chezmoitemplates/playwright.json). On the first start, npm downloads the server (about 20 MB). It drives **Google Chrome**: install it first.
 
-- MCP tools are confirmed unless their server declares them read-only and not destructive ([guard.md](guard.md)). In `chrome-devtools-mcp`, 29 tool declarations say read-only and 43 do not; `evaluate_script` does not. The hints of Playwright are in `playwright-core` and were **not read**.
-- Read-only tools run without a question and bring page text to the model. **A web page can contain instructions meant to trick it**, and `guard` does not filter text.
-- `pi-web-access` adds Pi tools, not MCP tools: `guard` does not look at them.
+To turn it off, set `"enabled": false` on the server. Do not delete the entry: the next bootstrap would add it again.
 
-## Recommendation
+## What protects you
 
-1. **Browser: `@playwright/mcp`, pinned, with `--isolated`.** No usage statistics to switch off, and it is not tied to Chrome. Before it is added: read `playwright-core` for what it sends and for its tool hints.
-2. **`chrome-devtools-mcp`** is the choice if debugging pages matters more (performance, network), with the three switches above.
-3. **`pi-web-access`: not now.** About 35,000 lines, with dozens of outside services, reading of browser cookies and Git cloning. Pi loads its compiled `dist/`, so reading the sources would not be enough.
+- `--isolated`: the browser keeps no login and no cookie from one session to the next.
+- [`guard`](guard.md) asks before every tool that acts: opening an address, clicking, typing. Without an interface they are blocked.
+- `browser_run_code_unsafe` (runs any code on your machine) and the tools a web page can declare itself (`browser_webmcp_*`) are hidden.
 
-## Not done
+## Limits
 
-Nothing was run: server listing, the confirmations of `guard` on real browser tools, and behavior on any system are untested.
+- **A web page can contain instructions meant to trick the agent.** Reading tools run without a question, and `guard` does not filter text. Read what the agent proposes after it has read a page.
+- What the agent reads on a page is sent to your model provider.
+- The server writes a `.playwright-mcp/` folder in your project (page captures): add it to `.gitignore`.
+- A site you are logged into is not reachable this way, on purpose.
+- Tried once on macOS with a local page and a fake model. Never tried with a real model, on a public site, on Windows or on Linux.
+
+## Review of candidates (2026-12-27)
+
+Read from the npm packages without running them; documentation, metadata and pattern searches, not a full code review.
+
+| Candidate | Outcome |
+| --- | --- |
+| `@playwright/mcp` 0.0.88, Apache-2.0 | **Chosen by the owner.** It depends on alpha versions of `playwright` and `playwright-core` |
+| `chrome-devtools-mcp` 1.17.0, BSD-3-Clause | Sends usage statistics to Google by default (can be switched off) and needs Chrome |
+| `pi-web-access` 0.49.0, MIT | Not adopted: about 35,000 lines, dozens of outside services, search queries go to Exa without any key, can read browser cookies, and Pi loads compiled files that reading the sources does not cover |
+
+In `playwright-core`: no install script; no sign of usage statistics or update checks in a search for the usual names; the addresses found for downloads serve browsers. A tool is declared read-only when its type is `readOnly` or `assertion`. A page's own tools exist only if the browser is started with the WebMCP feature, and the page decides their read-only hint: that is why they are hidden. `utilsBundle.js` (bundled libraries) was only searched for addresses.
+
+## Tests
+
+`tests/integration/web.py`: the server connects in the real Pi, navigation is stopped by `guard` without an interface, the hidden tools cannot be called. No browser is started. By hand: `uv run python tests/live/web.py`.

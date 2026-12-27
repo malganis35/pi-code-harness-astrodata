@@ -215,7 +215,7 @@ choose_chezmoi() {
   STAGING=""
 }
 
-# create_ files are only written when absent; the modify_ one (models.json) adds missing keys.
+# create_ files are only written when absent; modify_ ones (models.json, mcp.json) add what is missing.
 apply_configuration() {
   local file name
   for file in "$ROOT"/home/private_dot_pi/private_agent/*; do
@@ -250,7 +250,8 @@ install_package() {
   "$PI_BIN" install "$ASK_SOURCE" </dev/null
   "$PI_BIN" install "$PLAN_SOURCE" </dev/null
   "$PI_BIN" list </dev/null
-  "$PI_BIN" mcp list </dev/null
+  # A server that cannot be reached now (no network) must not stop the installation.
+  "$PI_BIN" mcp list </dev/null || warn "an MCP server is not connected: see the list above"
 }
 
 next_steps() {

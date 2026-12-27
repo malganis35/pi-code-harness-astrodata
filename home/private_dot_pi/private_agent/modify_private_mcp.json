@@ -1,0 +1,15 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+Adds the browser server to mcp.json when no server of that name exists. Yours is kept, also
+switched off with "enabled": false. When nothing changes, the file is returned byte for byte.
+*/ -}}
+{{- $doc := dict -}}
+{{- if .chezmoi.stdin | trim -}}
+{{-   $doc = .chezmoi.stdin | fromJsonc -}}
+{{- end -}}
+{{- if hasKey (dig "mcpServers" (dict) $doc) "playwright" -}}
+{{-   .chezmoi.stdin -}}
+{{- else -}}
+{{-   $doc = $doc | setValueAtPath "mcpServers.playwright" (includeTemplate "playwright.json" . | fromJson) -}}
+{{-   $doc | toPrettyJson -}}{{ "\n" -}}
+{{- end -}}

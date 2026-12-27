@@ -27,10 +27,13 @@ Resume point for a new session. Update at every step.
 - **Step 2.1** (2026-12-27, J-039): `/skill-gate` ([skill-gate.md](skill-gate.md)), tried with the real SkillSpector 2.14.0 on three samples. The static scan scored a key-sending skill 6 of 100. Subagent comment not built; the scanner is not in the bootstrap. Not tried on screen.
 - **Step 2.5** (2026-12-27, J-040): own `/diff`, `/btw` and `html-artifact` skill. Seen on a simulated screen; a page opened on macOS. Not tried on Windows, Linux or WSL.
 - **Step 2.4 - review only** (2026-12-27, J-041): three candidates compared ([web-access.md](web-access.md)). Nothing installed. Waiting for the owner's choice.
+- **Step 2.4** (2026-12-27, J-042): Playwright MCP added ([web-access.md](web-access.md)).
+- **Lot 2 finished** ([lot2-report.md](lot2-report.md)).
 
 ## Next
 
-- **Lot 2** (approved by the owner on 2026-12-27, order 2.2, 2.3, 2.1, 2.5, 2.4): step 2.4 waits for the owner's choice. STOP at the end of the lot. Plan: [roadmap.md](roadmap.md).
+- **STOP**: wait for the owner before Lot 3.
+- Owner: the steps listed at the end of the [Lot 2 report](lot2-report.md).
 - Owner approval: a real benchmark run.
 - Lot 1 manual checklist: `/review` on screen.
 - Lot 1 manual checklist: `/rewind` and its Esc Esc shortcut on screen, and on Windows.

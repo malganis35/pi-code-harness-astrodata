@@ -29,10 +29,21 @@ def test_agent_files_are_private_and_never_overwritten() -> None:
     names = sorted(p.name for p in AGENT.iterdir())
     assert names == [
         "create_private_AGENTS.md",
-        "create_private_mcp.json",
         "create_private_settings.json",
+        "modify_private_mcp.json",
         "modify_private_models.json",
     ]
+
+
+def test_the_browser_server_is_pinned_isolated_and_hides_dangerous_tools() -> None:
+    server = json.loads(read(ROOT / "home" / ".chezmoitemplates" / "playwright.json"))
+    package = next(a for a in server["args"] if a.startswith("@playwright/mcp@"))
+    assert re.fullmatch(r"@playwright/mcp@\d+\.\d+\.\d+", package), package
+    assert "--isolated" in server["args"]
+    assert server["toolExposure"] == {
+        "browser_run_code_unsafe": "hidden",
+        "browser_webmcp_*": "hidden",
+    }
 
 
 def test_both_bootstraps_pin_the_same_versions() -> None:
