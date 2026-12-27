@@ -100,6 +100,7 @@ The browser server's tool that runs any code and the tools declared by web pages
 | A session starts | `skill-gate`, `teach` | Names skills that are blocked or unchecked; restores the teaching mode |
 | A request is sent | `teach`, `openrouter-privacy` | Adds the teaching instructions; applies the OpenRouter choice |
 | The model calls a tool | `guard`, `skill-gate` | Confirms or blocks; refuses the files of a blocked skill |
+| The model calls `review_change` | `review` | Starts the read-only second Pi on the diff, twice per request at most |
 | A Python file was edited | `verify` | Runs `ruff` on it |
 | The agent is about to stop | `verify` | Runs `ruff`, `mypy`, `pytest`; sends failures back, 3 times at most |
 | You type a command | `review`, `diff`, `btw`, `free-models` | Read-only views and side questions |
@@ -110,7 +111,7 @@ A skill waits in `~/.agents/skills-quarantine/`, which Pi does not load. `/skill
 
 Not built: the second reading by a read-only subagent, the scanner in the bootstrap.
 
-Creating a skill: [skill-creator.md](skill-creator.md) writes into the quarantine, checks the form, and tries an approved skill with `pi -p`, with and without it. Written from scratch (owner decision, 2026-12-27): the original was not adapted.
+Creating a skill: [skill-creator.md](skill-creator.md) writes into the quarantine, checks the form, and tries an approved skill with `pi -p`, with and without it, each run in a new folder (empty, or a copy of a project folder without secrets or links). Written from scratch (owner decision, 2026-12-27): the original was not adapted.
 
 ## Development and teaching
 
@@ -165,7 +166,7 @@ Steps and checks for Lots 2 and 3: [roadmap.md](roadmap.md).
 Not verified yet:
 
 - [ ] `guard` with the `powershell` tool on Windows, and the installation on a personal Windows machine (CI installs it on a Windows runner).
-- [ ] The GitLab pipeline: no result has been checked. The GitHub pipeline passes on Linux, macOS and Windows ([ci.md](ci.md)).
+- [ ] The online checks ([ci.md](ci.md)): the owner reported a green run after J-044; what Lot 3 added has not run there yet.
 - [ ] The features on screen with a real model (see [PROGRESS.md](PROGRESS.md)).
 
 ## Sources

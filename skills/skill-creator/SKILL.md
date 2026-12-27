@@ -34,7 +34,7 @@ you prepared). It may hold no secret and no link. A file of `files` counts only 
 creates or changes it.
 
 7. Tell the user that a trial costs two model runs per case, then run
-   `uv run <skill folder>/creator.py try <name> skill-cases.json`. Each run starts in an new
+   `uv run <skill folder>/creator.py try <name> skill-cases.json`. Each run starts in a new
    folder, without a screen: what needs a confirmation is refused.
 8. Read the report in `artifacts/`. If the runs without the skill pass as often as those with
    it, say so: the skill may be useless, or the cases too easy.

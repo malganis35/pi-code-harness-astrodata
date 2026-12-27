@@ -7,6 +7,8 @@ You need to know Claude Code and basic Git. You do not need to know Pi.
 > **What was tried (macOS, 2026-12-26):** the example project, the installation, and `/init`, the bug fix, the two `guard` refusals and `/review` with a local model, without the interface. The on-screen steps (confirmation window, `/rewind`, `/free-models` against the real OpenRouter, keyboard shortcuts, the questions from the model) come from the documentation and automated tests, and have not been walked through by hand. If something differs, please report it.
 >
 > **Added on 2026-12-27:** the steps on automatic checks, teaching modes, `/diff` and `/btw`, HTML pages, the browser and skills (5.4 to 5.8). Their features are tested automatically, but **nobody has followed these steps as written**, and the browser was never tried on a public site.
+>
+> **Also added on 2026-12-27:** Office files (5.7), writing a skill with the agent (5.8) and a review asked in plain words (5.11). The Excel request, then writing, approving and using the `region-report` skill, were tried with a local model, without the interface; trying a skill on cases and the rest of the new text were not.
 
 1. [Pi for a Claude Code user](#1-pi-for-a-claude-code-user)
 2. [Install](#2-install)
@@ -29,7 +31,7 @@ The idea is the same: you type in a terminal, the model reads files, edits them 
 | Permission prompts | **Pi does not ask before each tool call.** The harness adds `guard`, which confirms or blocks only the risky ones. |
 | `Shift+Tab` changes the permission mode | `Shift+Tab` changes the thinking level |
 | `/rewind` | `/rewind` (a third-party package, installed by the harness) |
-| `/review` | `/review` (added by the harness) |
+| `/review` | `/review` (added by the harness); you can also ask for a review in plain words |
 | Multiple-choice questions (AskUserQuestion) | `ask_user_question` (a third-party package, installed by the harness; [ask-user.md](ask-user.md)) |
 | Plan mode (`Shift+Tab`) | `/plan start` (a third-party package, installed by the harness; [plan-mode.md](plan-mode.md)) |
 | `/clear` | `/new` |
@@ -37,7 +39,8 @@ The idea is the same: you type in a terminal, the model reads files, edits them 
 | Explanatory and learning output styles | `/explain`, `/learn` ([teach.md](teach.md)) |
 | `/diff`, `/btw` | Same names ([diff.md](diff.md), [btw.md](btw.md)) |
 | Browser | A Playwright MCP server, added by the harness ([web-access.md](web-access.md)) |
-| Skills | `/skill-gate` scans a skill first ([skill-gate.md](skill-gate.md)) |
+| Skills | `/skill-gate` scans a skill first ([skill-gate.md](skill-gate.md)); `/skill:skill-creator` writes one |
+| Word, Excel, PowerPoint | Built-in skills of the harness ([office.md](office.md)) |
 | `/resume`, `/compact`, `/model`, `/login` | Same names |
 | `!command` | `!command`, or `!!command` to keep the output away from the model |
 | `@file` | `@file` |
@@ -395,6 +398,14 @@ Back in Pi:
 
 Read the findings. A clean skill is moved to `~/.agents/skills/`. Then `/reload`, and `/skill:shop-style` to use it. **A good score does not prove a skill is safe**: read it yourself. See [skill-gate.md](skill-gate.md).
 
+**Let the agent write one.** It saves it in the same waiting folder:
+
+```text
+/skill:skill-creator Make a skill named region-report: from orders.csv, write summary.md with the total per region, counting each order_id once. I agree with this task, create it and check it.
+```
+
+Read what it wrote, then `/skill-gate region-report` and `/reload`. To measure whether it helps, ask: "try the skill region-report on two cases, starting from a copy of a folder that holds orders.csv". Each case costs two model runs, and the report is written in `artifacts/`. See [skill-creator.md](skill-creator.md).
+
 ### 5.9 `guard`: see it refuse
 
 Ask for something risky, naming the tool so that the model really tries:
@@ -560,6 +571,8 @@ Here `guard` cannot ask you anything, so **everything it would confirm is blocke
 | Ask something on the side | `/btw <question>` |
 | Be explained, or write part of it myself | `/explain`, `/learn` |
 | Add a skill | put it in `~/.agents/skills-quarantine/`, then `/skill-gate <name>` |
+| Write a skill | `/skill:skill-creator <what it should do>` |
+| Word, Excel or PowerPoint file | ask for it |
 | Turn the automatic checks off | `PI_VERIFY=0 pi` |
 | Plan before editing | `/plan start`, `/plan exit` |
 | Have the model ask before deciding | "Ask me with ask_user_question before you choose" |
@@ -587,4 +600,4 @@ A good routine: commit, ask for one small thing, read `git diff`, run the tests,
 | `404` mentioning "data policy" | Your OpenRouter privacy settings exclude this model (step 3C). |
 | The model says it did something but did not | Check with `!git status`. Small models do this: use a stronger one. |
 
-To uninstall: `pi remove <path of your clone>`, `pi remove npm:pi-rewind`, `pi remove npm:@juicesharp/rpiv-ask-user-question` and `pi remove npm:@narumitw/pi-plan-mode`. The files in `~/.pi/agent` are yours, including the browser server in `mcp.json`; the skill of step 5.8 is in `~/.agents/skills/shop-style`. See the [README](../README.md#uninstall) to remove Pi itself.
+To uninstall: `pi remove <path of your clone>`, `pi remove npm:pi-rewind`, `pi remove npm:@juicesharp/rpiv-ask-user-question` and `pi remove npm:@narumitw/pi-plan-mode`. The files in `~/.pi/agent` are yours, including the browser server in `mcp.json`; the skills of step 5.8 are in `~/.agents/skills/`. See the [README](../README.md#uninstall) to remove Pi itself.

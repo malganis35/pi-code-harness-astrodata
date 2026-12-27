@@ -15,7 +15,7 @@ A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository i
 | Risky actions confirmed or blocked (**not a sandbox**) | [guard.md](docs/guard.md), [SECURITY.md](SECURITY.md) |
 | `/init`: writes a project's `AGENTS.md` (not if it only has a `CLAUDE.md`) | [tutorial.md](docs/tutorial.md) |
 | `/rewind` brings files back (third-party, with limits) | [rewind.md](docs/rewind.md) |
-| `/review` by a second, read-only Pi | [review.md](docs/review.md) |
+| Review by a second, read-only Pi: `/review`, or the agent asks for it | [review.md](docs/review.md) |
 | The model asks multiple-choice questions (third-party) | [ask-user.md](docs/ask-user.md) |
 | `/plan`: a plan before any edit (third-party) | [plan-mode.md](docs/plan-mode.md) |
 | The Python written is checked, errors go back to the agent | [verify.md](docs/verify.md) |
