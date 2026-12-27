@@ -34,7 +34,8 @@
       "./extensions/review/index.ts",
       "./extensions/free-models/index.ts",
       "./extensions/verify/index.ts",
-      "./extensions/teach/index.ts"
+      "./extensions/teach/index.ts",
+      "./extensions/skill-gate/index.ts"
     ]
   }
 }

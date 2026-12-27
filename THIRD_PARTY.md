@@ -24,6 +24,7 @@ No source code. One generated file set:
 | `pi-web-access` | 0.49.0 | MIT | Web access | Deferred: privacy review first (Step 2.4) |
 | `pi-subagents` | 0.91.0 | MIT | Subagents | Not adopted: bundle cannot be reviewed by hand |
 | `@modelcontextprotocol/server-everything` | 2.5.0 | see its package | Test MCP server for verification probes only | Not redistributed |
+| SkillSpector | 2.14.0, commit `507556b` | Apache-2.0 | Scanner run by `skill-gate`; installed by the user | Not redistributed |
 
 ## Development tools (run during checks, never bundled or redistributed)
 

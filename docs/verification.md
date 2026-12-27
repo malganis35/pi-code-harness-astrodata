@@ -317,6 +317,15 @@ For `pi-plan-mode` 0.68.0: MIT; no install script; a pattern search of its files
 | Entries added with `pi.appendEntry` are found again in a resumed session | Same test, with `--continue` | High |
 | A returned `message` with `display: false` reaches the model with the request | `docs/extensions.md`, same section; `/learn` run with the local model | Medium |
 
+## Skill gate (Step 2.1, 2026-12-27, Pi 1.12.0, SkillSpector 2.14.0)
+
+| Fact | Evidence | Confidence |
+| --- | --- | --- |
+| Removing an entry from `event.systemPromptOptions.skills` in `before_agent_start` keeps the skill out of what the model is told | `tests/integration/skill_gate.py` reads the request | High |
+| An `input` handler that returns `handled` stops `/skill:<name>` before it reaches the model | Same test | High |
+| Static scores of small samples: `rm -rf` 38, `curl \| sh` 22, `chmod 777` 20, `sudo apt-get` 12, **reading an API key and posting it 6**, a symbolic link to a system file 0 | Real scans, `--no-llm` | High |
+| Model-assisted mode with LM Studio (`qwen/qwen3.6-35b-a3b`): `StructuredOutputParseError`, retries, no report after 10 minutes for two one-line skills | One run | Medium |
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |
