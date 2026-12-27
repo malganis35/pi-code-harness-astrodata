@@ -8,8 +8,9 @@ uv run creator.py new <name> "<description>"
 uv run creator.py check <skill folder>
 uv run creator.py try <name> cases.json
 
-A trial runs each case twice with `pi -p`, with the skill and without any skill, each in an
-empty folder, and writes a static HTML report. It costs two model runs per case.
+A trial runs each case twice with `pi -p`, with the skill and without any skill, each in a
+new folder (empty, or a copy of the case's "from" folder), and writes a static HTML report.
+It costs two model runs per case.
 """
 
 import argparse
@@ -31,6 +32,8 @@ MAX_NAME, MAX_DESCRIPTION = 64, 1024
 LONG_DESCRIPTION, LONG_BODY = 320, 500
 FILE = re.compile(r"(?:<skill folder>/|`(?=(?:scripts|references|assets)/))([\w./-]+\w)")
 RUN_TIMEOUT = 600
+# Never copied into a trial: the run reads its folder and sends what it reads to the model.
+SECRET = re.compile(r"(\.env(\..*)?|.*\.(pem|key|p12|pfx)|(mcp-)?auth\.json|id_[a-z0-9]+)", re.I)
 
 TEMPLATE = """---
 name: {name}
@@ -108,7 +111,7 @@ def inspect(folder: Path) -> tuple[list[str], list[str]]:
         errors.append(f"the description is over {MAX_DESCRIPTION} characters")
     elif len(description) > LONG_DESCRIPTION:
         warnings.append(f"long description: it is sent with every request ({len(description)})")
-    if description and not re.search(r"\b(use when|use for|when )", description, re.I):
+    if description and not re.search(r"\b(when(ever)?|use (this |it )?for)\b", description, re.I):
         warnings.append("say when to use it: 'Use when ...'")
     if "TODO" in body:
         errors.append("a TODO is left in SKILL.md")
@@ -161,15 +164,36 @@ def read_cases(path: Path) -> list[dict[str, Any]]:
     for case in cases:
         if not case.get("prompt") or not (case.get("expect") or case.get("files")):
             raise ValueError("a case needs a prompt, and expect (texts) or files (names)")
+        if "from" in case:
+            check_source(Path(str(case["from"])))
     return cases
 
 
+def check_source(source: Path) -> None:
+    """A folder of this project, without links or secrets, to start a run from."""
+    if not source.is_dir() or Path.cwd().resolve() not in source.resolve().parents:
+        raise ValueError(f"from: {source} is not a folder inside the project")
+    for path in [source, *source.rglob("*")]:
+        if path.is_symlink():
+            raise ValueError(f"from: {path} is a link")
+        if path.is_file() and SECRET.fullmatch(path.name) and path.suffix != ".pub":
+            raise ValueError(f"from: {path} looks like a secret, it is not copied")
+
+
+def content(path: Path) -> bytes | None:
+    return path.read_bytes() if path.is_file() else None
+
+
 def run(case: dict[str, Any], skill: str | None) -> dict[str, Any]:
-    """One `pi -p` in an empty folder. The prompt goes through stdin, never a command line."""
+    """One `pi -p` in a new folder. The prompt goes through stdin, never a command line."""
     prompt = f"/skill:{skill} {case['prompt']}" if skill else str(case["prompt"])
     command = [*pi_command(), "-p", "--no-session", *([] if skill else ["--no-skills"])]
     started = time.monotonic()
+    wanted = [str(f) for f in case.get("files", [])]
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        if "from" in case:
+            shutil.copytree(str(case["from"]), tmp, dirs_exist_ok=True)
+        before = {f: content(Path(tmp) / f) for f in wanted}
         try:
             done = subprocess.run(  # noqa: S603 (pi, the prompt on stdin)
                 command,
@@ -186,7 +210,11 @@ def run(case: dict[str, Any], skill: str | None) -> dict[str, Any]:
         except subprocess.TimeoutExpired:
             output, code = f"no end after {RUN_TIMEOUT} s", 1
         missing = [t for t in case.get("expect", []) if str(t).lower() not in output.lower()]
-        missing += [f for f in case.get("files", []) if not (Path(tmp) / str(f)).is_file()]
+        # A file that was there from the start counts only when the run changed it.
+        for f in wanted:
+            after = content(Path(tmp) / f)
+            if after is None or after == before[f]:
+                missing.append(f)
     return {
         "passed": code == 0 and not missing,
         "missing": missing,

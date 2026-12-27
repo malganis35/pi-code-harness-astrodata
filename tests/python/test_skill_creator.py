@@ -156,3 +156,54 @@ def test_a_case_must_say_what_to_ask_and_what_to_expect(
 ) -> None:
     approved(home)
     assert trial(home, monkeypatch, cases) == 1
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        "Writes notes. Use this whenever the user asks for notes.",
+        "Writes notes. Use it when asked for notes.",
+        "Writes notes whenever the user asks.",
+    ],
+)
+def test_other_ways_to_say_when_are_accepted(
+    home: Path, capsys: pytest.CaptureFixture[str], description: str
+) -> None:
+    assert load().main(["check", str(skill(home / "s", "s", description))]) == 0
+    assert "warning:" not in capsys.readouterr().out
+
+
+def test_a_case_can_start_from_a_copy_of_a_project_folder(
+    home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    approved(home)
+    (home / "fixture" / ".git").mkdir(parents=True)
+    (home / "fixture" / ".git" / "HEAD").write_text("ref", encoding="utf-8")
+    (home / "fixture" / "NOTES.md").write_text("old", encoding="utf-8")
+    # NOTES.md was already there: only the run that rewrites it counts.
+    case = {"prompt": "x", "from": "fixture", "files": ["NOTES.md"]}
+    assert trial(home, monkeypatch, [case]) == 0
+    assert "with the skill 1/1, without it 0/1" in capsys.readouterr().out
+    assert (home / "fixture" / "NOTES.md").read_text(encoding="utf-8") == "old"
+
+
+@pytest.mark.parametrize("secret", [".env", "sub/server.key", "auth.json", "id_rsa"])
+def test_a_folder_holding_a_secret_is_not_copied(
+    home: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    secret: str,
+) -> None:
+    approved(home)
+    (home / "fixture" / "sub").mkdir(parents=True)
+    (home / "fixture" / secret).write_text("s", encoding="utf-8")
+    assert trial(home, monkeypatch, [{"prompt": "x", "from": "fixture", "expect": ["a"]}]) == 1
+    assert Path(secret).name in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("source", ["..", "/", "missing"])
+def test_only_a_folder_inside_the_project_is_copied(
+    home: Path, monkeypatch: pytest.MonkeyPatch, source: str
+) -> None:
+    approved(home)
+    assert trial(home, monkeypatch, [{"prompt": "x", "from": source, "expect": ["a"]}]) == 1

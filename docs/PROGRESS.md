@@ -35,6 +35,7 @@ Resume point for a new session. Update at every step.
 ## Next
 
 - **Lot 3** approved by the owner on 2026-12-27, after a green CI. STOP at the end of the lot.
+- **J-047** (2026-12-27): skill-creator after a comparison with Claude's: the check accepts more ways to say when, a trial can start from a project folder, the guide asks for scripts tried on a hard input. The guide change was not re-measured.
 - **Step 3.2** (2026-12-27, J-046): own [skill-creator](skill-creator.md), written from scratch by owner decision. Local model: creation and check; no trial with a real model.
 - **Step 3.1** (2026-12-27, J-045): own [office skills](office.md). One Excel file made by the local model; no file opened in Office.
 - Owner: the steps listed at the end of the [Lot 2 report](lot2-report.md).

@@ -14,6 +14,10 @@ is never run: the order below matters.
 3. Edit the SKILL.md it wrote, in `~/.agents/skills-quarantine/<name>/`. Keep it short: steps,
    commands, checks, limits. Put long material in `references/`, repeated code in `scripts/`
    (Python run with `uv run`, versions pinned). No key, password or personal data.
+   **Anything counted, computed or parsed goes into a script**: by hand, a model gets it wrong.
+   Name it `<skill folder>/scripts/<file>`, and run it yourself on a hard input before going on
+   (empty input, accents, a semicolon or a line break inside data, a missing value). It must
+   give the right answer or fail with a message, never a wrong answer in silence.
 4. `uv run <skill folder>/creator.py check ~/.agents/skills-quarantine/<name>` until no error.
 5. Ask the user to run `/skill-gate <name>`, then `/reload`. You cannot do it for them. Stop and
    wait.
@@ -21,11 +25,16 @@ is never run: the order below matters.
    success.
 
 ```json
-[{"prompt": "a real request", "expect": ["a text the answer must hold"], "files": ["out.txt"]}]
+[{"prompt": "a real request", "from": "skill-fixtures/case1",
+  "expect": ["a text the answer must hold"], "files": ["out.txt"]}]
 ```
 
+`from` is optional: a folder of the project, copied for each run (a data file, a Git repository
+you prepared). It may hold no secret and no link. A file of `files` counts only if the run
+creates or changes it.
+
 7. Tell the user that a trial costs two model runs per case, then run
-   `uv run <skill folder>/creator.py try <name> skill-cases.json`. Each run starts in an empty
+   `uv run <skill folder>/creator.py try <name> skill-cases.json`. Each run starts in an new
    folder, without a screen: what needs a confirmation is refused.
 8. Read the report in `artifacts/`. If the runs without the skill pass as often as those with
    it, say so: the skill may be useless, or the cases too easy.
