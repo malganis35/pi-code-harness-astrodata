@@ -77,6 +77,8 @@ For a second LM Studio on another machine, see [docs/openrouter-privacy.md](docs
 
 ## Development
 
+To let Pi edit this repository, start it with `PI_HARNESS_DEV=1` ([why](docs/guard.md#working-on-the-harness)).
+
 Requirements: Git, Node.js 22.19 or later, [uv](https://docs.astral.sh/uv/), Bash (Git Bash on Windows).
 
 ```bash

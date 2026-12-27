@@ -15,6 +15,7 @@ Confirms or blocks risky tool calls made by the model. **It prevents accidents. 
 | Read of a secret: `.env`, `.env.*`, `auth.json`, `mcp-auth.json`, private keys (`id_rsa`, `*.pem`, `*.key`, `*.p12`, `*.pfx`), anything in `~/.ssh` except `*.pub` | Block |
 | Write to a secret, to `.git/` or to `~/.ssh/` | Block |
 | Write to Pi's folders (`~/.pi/`, and the agent folder if moved), except the [plan mode](plan-mode.md) drafts | Block |
+| Write to the folder the harness is loaded from (your clone), unless Pi was started with `PI_HARNESS_DEV=1` | Block |
 | Write to a shell startup file in your home folder (`.zshrc`, `.bashrc`, `.profile` and the like, fish configuration, PowerShell profiles) | Block |
 
 `.env.example`, `.env.sample`, `.env.template` and `.env.dist` are not secrets.
@@ -27,7 +28,17 @@ A command behind the [RTK](https://github.com/rtk-ai/rtk) prefix is judged like 
 
 **Without an interface** (`pi -p`, JSON mode) everything that would be confirmed is blocked.
 
-It applies to the built-in tools, PowerShell, tools called from Codemode and MCP tools. There is no setting and no allow list. To do a blocked action yourself, type it with `!` in Pi, or run it in your own terminal.
+It applies to the built-in tools, PowerShell, tools called from Codemode and MCP tools. There is no allow list; the only switch is the one above. To do a blocked action yourself, type it with `!` in Pi, or run it in your own terminal.
+
+## Working on the harness
+
+The agent cannot change the folder the harness is loaded from, so it cannot rewrite its own safety rules. To develop the harness with Pi, start it with the variable set:
+
+```sh
+PI_HARNESS_DEV=1 pi
+```
+
+In PowerShell: `$env:PI_HARNESS_DEV = "1"; pi`, then `Remove-Item Env:PI_HARNESS_DEV`. It opens that folder only: `~/.pi/`, `.git/`, secrets and startup files stay protected. It is read when Pi starts, so a command of the agent cannot change it for the running session. A command that starts a second Pi with the variable is not detected.
 
 ## Limits
 

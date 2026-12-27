@@ -5,12 +5,18 @@
  * handler throws, Pi does not run the tool.
  */
 import { homedir } from "node:os";
+import { fileURLToPath } from "node:url";
 import { type ExtensionAPI, getAgentDir } from "@earendil-works/pi-coding-agent";
 import { decide, shown } from "./rules.ts";
 
 const ADVICE = "Do not try another way to do the same thing: tell the user and wait.";
 
 export default function guard(pi: ExtensionAPI) {
+  // Read once, when Pi loads the extension: nothing the agent runs can change it.
+  const harnessDir =
+    process.env.PI_HARNESS_DEV === "1"
+      ? undefined
+      : fileURLToPath(new URL("../..", import.meta.url));
   pi.on("tool_call", async (event, ctx) => {
     const input = event.input as Record<string, unknown>;
     const annotations = event.toolName.startsWith("mcp__")
@@ -20,6 +26,7 @@ export default function guard(pi: ExtensionAPI) {
       cwd: ctx.cwd,
       home: homedir(),
       agentDir: getAgentDir(),
+      harnessDir,
       annotations,
     });
     if (action === "allow") return undefined;

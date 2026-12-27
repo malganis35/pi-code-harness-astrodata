@@ -18,6 +18,8 @@ export interface Context {
   home: string;
   /** Pi's agent folder, when it is not inside `~/.pi`. */
   agentDir?: string | undefined;
+  /** The folder the harness is loaded from, unless the session was started to work on it. */
+  harnessDir?: string | undefined;
   annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean } | undefined;
 }
 
@@ -140,6 +142,16 @@ function isStartup(path: string, context: Context): boolean {
   return STARTUP.some((name) => inside(path, join(context.home, name), context));
 }
 
+const isHarness = (path: string, context: Context): boolean =>
+  context.harnessDir !== undefined && inside(path, context.harnessDir, context);
+
+/** Why a write to `raw` is refused. */
+function refusal(raw: string, context: Context): string {
+  const harness = places(raw, context).some((path) => isHarness(path, context));
+  if (!harness) return `write to a protected path: ${raw}`;
+  return `write to the harness folder: ${raw}. To work on the harness, the user starts Pi with PI_HARNESS_DEV=1`;
+}
+
 function isNoWrite(raw: string, context: Context): boolean {
   return (
     isSecret(raw, context) ||
@@ -149,7 +161,8 @@ function isNoWrite(raw: string, context: Context): boolean {
         /(^|\/)\.git(\/|$)/.test(path) ||
         inside(path, join(context.home, ".ssh"), context) ||
         isStartup(path, context) ||
-        isPiFolder(path, context),
+        isPiFolder(path, context) ||
+        isHarness(path, context),
     )
   );
 }
@@ -581,7 +594,7 @@ function analyse(line: string, powershell: boolean, context: Context, depth: num
     const target = [...command.writes, ...writeArguments(name, args)].find((a) =>
       isNoWrite(a, context),
     );
-    if (target) keep(block(`write to a protected path: ${target}`));
+    if (target) keep(block(refusal(target, context)));
 
     if (depth < 4) {
       const inner = [...command.nested];
@@ -618,7 +631,7 @@ export function decide(tool: string, input: Record<string, unknown>, context: Co
     if (named) return block(`search inside a secret file: ${named}`);
   }
   if ((tool === "write" || tool === "edit") && isNoWrite(path, context)) {
-    return block(`write to a protected path: ${path}`);
+    return block(refusal(path, context));
   }
   if (tool.startsWith("mcp__")) {
     for (const [key, value] of Object.entries(input)) {

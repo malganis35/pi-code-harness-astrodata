@@ -316,6 +316,24 @@ test("an agent folder moved elsewhere is protected too, except the plan drafts",
   assert.equal(at(join(agentDir, "pi-plan-mode", "drafts", "a.md")), "allow");
 });
 
+test("the harness folder is closed to writes, and the reason says how to open it", () => {
+  const harnessDir = join(root, "harness");
+  const closed = { ...context, harnessDir };
+  const rules = join(harnessDir, "extensions", "guard", "rules.ts");
+  for (const [tool, input] of [
+    ["write", { path: rules }],
+    ["edit", { path: rules }],
+    ["bash", { command: `echo x > ${rules.replaceAll("\\", "/")}` }],
+  ] as const) {
+    const decision = decide(tool, input, closed);
+    assert.equal(decision.action, "block");
+    assert.match(decision.reason, /PI_HARNESS_DEV=1/);
+  }
+  assert.equal(decide("read", { path: rules }, closed).action, "allow");
+  assert.equal(decide("write", { path: "notes.txt" }, closed).action, "allow");
+  assert.equal(decide("write", { path: rules }, context).action, "allow");
+});
+
 test("a long command is cut in the confirmation, and says so", () => {
   assert.equal(shown("rm -rf x"), "rm -rf x");
   const long = `echo ${"a".repeat(5000)}; rm -rf END`;

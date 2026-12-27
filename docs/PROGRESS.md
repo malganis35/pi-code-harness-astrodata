@@ -39,7 +39,8 @@ Resume point for a new session. Update at every step.
 - **Step 3.3** (2026-12-27, J-048): `review_change` tool ([review.md](review.md)). One try with the local model: called when asked, not by itself after a two-file change. Not tried on screen or on Windows.
 - **Lot 3 closed** (2026-12-27, J-049): student profile dropped ([lot3-report.md](lot3-report.md)). **STOP: waiting for the owner.**
 - **J-050** (2026-12-27): README, architecture, security page and tutorial brought up to date with Lot 3. The new tutorial requests were run with the local model, without the interface.
-- **J-051** (2026-12-28): step 0 of the permissions and hooks spec: gaps of `guard` closed ([guard.md](guard.md)). Not tried on screen. The block on writes to the harness folder waits for the owner's choice of opt-out. **STOP: waiting for the owner.**
+- **J-051** (2026-12-28): step 0 of the permissions and hooks spec: gaps of `guard` closed ([guard.md](guard.md)). Not tried on screen.
+- **J-052** (2026-12-28): the harness folder is closed to the agent's writes; `PI_HARNESS_DEV=1` opens it (approved by the owner). Step 0 is complete. **STOP: waiting for the owner.**
 - **Step 3.2** (2026-12-27, J-046): own [skill-creator](skill-creator.md), written from scratch by owner decision. Local model: creation and check; no trial with a real model.
 - **Step 3.1** (2026-12-27, J-045): own [office skills](office.md). One Excel file made by the local model; no file opened in Office.
 - Owner: the steps listed at the end of the [Lot 2 report](lot2-report.md).

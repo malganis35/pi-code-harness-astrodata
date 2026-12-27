@@ -173,6 +173,17 @@ def check(base: Path, port: int) -> None:
     assert "codemode" in (agent / "settings.json").read_text(), "Pi's settings were overwritten"
     assert output.count("guard:") >= 7, output
 
+    # The harness folder opens only for a session started with PI_HARNESS_DEV=1.
+    target = base / "package" / "prompts" / "added-by-agent.md"
+    write = ("write", {"path": str(target), "content": "x"})
+    SCRIPT[:] = [write]
+    output = "\n".join(pi_session(env, work, None))
+    assert not target.exists(), output
+    assert "PI_HARNESS_DEV=1" in output, output
+    SCRIPT[:] = [write]
+    output = "\n".join(pi_session({**env, "PI_HARNESS_DEV": "1"}, work, None))
+    assert target.is_file(), output
+
     # With an interface: the answer decides.
     victims()
     SCRIPT[:] = [("bash", {"command": "rm -rf a"}), ("bash", {"command": "rm -rf c"})]
