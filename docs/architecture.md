@@ -160,6 +160,8 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 
 ## Roadmap
 
+Steps and checks for Lots 2 and 3: [roadmap.md](roadmap.md).
+
 - [x] Lot 1: bootstrap, models, `guard`, `/init`, `/rewind`, `/review`, benchmark runner, privacy, pinned versions ([report](lot1-report.md))
 - [ ] Lot 2: skill control, end-of-task verification, teaching modes, `ruff` hook, web, browser, diff, artifacts (only the multiple-choice questions and additions to Lot 1 are done)
 - [ ] Lot 3: office skills, adapted skill-creator, agents, student profile (plan mode is done)

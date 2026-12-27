@@ -24,7 +24,7 @@ Resume point for a new session. Update at every step.
 
 ## Next
 
-- **STOP**: end of Lot 1 ([lot1-report.md](lot1-report.md)). Wait for the owner before Lot 2.
+- **STOP**: end of Lot 1 ([lot1-report.md](lot1-report.md)). Wait for the owner before Lot 2. The plan for Lots 2 and 3 is in [roadmap.md](roadmap.md).
 - Owner approval: a real benchmark run.
 - Lot 1 manual checklist: `/review` on screen.
 - Lot 1 manual checklist: `/rewind` and its Esc Esc shortcut on screen, and on Windows.
