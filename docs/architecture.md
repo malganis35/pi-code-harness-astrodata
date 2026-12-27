@@ -1,6 +1,6 @@
 # Pi setup architecture
 
-Last updated 2026-12-26. This page describes what the repository does today; what is only planned is marked as planned. The first version was a design proposal written in French before anything was tested. Where [verification.md](verification.md) contradicts this page, `verification.md` wins.
+Last updated 2026-12-27. This page describes what the repository does today; what is only planned is marked as planned. The first version was a design proposal written in French before anything was tested. Where [verification.md](verification.md) contradicts this page, `verification.md` wins.
 
 ## Decisions
 
@@ -20,20 +20,24 @@ The repository is both a Pi package and a machine installer.
 
 ```mermaid
 flowchart TD
-    A["Git repository · pi-code-harness"] --> B["Pi package<br/>extensions, prompts"]
+    A["Git repository · pi-code-harness"] --> B["Pi package<br/>extensions, prompts, skills"]
     A --> C["User files in home/<br/>settings, models, MCP, AGENTS.md"]
     E["Third-party packages, pinned<br/>pi-rewind, ask-user-question, plan-mode"] --> D
     C -->|chezmoi| D["Pi on the machine<br/>macOS, Linux, Windows"]
     B -->|pi install| D
+    D -->|MCP, through npx| F["Browser server<br/>Playwright MCP"]
 ```
 
 *What the bootstrap puts into Pi.*
 
 ```text
-├── package.json          # "pi" manifest: the extensions and prompts Pi loads
-├── extensions/           # guard, review, free-models, openrouter-privacy
+├── package.json          # "pi" manifest: the extensions, prompts and skills Pi loads
+├── extensions/           # guard, review, free-models, openrouter-privacy,
+│                         # verify, teach, skill-gate, diff, btw
 ├── prompts/              # init.md
-├── home/                 # chezmoi source, applied to ~/.pi/agent (.chezmoiroot)
+├── skills/               # html-artifact
+├── home/                 # chezmoi source, applied to ~/.pi/agent (.chezmoiroot);
+│                         # .chezmoitemplates/ holds the browser server
 ├── vendor/pi/            # locked dependency list of the pinned Pi
 ├── scripts/              # checks, benchmark runner, key wrapper
 ├── bench/                # benchmark tasks
@@ -46,8 +50,8 @@ The bootstrap can be run again without breaking anything:
 
 1. Check the prerequisites: Git, Node.js 22.19 or later, `uv`. It does not install them.
 2. Keep a Pi 1.12.0 or later that is on `PATH`, otherwise install 1.12.0 from `vendor/pi`. The official installers are not used: they cannot pin a version.
-3. Apply `home/` with chezmoi (downloaded and checksummed if missing). `create_` files are written only when absent; `modify_` adds missing keys and keeps the user's values, so a changed default does not reach an existing installation.
-4. `pi install` the clone, then the two third-party packages, then `pi list` and `pi mcp list`.
+3. Apply `home/` with chezmoi (downloaded and checksummed if missing). `create_` files are written only when absent; `modify_` adds missing keys (`models.json`) or the browser server (`mcp.json`) and keeps the user's values, so a changed default does not reach an existing installation.
+4. `pi install` the clone, then the three third-party packages, then `pi list` and `pi mcp list` (a server that does not connect only gives a warning).
 
 It never asks for or stores a key.
 
@@ -84,36 +88,35 @@ OpenRouter is built into Pi. The bootstrap adds to `~/.pi/agent/models.json` the
 
 The `guard` extension intercepts the `tool_call` event, including calls from Codemode and MCP tools, and asks for confirmation or blocks. Without an interface (`pi -p`), what would be confirmed is blocked. It reads commands behind the `rtk` prefix like the commands themselves. The full list of rules and gaps is in [guard.md](guard.md).
 
+The browser server's tool that runs any code and the tools declared by web pages are hidden ([web-access.md](web-access.md)).
+
 ⚠️ This filter reduces accidents; it does not isolate the agent: a script can get around it. For an untrusted repository or unattended work, use a container.
 
-## Skills: creation and control
+## What runs when
 
-**Planned, not built.**
+| Moment | Extension | What it does |
+| --- | --- | --- |
+| A session starts | `skill-gate`, `teach` | Names skills that are blocked or unchecked; restores the teaching mode |
+| A request is sent | `teach`, `openrouter-privacy` | Adds the teaching instructions; applies the OpenRouter choice |
+| The model calls a tool | `guard`, `skill-gate` | Confirms or blocks; refuses the files of a blocked skill |
+| A Python file was edited | `verify` | Runs `ruff` on it |
+| The agent is about to stop | `verify` | Runs `ruff`, `mypy`, `pytest`; sends failures back, 3 times at most |
+| You type a command | `review`, `diff`, `btw`, `free-models` | Read-only views and side questions |
 
-We adapt `skill-creator`, and every new or modified skill goes through SkillSpector before it is activated.
+## Skills: control and creation
 
-### Adapting skill-creator
+A skill waits in `~/.agents/skills-quarantine/`, which Pi does not load. `/skill-gate` scans a copy of it with SkillSpector (static scan, nothing leaves the machine): score 0 to 20 activates it, 21 to 50 asks you, above 50 or any doubt blocks it. The fingerprint of an approved skill is recorded, and a modified skill is blocked. Details and gaps: [skill-gate.md](skill-gate.md). The static scan is weak against plain instructions.
+
+Not built: the second reading by a read-only subagent, the scanner in the bootstrap.
+
+**Planned (Lot 3):** an adapted `skill-creator`, after checking its license.
 
 | In the original version | In Pi |
 | --- | --- |
 | `claude -p` | `pi -p` |
-| Test and grading subagents | `pi-subagents` |
+| Test and grading subagents | Subagents, to be chosen |
 | `python -m scripts.…` | `uv run python -m scripts.…` |
 | `open`, `nohup`, `kill` | Static HTML report (`--static`), Windows-compatible |
-
-Check the license in the skill folder before copying it.
-
-### Controlling skills
-
-1. Every skill created or imported lands in `~/.agents/skills-quarantine/`, outside what Pi loads.
-2. The `skill-gate` extension itself runs `skillspector scan <folder> --format json`. The model cannot skip this step.
-3. Score 0 to 20: activate. 21 to 50: confirm. Above 50, or incomplete scan: block.
-4. A subagent with no write, shell or network tool re-reads the skill and comments on the report. It cannot lift a block, because the content being reviewed may try to manipulate it.
-5. The fingerprint of the approved folder is recorded. At startup, any skill missing from the registry or modified is reported.
-
-Installation: `uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git`, pinning a version in the bootstrap. `--no-llm` keeps the content local, but the scan is then static only.
-
-To verify: the `openai_compatible` mode with LM Studio and OpenRouter, and whether an unapproved skill can be prevented from loading. TypeScript extensions run code and still need a manual review.
 
 References: [skill-creator](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/skill-creator/skills/skill-creator/SKILL.md), [SkillSpector](https://github.com/NVIDIA/SkillSpector).
 
@@ -123,16 +126,16 @@ References: [skill-creator](https://github.com/anthropics/claude-plugins-officia
 
 `/review` collects the uncommitted changes, or the branch compared with a base, and gives them to a fresh Pi limited to read tools, with the project's `REVIEW.md` if there is one. It fixes nothing by itself.
 
+Also built: the checks of the Python written ([verify.md](verify.md)) and the teaching modes ([teach.md](teach.md)).
+
 Planned:
 
 | Addition | Implementation |
 | --- | --- |
-| End-of-task verification | `verify` runs `ruff`, `mypy` and `pytest` through `uv run`, sends errors back to the agent, with a limited number of attempts. Done ([verify.md](verify.md)) |
-| `/explain`, `/learn` | Explain code choices, or leave a part to write; based on the `preset.ts` example. Done ([teach.md](teach.md)) |
 | Student profile | Lightweight package: guardrails and learning mode |
 | Course review | A variant of `/review` that uses a grading scale; the grade remains the teacher's |
 
-A step-by-step [tutorial](tutorial.md) covers the existing features.
+A step-by-step [tutorial](tutorial.md) covers the features.
 
 ## Harness reliability
 
@@ -165,7 +168,7 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 Steps and checks for Lots 2 and 3: [roadmap.md](roadmap.md).
 
 - [x] Lot 1: bootstrap, models, `guard`, `/init`, `/rewind`, `/review`, benchmark runner, privacy, pinned versions ([report](lot1-report.md))
-- [x] Lot 2: skill control, end-of-task verification, teaching modes, `ruff` hook, web, browser, diff, artifacts (done: skill control, end-of-task verification, teaching modes, diff, `/btw`, HTML artifacts, `ruff` hook, multiple-choice questions, additions to Lot 1)
+- [x] Lot 2: skill control, checks of the Python written, teaching modes, `/diff`, `/btw`, HTML artifacts, browser ([report](lot2-report.md)); web search not adopted
 - [ ] Lot 3: office skills, adapted skill-creator, agents, student profile (plan mode is done)
 
 Not verified yet:

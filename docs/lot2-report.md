@@ -1,6 +1,6 @@
 # Lot 2 report (2026-12-27)
 
-Lot 2 is built. Everything was checked on one macOS machine, with Pi 1.12.0. **Nothing was tried by a person, nothing on Windows or Linux by hand, and the new commits have not been pushed, so the online checks have not seen them.**
+Lot 2 is built. Everything was checked on one macOS machine, with Pi 1.12.0. **Nothing was tried by a person, and nothing on Windows or Linux by hand. The commits were pushed to GitLab; the pipeline result has not been checked.**
 
 ## What works
 
@@ -43,5 +43,5 @@ Lot 2 is built. Everything was checked on one macOS machine, with Pi 1.12.0. **N
 1. Run `./bootstrap.sh` again to add the browser server, and install Google Chrome if needed.
 2. Install SkillSpector ([skill-gate.md](skill-gate.md#setup)), or every skill stays blocked.
 3. Try each feature on screen, on a throwaway project.
-4. Decide whether to push, so that the online checks run on the three systems.
+4. Read the result of the online checks (GitLab for Linux, the GitHub mirror for macOS and Windows).
 5. Decide whether to start Lot 3.

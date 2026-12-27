@@ -2,20 +2,34 @@
 
 A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository installs and configures Pi the same way on macOS, WSL/Linux and native Windows, for Python data and AI development and for teaching.
 
-> **Status: under construction.** The bootstrap installs Pi and an empty starting configuration; models are configured (see [docs/openrouter-privacy.md](docs/openrouter-privacy.md)); risky actions are confirmed or blocked ([docs/guard.md](docs/guard.md), not a sandbox); `/rewind` brings files back ([docs/rewind.md](docs/rewind.md), third-party, with limits); `/review` has a second, read-only Pi review your change ([docs/review.md](docs/review.md)); a benchmark compares models ([docs/benchmark.md](docs/benchmark.md)); status and limits are in [docs/lot1-report.md](docs/lot1-report.md); `/free-models` offers the free models that answer ([docs/free-models.md](docs/free-models.md)); the model can ask you multiple-choice questions ([docs/ask-user.md](docs/ask-user.md)); `/plan` has it write a plan before it edits ([docs/plan-mode.md](docs/plan-mode.md), third-party, not a sandbox); `/init` writes a project's `AGENTS.md` (it leaves a project that only has a `CLAUDE.md` alone, because `AGENTS.md` would hide it); the Python the agent writes is checked and the errors sent back to it ([docs/verify.md](docs/verify.md)); `/explain` and `/learn` turn it into a teacher ([docs/teach.md](docs/teach.md)); `/skill-gate` scans a skill before Pi can load it ([docs/skill-gate.md](docs/skill-gate.md)); `/diff` shows your change ([docs/diff.md](docs/diff.md)), `/btw` answers a side question ([docs/btw.md](docs/btw.md)) and the agent can make HTML pages ([docs/html-artifact.md](docs/html-artifact.md)); it can drive a browser ([docs/web-access.md](docs/web-access.md)); the other features below do not exist yet. Progress is tracked in [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, in [JOURNAL.md](JOURNAL.md).
+> **Status: under construction.** Lots 1 and 2 are built; most of it was never tried by hand, and Lot 3 is not started. See the reports of [Lot 1](docs/lot1-report.md) and [Lot 2](docs/lot2-report.md), [docs/PROGRESS.md](docs/PROGRESS.md) and, in plain language, [JOURNAL.md](JOURNAL.md).
 
 **New here?** Follow the [tutorial](docs/tutorial.md): install, then try every feature on a small example project.
 
-## What it will provide
+## What it provides
 
-- Models: LM Studio (local) and OpenRouter.
-- Targeted confirmations (a `guard` extension). It reduces accidents; it is **not a sandbox**, see [SECURITY.md](SECURITY.md).
-- Review, rewind, automatic Python checks and teaching modes, controlled skills and a task benchmark (available).
-- The full design is in [docs/architecture.md](docs/architecture.md); what was checked against the real Pi is in [docs/verification.md](docs/verification.md).
+| Feature | Details |
+| --- | --- |
+| Local models (LM Studio) and OpenRouter, with a privacy choice | [openrouter-privacy.md](docs/openrouter-privacy.md) |
+| `/free-models`: the free models that answer now | [free-models.md](docs/free-models.md) |
+| Risky actions confirmed or blocked (**not a sandbox**) | [guard.md](docs/guard.md), [SECURITY.md](SECURITY.md) |
+| `/init`: writes a project's `AGENTS.md` (not if it only has a `CLAUDE.md`) | [tutorial.md](docs/tutorial.md) |
+| `/rewind` brings files back (third-party, with limits) | [rewind.md](docs/rewind.md) |
+| `/review` by a second, read-only Pi | [review.md](docs/review.md) |
+| The model asks multiple-choice questions (third-party) | [ask-user.md](docs/ask-user.md) |
+| `/plan`: a plan before any edit (third-party) | [plan-mode.md](docs/plan-mode.md) |
+| The Python written is checked, errors go back to the agent | [verify.md](docs/verify.md) |
+| `/explain` and `/learn` | [teach.md](docs/teach.md) |
+| `/skill-gate`: a skill is scanned before Pi loads it | [skill-gate.md](docs/skill-gate.md) |
+| `/diff`, `/btw`, HTML pages | [diff.md](docs/diff.md), [btw.md](docs/btw.md), [html-artifact.md](docs/html-artifact.md) |
+| A web browser (no web search) | [web-access.md](docs/web-access.md) |
+| A benchmark to compare models | [benchmark.md](docs/benchmark.md) |
+
+The design is in [docs/architecture.md](docs/architecture.md); what was checked against the real Pi is in [docs/verification.md](docs/verification.md).
 
 ## Install
 
-Install these first: Git (Git for Windows on Windows), Node.js 22.19 or later, [uv](https://docs.astral.sh/uv/). Then clone this repository and run:
+Install these first: Git (Git for Windows on Windows), Node.js 22.19 or later, [uv](https://docs.astral.sh/uv/). The browser also needs Google Chrome, and `/skill-gate` needs [SkillSpector](docs/skill-gate.md#setup). Then clone this repository and run:
 
 ```bash
 ./bootstrap.sh --dry-run     # macOS, WSL, Linux: shows what would happen

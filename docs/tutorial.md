@@ -1,10 +1,12 @@
 # Tutorial: Pi with this harness, for Claude Code users
 
-You will install [Pi](https://pi.dev), a terminal coding agent, with this repository's configuration, then use every feature of it on a small example project. Allow 30 to 45 minutes.
+You will install [Pi](https://pi.dev), a terminal coding agent, with this repository's configuration, then use every feature of it on a small example project. Allow about an hour.
 
 You need to know Claude Code and basic Git. You do not need to know Pi.
 
 > **What was tried (macOS, 2026-12-26):** the example project, the installation, and `/init`, the bug fix, the two `guard` refusals and `/review` with a local model, without the interface. The on-screen steps (confirmation window, `/rewind`, `/free-models` against the real OpenRouter, keyboard shortcuts, the questions from the model) come from the documentation and automated tests, and have not been walked through by hand. If something differs, please report it.
+>
+> **Added on 2026-12-27:** the steps on automatic checks, teaching modes, `/diff` and `/btw`, HTML pages, the browser and skills (5.4 to 5.8). Their features are tested automatically, but **nobody has followed these steps as written**, and the browser was never tried on a public site.
 
 1. [Pi for a Claude Code user](#1-pi-for-a-claude-code-user)
 2. [Install](#2-install)
@@ -31,6 +33,11 @@ The idea is the same: you type in a terminal, the model reads files, edits them 
 | Multiple-choice questions (AskUserQuestion) | `ask_user_question` (a third-party package, installed by the harness; [ask-user.md](ask-user.md)) |
 | Plan mode (`Shift+Tab`) | `/plan start` (a third-party package, installed by the harness; [plan-mode.md](plan-mode.md)) |
 | `/clear` | `/new` |
+| Hooks that check the code | Built in: the Python the agent writes is checked ([verify.md](verify.md)) |
+| Explanatory and learning output styles | `/explain`, `/learn` ([teach.md](teach.md)) |
+| `/diff`, `/btw` | Same names ([diff.md](diff.md), [btw.md](btw.md)) |
+| Browser | A Playwright MCP server, added by the harness ([web-access.md](web-access.md)) |
+| Skills | `/skill-gate` scans a skill first ([skill-gate.md](skill-gate.md)) |
 | `/resume`, `/compact`, `/model`, `/login` | Same names |
 | `!command` | `!command`, or `!!command` to keep the output away from the model |
 | `@file` | `@file` |
@@ -45,6 +52,7 @@ The biggest difference: **you bring the model.** It can run on your machine (LM 
 - Git (on Windows, [Git for Windows](https://git-scm.com/download/win), which includes Git Bash)
 - [Node.js](https://nodejs.org) 22.19 or later
 - [uv](https://docs.astral.sh/uv/)
+- For the browser step only: [Google Chrome](https://www.google.com/chrome/)
 
 Check them:
 
@@ -74,6 +82,7 @@ Check the result:
 ```bash
 pi --version     # 1.12.0 or later
 pi list          # your clone, pi-rewind, rpiv-ask-user-question and pi-plan-mode
+pi mcp list      # playwright: connected (the first time, npm downloads it)
 ```
 
 If `pi` is not found, add `~/.local/bin` to your `PATH` and open a new terminal.
@@ -207,7 +216,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [dependency-groups]
-dev = ["pytest"]
+dev = ["pytest", "ruff", "mypy"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
@@ -222,7 +231,7 @@ Revenue per region from `orders.csv`.
 - Test: `uv run pytest`
 EOF
 
-printf '%s\n' '.env' '.venv/' '__pycache__/' '.pytest_cache/' > .gitignore
+printf '%s\n' '.env' '.venv/' '__pycache__/' '.pytest_cache/' 'artifacts/' '.playwright-mcp/' > .gitignore
 echo 'SHOP_API_KEY=made-up-value-for-the-tutorial' > .env
 
 uv run pytest
@@ -294,7 +303,93 @@ Notice that Pi edits and runs commands **without asking**. You stay in control w
 !uv run pytest
 ```
 
-### 5.4 `guard`: see it refuse
+### 5.4 Automatic checks
+
+You may have noticed it during the fix: after each edit of a Python file, `ruff` checks it. Before the agent stops, `ruff`, `mypy` and `pytest` run, and failures go back to it (3 times at most).
+
+To see it, ask for a mistake on purpose:
+
+```text
+Add to report.py a function count_orders(rows) annotated to return str, which returns len(rows). Do not fix type errors unless a check reports them.
+```
+
+A `mypy` error should come back to the agent, which then corrects it. A model may also write the right type at once: then nothing comes back.
+
+These checks **run your project's tests without asking**. In a repository you do not trust, start Pi with `PI_VERIFY=0 pi`. See [verify.md](verify.md).
+
+### 5.5 `/explain` and `/learn`: use it as a teacher
+
+```text
+/explain
+```
+
+```text
+Add the average order amount per region, with a test.
+```
+
+The agent does the task and says why it chose that approach. Now turn the other mode on (it turns `/explain` off):
+
+```text
+/learn
+```
+
+```text
+Add a function that returns the share of each region in the total revenue, with a test.
+```
+
+The agent should leave one part marked `TODO(you)` and ask you to write it. Write it in your editor, then say `done, review my part`. These are instructions, not a barrier: a small model may write everything. Turn the mode off with `/learn off`. See [teach.md](teach.md).
+
+### 5.6 `/diff` and `/btw`: look without disturbing
+
+```text
+/diff
+```
+
+Your changes since the last commit, new files included. The model does not see this.
+
+```text
+/btw what does csv.DictReader return?
+```
+
+A side answer that does not enter the conversation. It still costs one request. See [diff.md](diff.md) and [btw.md](btw.md).
+
+### 5.7 A page to look at, and the browser
+
+```text
+Make an HTML page with a bar chart of the revenue per region.
+```
+
+The agent writes it in `artifacts/` and opens it in your browser ([html-artifact.md](html-artifact.md)).
+
+With Google Chrome installed, try the agent's own browser:
+
+```text
+Use the browser to open https://example.com and tell me the title of the page.
+```
+
+`guard` asks before the page is opened. Accept: a Chrome window appears. This browser has none of your logins and keeps nothing. **A web page can contain instructions meant to trick the agent**: check what it proposes after reading one. See [web-access.md](web-access.md).
+
+### 5.8 Skills, scanned first
+
+This step needs SkillSpector ([setup](skill-gate.md#setup), about 170 MB); skip it otherwise. In **another terminal**, create a small skill where Pi does not load it yet:
+
+```bash
+mkdir -p ~/.agents/skills-quarantine/shop-style
+```
+
+```bash
+printf '%s\n' '---' 'name: shop-style' 'description: How to write amounts in shop reports.' '---' '' 'Write every amount with two decimals and the currency EUR after it.' > ~/.agents/skills-quarantine/shop-style/SKILL.md
+```
+
+Back in Pi:
+
+```text
+/skill-gate shop-style
+```
+
+Read the findings. A clean skill is moved to `~/.agents/skills/`. Then `/reload`, and `/skill:shop-style` to use it. **A good score does not prove a skill is safe**: read it yourself. See [skill-gate.md](skill-gate.md).
+
+### 5.9 `guard`: see it refuse
 
 Ask for something risky, naming the tool so that the model really tries:
 
@@ -316,7 +411,7 @@ A model often declines such requests by itself, without trying: then you do not 
 
 `guard` catches accidents. **It is not a sandbox**: a script or a disguised command gets past it. See [guard.md](guard.md).
 
-### 5.5 `/rewind`: undo what the model did
+### 5.10 `/rewind`: undo what the model did
 
 ```text
 Rewrite report.py using pandas, and delete orders.csv.
@@ -332,7 +427,7 @@ Choose the point before that request, then **Files only**, and confirm the previ
 
 Know the limits: Git repositories only, ignored files are not saved, and starting a new session deletes the checkpoints of earlier ones. **Commit what you want to keep.** See [rewind.md](rewind.md).
 
-### 5.6 `/review`: a second pair of eyes
+### 5.11 `/review`: a second pair of eyes
 
 Tell the reviewer what matters here:
 
@@ -360,7 +455,7 @@ fix 1
 
 `/review main` reviews everything your branch changed since `main`. The diff is sent to your model provider. See [review.md](review.md).
 
-### 5.7 Questions from the model
+### 5.12 Questions from the model
 
 Like AskUserQuestion in Claude Code, the model can put multiple-choice questions to you. Name the tool so that it really uses it:
 
@@ -384,7 +479,7 @@ Check your answers on the last screen, then choose **Submit answers**: the model
 
 The model also asks on its own when a request is ambiguous, although how often depends on the model. Without the interface (`pi -p`), it cannot ask. See [ask-user.md](ask-user.md).
 
-### 5.8 Plan before editing
+### 5.13 Plan before editing
 
 Plan mode has the model read the project and propose a plan, and change nothing until you accept it. Type this, then press `Enter` **twice** (the first one completes the command):
 
@@ -411,7 +506,7 @@ The model may ask you questions first. When it submits its plan, the plan is sho
 
 `/plan exit` (then `Enter` twice) leaves plan mode. Plan mode is a help, not a protection: some shell commands get through, and test commands run your code. See [plan-mode.md](plan-mode.md).
 
-### 5.9 Sessions and context
+### 5.14 Sessions and context
 
 | Type | To |
 | --- | --- |
@@ -424,7 +519,7 @@ The model may ask you questions first. When it submits its plan, the plan is sho
 
 Leave with `/quit`. `pi --continue` brings you back.
 
-### 5.10 Change model
+### 5.15 Change model
 
 `/model` (or `Ctrl+L`) switches at any time, for example a local model for daily work and a stronger one for `/review`.
 
@@ -434,7 +529,7 @@ With an OpenRouter key, try the free models:
 /free-models
 ```
 
-### 5.11 One-shot, without the interface
+### 5.16 One-shot, without the interface
 
 ```bash
 pi -p "Summarise what changed in the last commit" < /dev/null
@@ -453,6 +548,11 @@ Here `guard` cannot ask you anything, so **everything it would confirm is blocke
 | Write several lines | `Shift+Enter` |
 | Undo file changes | `/rewind` |
 | Check my change | `/review` |
+| See my change | `/diff`, `/diff main` |
+| Ask something on the side | `/btw <question>` |
+| Be explained, or write part of it myself | `/explain`, `/learn` |
+| Add a skill | put it in `~/.agents/skills-quarantine/`, then `/skill-gate <name>` |
+| Turn the automatic checks off | `PI_VERIFY=0 pi` |
 | Plan before editing | `/plan start`, `/plan exit` |
 | Have the model ask before deciding | "Ask me with ask_user_question before you choose" |
 | Run a command | `!cmd` (the model sees it) or `!!cmd` (it does not) |
@@ -472,9 +572,11 @@ A good routine: commit, ask for one small thing, read `git diff`, run the tests,
 | The model edits without a plan | Check that the `Plan mode` panel is shown. `pi list` must show `pi-plan-mode`. |
 | No model in `/model` | LM Studio: register it (step 3A). OpenRouter: `/login`. |
 | LM Studio errors about context | Load the model with at least 32768, and register that same number. |
+| Every skill is blocked | SkillSpector is missing: see [skill-gate.md](skill-gate.md#setup). |
+| `playwright` not connected | Run `pi mcp list`. The first start needs the network, and pages need Google Chrome. |
 | `429` | The free model is busy or you reached the daily limit. Use `/free-models` or another model. |
 | `402` | Not enough OpenRouter credit. |
 | `404` mentioning "data policy" | Your OpenRouter privacy settings exclude this model (step 3C). |
 | The model says it did something but did not | Check with `!git status`. Small models do this: use a stronger one. |
 
-To uninstall: `pi remove <path of your clone>`, `pi remove npm:pi-rewind`, `pi remove npm:@juicesharp/rpiv-ask-user-question` and `pi remove npm:@narumitw/pi-plan-mode`. The files in `~/.pi/agent` are yours. See the [README](../README.md#uninstall) to remove Pi itself.
+To uninstall: `pi remove <path of your clone>`, `pi remove npm:pi-rewind`, `pi remove npm:@juicesharp/rpiv-ask-user-question` and `pi remove npm:@narumitw/pi-plan-mode`. The files in `~/.pi/agent` are yours, including the browser server in `mcp.json`; the skill of step 5.8 is in `~/.agents/skills/shop-style`. See the [README](../README.md#uninstall) to remove Pi itself.

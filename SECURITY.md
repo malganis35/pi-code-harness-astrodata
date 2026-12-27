@@ -7,7 +7,9 @@ Use the private vulnerability reporting feature of the hosting platform (GitHub 
 ## What this project does and does not protect
 
 - The [`guard` extension](docs/guard.md) is an **accident filter, not a sandbox**. A script run by the agent can get around it; its known gaps are listed on that page. For untrusted repositories or unattended work, use a container or another isolation layer.
-- The skill gate (planned) reduces the risk of installing a hostile skill. It is a static check, not a guarantee.
+- The [skill gate](docs/skill-gate.md) reduces the risk of installing a hostile skill. It is a static check, not a guarantee.
+- The [end checks](docs/verify.md) run the project's code (tests) without asking. Set `PI_VERIFY=0` for a repository you do not trust.
+- The [browser](docs/web-access.md) reads web pages, which can contain instructions meant to trick the agent.
 - Third-party Pi packages and TypeScript extensions run code inside Pi. Review them before use; each one is pinned and logged in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Secrets
