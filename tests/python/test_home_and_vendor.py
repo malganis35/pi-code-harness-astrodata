@@ -48,6 +48,9 @@ def test_both_bootstraps_pin_the_same_versions() -> None:
     assert pin("bootstrap.sh", r'^ASK_SOURCE="([^"]+)"') == pin(
         "bootstrap.ps1", r'^\$AskSource = "([^"]+)"'
     )
+    assert pin("bootstrap.sh", r'^PLAN_SOURCE="([^"]+)"') == pin(
+        "bootstrap.ps1", r'^\$PlanSource = "([^"]+)"'
+    )
 
 
 def test_vendored_lockfile_matches_the_pinned_version() -> None:

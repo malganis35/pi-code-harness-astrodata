@@ -29,6 +29,7 @@ The idea is the same: you type in a terminal, the model reads files, edits them 
 | `/rewind` | `/rewind` (a third-party package, installed by the harness) |
 | `/review` | `/review` (added by the harness) |
 | Multiple-choice questions (AskUserQuestion) | `ask_user_question` (a third-party package, installed by the harness; [ask-user.md](ask-user.md)) |
+| Plan mode (`Shift+Tab`) | `/plan start` (a third-party package, installed by the harness; [plan-mode.md](plan-mode.md)) |
 | `/clear` | `/new` |
 | `/resume`, `/compact`, `/model`, `/login` | Same names |
 | `!command` | `!command`, or `!!command` to keep the output away from the model |
@@ -72,7 +73,7 @@ Check the result:
 
 ```bash
 pi --version     # 1.12.0 or later
-pi list          # your clone, pi-rewind and rpiv-ask-user-question
+pi list          # your clone, pi-rewind, rpiv-ask-user-question and pi-plan-mode
 ```
 
 If `pi` is not found, add `~/.local/bin` to your `PATH` and open a new terminal.
@@ -383,7 +384,34 @@ Check your answers on the last screen, then choose **Submit answers**: the model
 
 The model also asks on its own when a request is ambiguous, although how often depends on the model. Without the interface (`pi -p`), it cannot ask. See [ask-user.md](ask-user.md).
 
-### 5.8 Sessions and context
+### 5.8 Plan before editing
+
+Plan mode has the model read the project and propose a plan, and change nothing until you accept it. Type this, then press `Enter` **twice** (the first one completes the command):
+
+```text
+/plan start
+```
+
+A `Plan mode` panel appears above the input. Then ask:
+
+```text
+Plan how to add a total per customer to the report. Do not implement yet.
+```
+
+The model may ask you questions first. When it submits its plan, the plan is shown beside the conversation and a menu opens.
+
+⚠️ **Do not type while this menu is open:** the text is ignored and `Enter` picks the highlighted entry, at first `Implement here`.
+
+| To | Do |
+| --- | --- |
+| change the plan | `↓` to `Stay in Plan mode`, `Enter`, then type your remarks |
+| run the plan | `Implement here`, `Enter` |
+| keep it for later | `Save for later` |
+| give up | `Discard plan and exit` |
+
+`/plan exit` (then `Enter` twice) leaves plan mode. Plan mode is a help, not a protection: some shell commands get through, and test commands run your code. See [plan-mode.md](plan-mode.md).
+
+### 5.9 Sessions and context
 
 | Type | To |
 | --- | --- |
@@ -396,7 +424,7 @@ The model also asks on its own when a request is ambiguous, although how often d
 
 Leave with `/quit`. `pi --continue` brings you back.
 
-### 5.9 Change model
+### 5.10 Change model
 
 `/model` (or `Ctrl+L`) switches at any time, for example a local model for daily work and a stronger one for `/review`.
 
@@ -406,7 +434,7 @@ With an OpenRouter key, try the free models:
 /free-models
 ```
 
-### 5.10 One-shot, without the interface
+### 5.11 One-shot, without the interface
 
 ```bash
 pi -p "Summarise what changed in the last commit" < /dev/null
@@ -425,6 +453,7 @@ Here `guard` cannot ask you anything, so **everything it would confirm is blocke
 | Write several lines | `Shift+Enter` |
 | Undo file changes | `/rewind` |
 | Check my change | `/review` |
+| Plan before editing | `/plan start`, `/plan exit` |
 | Have the model ask before deciding | "Ask me with ask_user_question before you choose" |
 | Run a command | `!cmd` (the model sees it) or `!!cmd` (it does not) |
 | Change model or thinking | `/model`, `Shift+Tab` |
@@ -440,6 +469,7 @@ A good routine: commit, ask for one small thing, read `git diff`, run the tests,
 | --- | --- |
 | `/init`, `/review` or `/free-models` missing | `pi list` must show your clone. Run `./bootstrap.sh` again, then restart Pi. |
 | The model writes its questions as plain text | Ask it to use the `ask_user_question` tool. `pi list` must show `rpiv-ask-user-question`. |
+| The model edits without a plan | Check that the `Plan mode` panel is shown. `pi list` must show `pi-plan-mode`. |
 | No model in `/model` | LM Studio: register it (step 3A). OpenRouter: `/login`. |
 | LM Studio errors about context | Load the model with at least 32768, and register that same number. |
 | `429` | The free model is busy or you reached the daily limit. Use `/free-models` or another model. |
@@ -447,4 +477,4 @@ A good routine: commit, ask for one small thing, read `git diff`, run the tests,
 | `404` mentioning "data policy" | Your OpenRouter privacy settings exclude this model (step 3C). |
 | The model says it did something but did not | Check with `!git status`. Small models do this: use a stronger one. |
 
-To uninstall: `pi remove <path of your clone>`, `pi remove npm:pi-rewind` and `pi remove npm:@juicesharp/rpiv-ask-user-question`. The files in `~/.pi/agent` are yours. See the [README](../README.md#uninstall) to remove Pi itself.
+To uninstall: `pi remove <path of your clone>`, `pi remove npm:pi-rewind`, `pi remove npm:@juicesharp/rpiv-ask-user-question` and `pi remove npm:@narumitw/pi-plan-mode`. The files in `~/.pi/agent` are yours. See the [README](../README.md#uninstall) to remove Pi itself.

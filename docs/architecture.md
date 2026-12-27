@@ -22,7 +22,7 @@ The repository is both a Pi package and a machine installer.
 flowchart TD
     A["Git repository · pi-code-harness"] --> B["Pi package<br/>extensions, prompts"]
     A --> C["User files in home/<br/>settings, models, MCP, AGENTS.md"]
-    E["Third-party packages, pinned<br/>pi-rewind, ask-user-question"] --> D
+    E["Third-party packages, pinned<br/>pi-rewind, ask-user-question, plan-mode"] --> D
     C -->|chezmoi| D["Pi on the machine<br/>macOS, Linux, Windows"]
     B -->|pi install| D
 ```
@@ -75,7 +75,7 @@ OpenRouter is built into Pi. The bootstrap adds to `~/.pi/agent/models.json` the
 | Post-edit hook | Extension that runs `ruff` through `uvx` | Planned |
 | Diff, web, browser, HTML artifacts, `/btw` | Existing tools or packages, after review | Planned |
 | Word, PowerPoint, Excel | Own skills: `python-docx`, `python-pptx`, `openpyxl` | Planned |
-| Plan mode | `PLAN.md`, then an extension if the need persists | Planned |
+| Plan mode | `pi-plan-mode` 0.68.0 ([plan-mode.md](plan-mode.md)), not a sandbox | Done |
 | Agents | Subagents to deepen the review (`pi-subagents` not adopted: too large to review) | Planned |
 
 ## Targeted confirmations
@@ -154,7 +154,7 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 
 ### Updates
 
-1. Pin the versions of Pi and of the packages. One dependency of the question package is not pinned ([THIRD_PARTY.md](../THIRD_PARTY.md)).
+1. Pin the versions of Pi and of the packages. One dependency of the question package and one of the plan mode package are not pinned ([THIRD_PARTY.md](../THIRD_PARTY.md)).
 2. Update deliberately, then replay the benchmark.
 3. Put a Git tag on every validated state, so it can be restored (no tag yet).
 
@@ -162,7 +162,7 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 
 - [x] Lot 1: bootstrap, models, `guard`, `/init`, `/rewind`, `/review`, benchmark runner, privacy, pinned versions ([report](lot1-report.md))
 - [ ] Lot 2: skill control, end-of-task verification, teaching modes, `ruff` hook, web, browser, diff, artifacts (only the multiple-choice questions and additions to Lot 1 are done)
-- [ ] Lot 3: office skills, adapted skill-creator, plan mode, agents, student profile
+- [ ] Lot 3: office skills, adapted skill-creator, agents, student profile (plan mode is done)
 
 Not verified yet:
 

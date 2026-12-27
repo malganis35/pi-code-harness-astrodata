@@ -186,6 +186,7 @@ def test_fresh_install(box: Sandbox) -> None:
     assert f"pi install {ROOT}" in calls
     assert "pi install npm:pi-rewind@0.5.1" in calls
     assert "pi install npm:@juicesharp/rpiv-ask-user-question@2.16.0" in calls
+    assert "pi install npm:@narumitw/pi-plan-mode@0.68.0" in calls
     assert "pi list" in calls
     assert "pi mcp list" in calls
     assert box.launcher.is_file()

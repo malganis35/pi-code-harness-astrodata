@@ -18,6 +18,7 @@ Resume point for a new session. Update at every step.
 
 - **J-026, J-029** (2026-12-26): beginner [tutorial](tutorial.md). On-screen steps not walked through by hand.
 - **J-028** (2026-12-26): `ask_user_question` from a pinned third-party package ([ask-user.md](ask-user.md)). Not tried with a real model or on Windows.
+- **J-035** (2026-12-27): `/plan` from a pinned third-party package ([plan-mode.md](plan-mode.md)). Its shell filter can be passed. Not tried with a real model or on Windows.
 - **J-030** (2026-12-26): optional second LM Studio server on another machine. Not tried from a second computer.
 - **J-031** (2026-12-26): `guard` recognizes commands behind the `rtk` prefix. Not tried in a real session.
 

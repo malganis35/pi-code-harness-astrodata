@@ -16,6 +16,7 @@ $ProgressPreference = "SilentlyContinue"
 $PiVersion = "1.12.0"
 $RewindSource = "npm:pi-rewind@0.5.1"
 $AskSource = "npm:@juicesharp/rpiv-ask-user-question@2.16.0"
+$PlanSource = "npm:@narumitw/pi-plan-mode@0.68.0"
 $NodeMin = "22.19.0"
 $ChezmoiVersion = "2.75.0"
 $ChezmoiSha256 = "ff4a64907b5070cc1015e1cd6f038e2b1241a44de9077ec6bf9524504e310870"
@@ -255,11 +256,11 @@ function Publish-Configuration([string]$Chezmoi) {
 
 function Add-Package {
     if ($DryRun) {
-        Write-Info "would run: pi install $Package, pi install $RewindSource, pi install $AskSource, then pi list and pi mcp list"
+        Write-Info "would run: pi install $Package, pi install $RewindSource, pi install $AskSource, pi install $PlanSource, then pi list and pi mcp list"
         return
     }
     # Third-party packages, reviewed and pinned: see THIRD_PARTY.md.
-    foreach ($arguments in @(@("install", $Package), @("install", $RewindSource), @("install", $AskSource), @("list"), @("mcp", "list"))) {
+    foreach ($arguments in @(@("install", $Package), @("install", $RewindSource), @("install", $AskSource), @("install", $PlanSource), @("list"), @("mcp", "list"))) {
         $null | & $PiBin @arguments
         if ($LASTEXITCODE) { Exit-Bootstrap "pi $($arguments -join ' ') failed (exit $LASTEXITCODE)" }
     }

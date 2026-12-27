@@ -132,9 +132,10 @@ def main(argv: list[str]) -> int:
         run(command(powershell, dry_run=False), env)
         assert run([*installed_pi(home), "--version"], env).strip() == PI_VERSION
         settings = json.loads((agent / "settings.json").read_text(encoding="utf-8"))
-        assert len(settings["packages"]) == 3, settings
+        assert len(settings["packages"]) == 4, settings
         assert "npm:pi-rewind@0.5.1" in settings["packages"], settings
         assert "npm:@juicesharp/rpiv-ask-user-question@2.16.0" in settings["packages"], settings
+        assert "npm:@narumitw/pi-plan-mode@0.68.0" in settings["packages"], settings
         for name in ("models.json", "mcp.json", "AGENTS.md"):
             assert (agent / name).is_file(), f"{name} missing"
 

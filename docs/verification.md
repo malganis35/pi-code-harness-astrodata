@@ -285,6 +285,21 @@ Source: the public GitHub API of the mirror (`actions/runs`, `actions/runs/<id>/
 
 Confidence: high for the results, medium for what each job covered.
 
+## r. Plan mode (Pi 1.12.0, 2026-12-27)
+
+Two npm packages were run in a macOS sandbox (no outside network, temporary home) with a fake model, on 12 criteria taken from Claude Code's plan mode, each scored 0 to 2. The scores are a judgement, and no real model was used.
+
+| Candidate | Score /24 | Shell while planning |
+| --- | --- | --- |
+| `@narumitw/pi-plan-mode` 0.68.0 | 19 | 9 of 9 mutating commands refused; other ways through found (below) |
+| `@plannotator/pi-extension` 0.29.57 | 15 | 9 of 9 mutating commands ran |
+
+Plannotator also approved a plan by itself without an interface, and let a scripted command of the model approve the plan through its local server. Pi's `plan-mode` example was read, not run.
+
+Ways through `pi-plan-mode` seen in runs: `sort -ro` overwrote a file; `npm test` ran a script that did; text typed in the open review menu was dropped and `Enter` started the implementation.
+
+For `pi-plan-mode` 0.68.0: MIT; no install script; a pattern search of its files and of `pi-tui-kit` 0.80.2 found no network call; a process is started only for the external editor. `tool-policy.ts` was read in part; most files were not. `tests/integration/plan_mode.py` covers the default flow with the draft file, `Stay in Plan mode` and `Implement here` over RPC. The keys of the [tutorial](tutorial.md) were replayed on a simulated screen.
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |
