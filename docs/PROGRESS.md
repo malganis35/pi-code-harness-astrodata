@@ -30,6 +30,7 @@ Resume point for a new session. Update at every step.
 - **Step 2.4** (2026-12-27, J-042): Playwright MCP added ([web-access.md](web-access.md)).
 - **Lot 2 finished** ([lot2-report.md](lot2-report.md)).
 - **J-043** (2026-12-27): README, architecture, security page and tutorial brought up to date with Lot 2. The new tutorial steps were not followed by hand.
+- **J-044** (2026-12-27): the Windows job failed on a test that wrote into a folder only macOS and Linux had created. Fixed; not yet run on Windows.
 
 ## Next
 

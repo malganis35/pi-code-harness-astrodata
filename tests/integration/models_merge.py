@@ -46,6 +46,7 @@ def check_mcp(chezmoi: str, home: Path) -> None:
     """The browser server is added to mcp.json, and a server of yours is never replaced."""
     mcp = home / ".pi" / "agent" / "mcp.json"
     server = json.loads((ROOT / "home" / ".chezmoitemplates" / "playwright.json").read_text())
+    mcp.parent.mkdir(parents=True)
 
     mcp.write_text('{"mcpServers":{"mine":{"command":"x"}}}', encoding="utf-8")
     ok(chezmoi, home)
@@ -78,7 +79,8 @@ def check(chezmoi: str, base: Path) -> None:
         for name in names:
             (models.parent / name).unlink()
 
-    check_mcp(chezmoi, home)
+    # Its own empty home: nothing may have created the folder before, on any system.
+    check_mcp(chezmoi, base / "mcp-home")
 
     # A new machine, nothing configured for LM Studio.
     assert ok(chezmoi, home) == {"providers": {"openrouter": openrouter}}
