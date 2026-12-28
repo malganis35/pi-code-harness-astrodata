@@ -25,4 +25,4 @@ Use the private vulnerability reporting feature of the hosting platform (GitHub 
 
 ## Data sent to model providers
 
-Local models (LM Studio) keep data on the machine; a remote LM Studio (`lmstudio-remote`) receives it over plain HTTP. OpenRouter forwards prompts to upstream providers. By default the harness asks it to use only providers that do not keep them (`data_collection: "deny"`); allowing collection, to use free models, is your explicit choice ([docs/openrouter-privacy.md](docs/openrouter-privacy.md)). For sensitive data use the local model.
+Local models (LM Studio) keep data on the machine; a remote LM Studio (`lmstudio-remote`) receives it over plain HTTP. OpenRouter forwards prompts to upstream providers. By default the harness asks it to use only providers that do not keep them (`data_collection: "deny"`); allowing collection, to use free models, is your explicit choice, and nothing is sent when Pi rejects `models.json` (release `0.1.0` does not block then) ([docs/openrouter-privacy.md](docs/openrouter-privacy.md)). For sensitive data use the local model.

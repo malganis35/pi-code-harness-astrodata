@@ -76,7 +76,7 @@ cd pi-code-harness
 ./bootstrap.sh
 ```
 
-To stay on a fixed version, use `git clone --branch v0.1.0 <repository-url> pi-code-harness`, with the number of the release you want.
+To stay on a fixed version, use `git clone --branch v0.1.0 <repository-url> pi-code-harness`, with the number of the release you want. Avoid `v0.1.0` with OpenRouter: it has a [privacy gap](openrouter-privacy.md#what-the-extension-does), fixed on `main`.
 
 If you will use LM Studio, you can give its address and model in this same run: see [step 3A](#a-local-model-with-lm-studio).
 
@@ -151,7 +151,7 @@ With another machine, your code goes to it over unencrypted HTTP: use a private 
 ### B and C. OpenRouter
 
 1. Create a key on [openrouter.ai](https://openrouter.ai) and **set a spend cap** on it.
-2. Start `pi`, type `/login`, choose OpenRouter, paste the key. Never write a key in a file of your project.
+2. Start `pi`, type `/login`, choose OpenRouter, paste the key. Never write a key in a file of your project. Then type `/privacy`: it shows whether collection is refused.
 3. Type `/model` and pick a model.
 
 For free models, first allow collection, from the harness folder:
@@ -639,6 +639,7 @@ A good routine: commit, ask for one small thing, read `git diff`, run the tests,
 | Every change is blocked | A `harness.json` cannot be read: the message names it. See [permissions.md](permissions.md#a-broken-file). |
 | `429` | The free model is busy or you reached the daily limit. Use `/free-models` or another model. |
 | `402` | Not enough OpenRouter credit. |
+| `OpenRouter request blocked` | Pi rejected `models.json`, so your privacy choice is unknown. Fix the file named in Pi's warning, then restart Pi. |
 | `404` mentioning "data policy" | The model needs data collection, which is refused by default and possibly in your OpenRouter settings: see step 3C. |
 | The model says it did something but did not | Check with `!git status`. Small models do this: use a stronger one. |
 

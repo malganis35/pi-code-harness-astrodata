@@ -102,9 +102,9 @@ Each web search is confirmed. The browser server's tool that runs any code, the 
 
 | Moment | Extension | What it does |
 | --- | --- | --- |
-| A session starts | `skill-gate`, `teach`, `guard`, `hooks` | Names skills that are blocked or unchecked; restores the teaching mode; reads your rules and hooks |
+| A session starts | `skill-gate`, `teach`, `guard`, `hooks`, `openrouter-privacy` | Names skills that are blocked or unchecked; restores the teaching mode; reads your rules and hooks; wraps the OpenRouter provider |
 | Your first request | `guard`, `hooks` | Shows new `allow` rules and new or changed hooks, to accept or not |
-| A request is sent | `teach`, `openrouter-privacy` | Adds the teaching instructions; applies the OpenRouter choice |
+| A request is sent | `teach`, `openrouter-privacy` | Adds the teaching instructions; applies the OpenRouter choice, or blocks the request if `models.json` is rejected |
 | The model calls a tool | `guard`, `skill-gate` | Applies the built-in protections and your rules; refuses the files of a blocked skill |
 | The model calls `review_change` | `review` | Starts the read-only second Pi on the diff, twice per request at most |
 | A Python file was edited | `verify` | Runs `ruff` on it |
