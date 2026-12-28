@@ -40,6 +40,8 @@ Results go to `bench/results/` (not versioned).
 
 ## Reading results
 
+Each run is `pass`, `fail`, `timeout` or `infra`. `infra` is an error of the provider or the network (rate limit, missing credit, no connection): it is retried (`--retries`, `--retry-wait`) and says nothing about the model.
+
 One run per task is a sample, not a measure: models vary between runs. The tasks are small, so passing them does not show that a model can handle a real project.
 
 A new task is a folder in `bench/tasks` with `prompt.md`, `files/`, `check.py` and `solution/`; the tests require the check to fail without the solution and pass with it.

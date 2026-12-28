@@ -27,6 +27,10 @@ usage = {"input": 100, "output": 10, "cost": {"total": 0.02}}
 message = {"role": "assistant", "content": [], "usage": usage, "stopReason": "stop"}
 if mode == "error":
     message["stopReason"], message["errorMessage"] = "error", "model unavailable"
+if mode == "limited":
+    message["stopReason"], message["errorMessage"] = "error", "429: rate limited upstream"
+if mode == "silent":
+    sys.exit("Model not found")
 print("not json")
 print(json.dumps({"type": "message_end", "message": message}))
 sys.exit(1 if mode == "crash" else 0)
@@ -117,3 +121,28 @@ def test_repeat_runs_each_task_several_times(tmp_path: Path, agent: list[str]) -
     assert code == 0
     assert report["passed"] == report["run"] == 3
     assert report["not_run"] == 0
+
+
+@pytest.mark.parametrize(
+    ("mode", "status"),
+    [("solve", "pass"), ("idle", "fail"), ("error", "fail"), ("crash", "fail"),
+     ("limited", "infra"), ("silent", "infra")],
+)  # fmt: skip
+def test_status(mode: str, status: str, agent: list[str]) -> None:
+    assert benchmark.run_task(TASKS[0], fake(agent, mode), "m/x", 60).status == status
+
+
+def test_a_provider_error_is_retried_and_counted_apart(
+    tmp_path: Path, agent: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    out = tmp_path / "out.json"
+    command = shlex.join(fake(agent, "limited"))
+    benchmark.main(
+        ["--model", "m/x", "--pi", command, "--out", str(out), "--task", TASKS[0].name,
+         "--retry-wait", "0"]
+    )  # fmt: skip
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["infra"] == 1
+    assert report["tasks"][0]["attempts"] == 3
+    assert report["cost"] == pytest.approx(0.06)
+    assert "1 provider errors" in capsys.readouterr().out
