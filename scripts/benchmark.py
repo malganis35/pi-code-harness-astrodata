@@ -14,6 +14,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
+import random
 import re
 import shlex
 import shutil
@@ -23,6 +25,8 @@ import tempfile
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
+
+import benchmark_config
 
 ROOT = Path(__file__).resolve().parents[1]
 TASKS_DIR = ROOT / "bench" / "tasks"
@@ -41,6 +45,11 @@ class Task:
     folder: Path
 
     @property
+    def kind(self) -> str:
+        path = self.folder / "kind"
+        return path.read_text(encoding="utf-8").strip() if path.is_file() else ""
+
+    @property
     def prompt(self) -> str:
         return (self.folder / "prompt.md").read_text(encoding="utf-8").strip()
 
@@ -56,6 +65,8 @@ class Result:
     note: str
     status: str
     attempts: int = 1
+    config: str = ""
+    kind: str = ""
 
 
 def load_tasks(folder: Path) -> list[Task]:
@@ -88,7 +99,13 @@ def read_usage(output: str) -> tuple[float, int, int, str, bool]:
     return cost, inputs, outputs, error, answered
 
 
-def run_task(task: Task, agent: list[str], model: str, timeout: float) -> Result:
+def run_task(
+    task: Task,
+    agent: list[str],
+    model: str,
+    timeout: float,
+    env: dict[str, str] | None = None,
+) -> Result:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         work = Path(tmp).resolve() / "project"
         shutil.copytree(task.folder / "files", work)
@@ -97,7 +114,8 @@ def run_task(task: Task, agent: list[str], model: str, timeout: float) -> Result
         started = time.monotonic()
         try:
             done = subprocess.run(  # noqa: S603 - the agent the user asked to benchmark
-                command, cwd=work, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                command, cwd=work, env=env, stdin=subprocess.DEVNULL, capture_output=True,
+                text=True,
                 encoding="utf-8", errors="replace", timeout=timeout,
             )  # fmt: skip
         except subprocess.TimeoutExpired:
@@ -122,12 +140,18 @@ def run_task(task: Task, agent: list[str], model: str, timeout: float) -> Result
 
 
 def run_with_retries(
-    task: Task, agent: list[str], model: str, timeout: float, retries: int, wait: float
+    task: Task,
+    agent: list[str],
+    model: str,
+    timeout: float,
+    retries: int,
+    wait: float,
+    env: dict[str, str] | None = None,
 ) -> Result:
     """Run again after a provider error; the cost of every attempt is kept."""
     spent = 0.0
     for attempt in range(1, retries + 2):
-        result = run_task(task, agent, model, timeout)
+        result = run_task(task, agent, model, timeout, env)
         spent += result.cost
         if result.status != "infra" or attempt > retries:
             break
@@ -151,12 +175,93 @@ def run_check(task: Task, work: Path) -> tuple[bool, str]:
     return False, lines[-1][:200] if lines else "check failed"
 
 
+def git_commit() -> str:
+    """The harness commit, marked when files differ from it."""
+    git = ["git", "-C", str(ROOT)]
+    head = subprocess.run(  # noqa: S603
+        [*git, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=60
+    ).stdout.strip()
+    changed = subprocess.run(  # noqa: S603
+        [*git, "status", "--porcelain"], capture_output=True, text=True, timeout=60
+    ).stdout.strip()
+    return f"{head}-dirty" if changed else head
+
+
+def pi_version(agent: list[str], isolated: bool) -> str:
+    """Asked in an empty agent folder when the run is isolated: not even yours is read."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        home = Path(tmp).resolve()
+        env = benchmark_config.environment(home, home / "agent") if isolated else None
+        done = subprocess.run(  # noqa: S603 - the agent the user asked to benchmark
+            [*agent, "--version"],
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    return done.stdout.strip()
+
+
+def run_all(
+    args: argparse.Namespace,
+    agent: list[str],
+    runs: list[tuple[str, Task]],
+    root: Path,
+    parser: argparse.ArgumentParser,
+) -> list[Result]:
+    templates: dict[str, Path] = {}
+    if args.config:
+        limits = benchmark_config.Limits(args.context_window, args.max_tokens)
+        benchmark_config.warm_cache(list({t.folder for _, t in runs}), root)
+        for config in args.config:
+            try:
+                templates[config] = benchmark_config.build_template(
+                    config, root, agent, args.model, limits
+                )
+            except ValueError as error:
+                parser.error(str(error))
+
+    results: list[Result] = []
+    for number, (config, task) in enumerate(runs):
+        spent = sum(r.cost for r in results)
+        if args.max_cost is not None and spent > args.max_cost:
+            print(f"budget reached ({spent:.4f} USD): stopping")
+            break
+        env, command = None, agent
+        if config:
+            env = benchmark_config.run_environment(templates[config], number)
+            command = [*agent, "--approve", "--no-mcp", "--thinking", args.thinking]
+        result = run_with_retries(
+            task, command, args.model, args.timeout, args.retries, args.retry_wait, env
+        )
+        result.config, result.kind = config, task.kind
+        results.append(result)
+        state = "pass" if result.passed else result.status.upper()
+        line = (
+            f"{state:<7} {config:<8}{task.name:<20} {result.seconds:6.1f}s  {result.cost:.4f} USD"
+        )
+        print(f"{line}  {result.note}".rstrip(), flush=True)
+    return results
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--model", required=True, help="provider/id, as for pi --model")
     parser.add_argument("--task", action="append", help="run only this task (repeatable)")
     parser.add_argument("--repeat", type=int, default=1, help="runs per task")
     parser.add_argument("--timeout", type=float, default=600, help="seconds per task")
+    parser.add_argument(
+        "--config",
+        action="append",
+        choices=benchmark_config.CONFIGS,
+        help="run in an isolated configuration (repeatable); default: your own",
+    )
+    parser.add_argument("--tasks-dir", type=Path, default=TASKS_DIR)
+    parser.add_argument("--thinking", default="off", help="with --config")
+    parser.add_argument("--context-window", type=int, default=32768, help="local models")
+    parser.add_argument("--max-tokens", type=int, default=8000, help="with --config")
+    parser.add_argument("--seed", type=int, default=0, help="order of the runs with --config")
     parser.add_argument("--retries", type=int, default=2, help="after a provider error")
     parser.add_argument("--retry-wait", type=float, default=30, help="seconds between retries")
     parser.add_argument("--max-cost", type=float, help="stop before the next task above this")
@@ -164,47 +269,49 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, help="write the results as JSON")
     args = parser.parse_args(argv)
 
-    tasks = load_tasks(TASKS_DIR)
+    tasks = load_tasks(args.tasks_dir)
     unknown = set(args.task or []) - {t.name for t in tasks}
     if unknown:
         parser.error(f"unknown task: {', '.join(sorted(unknown))}")
     tasks = [t for t in tasks if not args.task or t.name in args.task]
-    tasks = [t for t in tasks for _ in range(args.repeat)]
     agent = shlex.split(args.pi)
     agent[0] = shutil.which(agent[0]) or agent[0]
+    configs = args.config or [""]
+    runs = [(c, t) for c in configs for t in tasks for _ in range(args.repeat)]
+    if args.config:
+        # Shuffled, so that a slow hour of the machine or provider does not hit one side only.
+        random.Random(args.seed).shuffle(runs)  # noqa: S311
 
-    results: list[Result] = []
-    for task in tasks:
-        spent = sum(r.cost for r in results)
-        if args.max_cost is not None and spent > args.max_cost:
-            print(f"budget reached ({spent:.4f} USD): stopping")
-            break
-        result = run_with_retries(
-            task, agent, args.model, args.timeout, args.retries, args.retry_wait
-        )
-        results.append(result)
-        state = "pass" if result.passed else result.status.upper()
-        line = f"{state:<7} {task.name:<18} {result.seconds:6.1f}s  {result.cost:.4f} USD"
-        print(f"{line}  {result.note}".rstrip(), flush=True)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        results = run_all(args, agent, runs, Path(tmp).resolve(), parser)
 
     passed = sum(r.passed for r in results)
     infra = sum(r.status == "infra" for r in results)
     report = {
         "model": args.model,
+        "thinking": args.thinking if args.config else "",
+        "context_window": args.context_window if args.config else None,
+        "max_tokens": args.max_tokens if args.config else None,
+        "timeout": args.timeout,
+        "seed": args.seed,
+        "commit": git_commit(),
+        "pi": pi_version(agent, bool(args.config)),
+        "system": f"{platform.system()} {platform.release()} {platform.machine()}",
+        "date": time.strftime("%Y-%m-%d"),
         "run": len(results),
-        "not_run": len(tasks) - len(results),
+        "not_run": len(runs) - len(results),
         "passed": passed,
         "infra": infra,
         "seconds": round(sum(r.seconds for r in results), 1),
         "cost": sum(r.cost for r in results),
         "tasks": [asdict(r) for r in results],
     }
-    summary = f"{passed}/{len(tasks)} passed, {infra} provider errors"
+    summary = f"{passed}/{len(runs)} passed, {infra} provider errors"
     print(f"{summary}, {report['seconds']}s, {report['cost']:.4f} USD")
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    return 0 if passed == len(tasks) else 1
+    return 0 if passed == len(runs) else 1
 
 
 if __name__ == "__main__":
