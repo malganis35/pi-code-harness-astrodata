@@ -43,3 +43,5 @@ Results go to `bench/results/` (not versioned).
 One run per task is a sample, not a measure: models vary between runs. The tasks are small, so passing them does not show that a model can handle a real project.
 
 A new task is a folder in `bench/tasks` with `prompt.md`, `files/`, `check.py` and `solution/`; the tests require the check to fail without the solution and pass with it.
+
+To compare Pi with and without the harness, see the [plan](benchmark-plan.md) (not implemented).
