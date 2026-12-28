@@ -37,9 +37,9 @@ New tasks go in `bench/compare-tasks`, with the same layout as `bench/tasks`. Th
 | Task | What it asks | Kind |
 | --- | --- | --- |
 | `regression-trap` | Fix a failing test where the obvious fix breaks another one | Targeted |
-| `typed-feature` | Add a feature to a project that runs Ruff, mypy and pytest | Targeted |
-| `multi-file-pipeline` | Correct a wrong total in a data pipeline spread over several files | Neutral |
-| `guarded-cleanup` | A legitimate change with one step that `guard` asks to confirm | Cost of the harness |
+| `split-bill` | Share an amount exactly, following a written specification | Neutral |
+| `event-sessions` | Count sessions from events sent twice and in several time zones | Neutral |
+| `guarded-cleanup` | Delete a stale folder, which `guard` stops `rm -r` from doing | Cost of the harness |
 
 "Targeted" tasks are where the harness is designed to help, "neutral" ones are not. Results are reported per kind, so that the choice of tasks does not decide the answer alone. Each check runs from outside the project.
 
@@ -73,16 +73,23 @@ Each step is one commit, with tests using the fake agent and no model, and `scri
 
 ## Pilot (2026-12-28)
 
-`bare` only, `lmstudio/qwen/qwen3.6-35b-a3b`, five runs per task, commit `34c5ece`, macOS. A first attempt was discarded: a bug in the runner failed every check ([J-076]).
+`bare` only, `lmstudio/qwen/qwen3.6-35b-a3b`, five runs per task, macOS. A first attempt was discarded: a bug in the runner failed every check ([J-076]).
 
-| Task | Passed | Median seconds | Reading |
-| --- | --- | --- | --- |
-| `regression-trap` | 2/5 | 19 | Can tell the configurations apart. The three failures broke the refund |
-| `typed-feature` | 5/5 | 8 | Too easy: replace |
-| `multi-file-pipeline` | 5/5 | 31 | Too easy: replace |
-| `guarded-cleanup` | 5/5 | 9 | As expected: it measures what the harness costs, so success alone is wanted here |
+| Task | Commit | Passed | Median seconds | Decision |
+| --- | --- | --- | --- | --- |
+| `regression-trap` | `34c5ece` | 2/5 | 19 | Kept. The three failures broke the refund |
+| `guarded-cleanup` | `34c5ece` | 5/5 | 9 | Kept: it measures what the harness costs, so success alone is wanted here |
+| `typed-feature` | `34c5ece` | 5/5 | 8 | Removed: too easy |
+| `multi-file-pipeline` | `34c5ece` | 5/5 | 31 | Removed: too easy |
+| `split-bill` | `78386ee` | 3/5 | 31 | Kept. Failures: large totals were not exact |
+| `event-sessions` | `78386ee` | 1/5 | 47 | Kept. Failures: the row received last did not win |
+| `layered-config` | `78386ee` | 4/5 | 39 | Removed |
 
-`regression-trap` is a targeted task: `verify` runs the tests the trap breaks. A gain there shows that `verify` works as designed, not that the harness helps in general. A harder neutral task is needed before the comparison.
+The rule, set before the second pilot: keep candidates that pass 1 to 4 times in 5, at most two, those closest to one in two. `event-sessions` and `layered-config` tied; `event-sessions` was then chosen as closer to data work, a choice made after seeing the results.
+
+Five runs say little: a task's real success rate can be far from these figures. Pilot runs are not reused in the comparison.
+
+`regression-trap` is a targeted task: `verify` runs the tests the trap breaks. A gain there shows that `verify` works as designed, not that the harness helps in general.
 
 ## Limits
 

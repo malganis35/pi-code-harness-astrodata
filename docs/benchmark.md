@@ -41,8 +41,8 @@ The comparison has its own tasks, in `bench/compare-tasks` (`--tasks-dir bench/c
 | Task | What it asks | Kind |
 | --- | --- | --- |
 | `regression-trap` | Fix a failing test where the obvious fix breaks another one | targeted |
-| `typed-feature` | Add a function to a project checked by Ruff, mypy and pytest | targeted |
-| `multi-file-pipeline` | Fix a total inflated by a customer history | neutral |
+| `split-bill` | Share an amount exactly, following a written specification | neutral |
+| `event-sessions` | Count sessions from events sent twice and in several time zones | neutral |
 | `guarded-cleanup` | Delete a stale folder, which `guard` stops `rm -r` from doing | cost |
 
 "Targeted" tasks are where the harness is designed to help, "neutral" ones are not.

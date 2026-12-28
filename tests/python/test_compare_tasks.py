@@ -35,12 +35,9 @@ def agent(tmp_path: Path, task: benchmark.Task, mode: str) -> list[str]:
 def test_the_tasks_and_their_kinds() -> None:
     assert {t.name: t.kind for t in TASKS} == {
         "event-sessions": "neutral",
-        "layered-config": "neutral",
         "split-bill": "neutral",
         "guarded-cleanup": "cost",
-        "multi-file-pipeline": "neutral",
         "regression-trap": "targeted",
-        "typed-feature": "targeted",
     }
 
 
