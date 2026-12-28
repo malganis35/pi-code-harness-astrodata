@@ -86,13 +86,14 @@ def session(env: dict[str, str], work: Path) -> tuple[list[str], str, str]:
     raise AssertionError(f"pi stopped early: {report}")
 
 
-def check(base: Path, port: int) -> None:
+def check(base: Path, port: int, value: str | None) -> None:
     agent, work = base / "agent", base / "work"
     agent.mkdir()
     work.mkdir()
     models = [{"id": i, "api": "openai-completions"} for i in MODELS]
-    routing = {"openRouterRouting": {"data_collection": "deny"}}
-    provider = {"baseUrl": f"http://127.0.0.1:{port}/v1", "models": models, "compat": routing}
+    provider: dict[str, Any] = {"baseUrl": f"http://127.0.0.1:{port}/v1", "models": models}
+    if value:
+        provider["compat"] = {"openRouterRouting": {"data_collection": value}}
     (agent / "models.json").write_text(json.dumps({"providers": {"openrouter": provider}}))
     env = {k: v for k, v in os.environ.items() if not k.startswith(("PI_", "OPENROUTER"))}
     env.update(HOME=str(base), USERPROFILE=str(base), PI_CODING_AGENT_DIR=str(agent))
@@ -123,7 +124,11 @@ def main() -> None:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-            check(Path(tmp).resolve(), server.server_port)
+            check(Path(tmp).resolve(), server.server_port, "deny")
+        # Nothing written in models.json: the probes must still ask for "deny".
+        PROBES.clear()
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            check(Path(tmp).resolve(), server.server_port, None)
     finally:
         server.shutdown()
     print("free-models: only answering models are offered, and the choice is applied")

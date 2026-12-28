@@ -13,7 +13,7 @@ It needs an OpenRouter key (`/login` or `OPENROUTER_API_KEY`). The choice applie
 
 1. It asks OpenRouter for the model list with your key. According to OpenRouter's settings page, that list only holds models the key may use.
 2. It keeps free models that can call tools and that your version of Pi knows.
-3. It sends each one a very small request ("Say OK"), following the `data_collection` choice of your `models.json`. No file or conversation is sent.
+3. It sends each one a very small request ("Say OK"), following the `data_collection` choice of your `models.json`, `"deny"` when there is none; none is sent when Pi rejects that file. No file or conversation is sent.
 
 ## Limits
 

@@ -3,6 +3,7 @@
  * answer, and switch the session to the chosen one. See docs/free-models.md.
  */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { configRejected, routingOf } from "../openrouter-privacy.ts";
 import { candidates, probeAll } from "./openrouter.ts";
 
 const DEFAULT_URL = "https://openrouter.ai/api/v1";
@@ -15,6 +16,10 @@ export default function freeModels(pi: ExtensionAPI) {
       const tell = (text: string, level: "info" | "warning" | "error" = "info") =>
         ctx.mode === "print" ? console.log(text) : ctx.ui.notify(text, level);
       try {
+        // A probe is a request too: none when the privacy choice is unknown.
+        if (configRejected(ctx.modelRegistry.getError())) {
+          return tell("free-models: Pi rejected models.json, nothing is sent. Fix it.", "error");
+        }
         const key = await ctx.modelRegistry.getApiKeyForProvider("openrouter");
         if (!key) return tell("free-models: no OpenRouter key. Use /login.", "error");
         const find = (id: string) => ctx.modelRegistry.find("openrouter", id);
@@ -34,8 +39,7 @@ export default function freeModels(pi: ExtensionAPI) {
         if (!ids.length) return tell("free-models: no free model to test", "warning");
 
         ctx.ui.setStatus("free-models", `testing ${ids.length} models...`);
-        const routing = (any?.compat as { openRouterRouting?: object } | undefined)
-          ?.openRouterRouting;
+        const routing = { data_collection: "deny", ...routingOf(any) };
         const results = await probeAll(ids, { baseUrl, key, routing });
         const lines = results.map(
           (r) => `${r.problem ? "no " : "yes"}  ${r.id}  ${r.problem ?? ""}`,

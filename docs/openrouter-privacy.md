@@ -16,7 +16,7 @@ In PowerShell: `$env:PI_OPENROUTER_DATA_COLLECTION = "allow"; .\bootstrap.ps1`. 
 
 The bootstrap merges these keys into `~/.pi/agent/models.json`. A value you already set is kept.
 
-- **OpenRouter:** `compat.openRouterRouting.data_collection: "deny"` for the whole provider. It is written by the bootstrap: the harness installed as a Pi package alone sends no choice, and your OpenRouter account settings apply.
+- **OpenRouter:** `compat.openRouterRouting.data_collection: "deny"` for the whole provider. The extension applies `"deny"` even when nothing is written there, so the harness installed as a Pi package alone refuses collection too.
 - **LM Studio:** only when you ask for it:
 
   ```bash
@@ -35,17 +35,27 @@ The bootstrap merges these keys into `~/.pi/agent/models.json`. A value you alre
 
 - **LM Studio from WSL:** `localhost` may not reach a server running on Windows. Pass `PI_LMSTUDIO_BASE_URL=http://<Windows host address>:1234/v1`; `ip route show default` in WSL usually shows that address. Not tested: no WSL machine was available.
 
-## Why there is also an extension
+## What the extension does
 
-Pi sends `openRouterRouting` only with the OpenAI Chat Completions protocol. OpenRouter's Anthropic models (25 of them on 2026-12-26) use the Messages protocol, where Pi drops it without a warning, so a `"deny"` you set would not be applied. `extensions/openrouter-privacy.ts` adds your preferences for that protocol, including for compaction and summaries. `tests/integration/openrouter_privacy.py` sets `"deny"`, runs the real Pi against a local fake server and fails if any request lacks it.
+`extensions/openrouter-privacy.ts` wraps Pi's OpenRouter provider when a session starts, so every chat request, on both wire protocols, with compaction, summaries, retries and the reviewer, carries `data_collection`:
+
+- what `models.json` says for that model, `"allow"` or `"deny"`;
+- `"deny"` when it says nothing.
+
+**When Pi rejects `models.json`, nothing is sent to OpenRouter.** Any mistake in the file, even in another provider, makes Pi ignore all of it, a `"deny"` included. The request fails with the key to check; fix the file that Pi's warning names. Release `0.1.0` does not do this: there, a broken file sends requests with no restriction.
+
+`/privacy` shows what is in force (`DENY`, `ALLOW` or `BLOCKED`) and whether it comes from `models.json` or from the harness default.
+
+Pi itself sends `openRouterRouting` only with the Chat Completions protocol, so without the extension Anthropic models would lose it without a warning. `tests/integration/openrouter_privacy.py` runs the real Pi against a local fake server for `"deny"`, nothing configured, `"allow"` and a rejected file.
 
 ## Limits of a `"deny"`
 
-- The account-wide setting in [OpenRouter privacy settings](https://openrouter.ai/settings/privacy) is separate and is enforced by OpenRouter. If it disables providers that train on inputs, it also blocks them when `models.json` says `"allow"`: to use such free models, allow collection in both places.
-- If the extension does not load (`pi -ne`, a load error, the package removed), Anthropic models are sent **without** your `"deny"`.
-- Image and classifier models are not covered.
-- Another extension that calls the model libraries directly, without going through Pi, is not covered.
-- Verified: what Pi **sends**, and that OpenRouter accepts it. That it enforces it is stated by their API reference.
+- The account-wide setting in [OpenRouter privacy settings](https://openrouter.ai/settings/privacy) is separate and is enforced by OpenRouter. It is the only protection that does not depend on this computer. If it disables providers that train on inputs, it also blocks them when `models.json` says `"allow"`: to use such free models, allow collection in both places.
+- If the extension does not load (`pi -ne`, a load error, the package removed), nothing is added or blocked.
+- Image and classifier requests are not covered.
+- An extension that calls the model libraries or OpenRouter directly, or that registers the `openrouter` provider again after this one, is not covered.
+- Not tried: the interactive screen, `/reload`, `/new` and a sign-in with OAuth.
+- Verified: what Pi **sends**, and that OpenRouter accepts it. That it enforces it is stated by their API reference. It does not prove what a provider keeps.
 
 ## Free models
 

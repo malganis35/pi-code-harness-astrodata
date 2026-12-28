@@ -110,7 +110,7 @@ Each web search is confirmed. The browser server's tool that runs any code, the 
 | A Python file was edited | `verify` | Runs `ruff` on it |
 | An event you set a hook on | `hooks` | Runs your command, once you accepted it ([hooks.md](hooks.md)) |
 | The agent is about to stop | `verify` | Runs `ruff`, `mypy`, `pytest`; sends failures back, 3 times at most |
-| You type a command | `review`, `diff`, `btw`, `free-models`, `guard`, `hooks` | Read-only views and side questions; `/permissions` and `/hooks` show what is in force |
+| You type a command | `review`, `diff`, `btw`, `free-models`, `guard`, `hooks` | Read-only views and side questions; `/permissions`, `/hooks` and `/privacy` show what is in force |
 
 ## Skills: control and creation
 
@@ -147,7 +147,7 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 ### Privacy and costs
 
 - **By default, `data_collection: "deny"`** (owner decision, 2026-12-28): OpenRouter only uses providers that do not keep what Pi sends. Allowing it, to use free models, is explicit (`PI_OPENROUTER_DATA_COLLECTION=allow`). Installations made between 2026-12-26 and then keep `"allow"` until changed.
-- A `"deny"` set in `models.json` is applied to both OpenRouter protocols, thanks to the `openrouter-privacy` extension ([openrouter-privacy.md](openrouter-privacy.md)).
+- The `openrouter-privacy` extension wraps the OpenRouter provider: the choice of `models.json`, or `"deny"`, goes on both protocols, nothing is sent when Pi rejects the file, and `/privacy` shows what is in force ([openrouter-privacy.md](openrouter-privacy.md)).
 - The OpenRouter key carries a spending cap.
 
 ### Models and context

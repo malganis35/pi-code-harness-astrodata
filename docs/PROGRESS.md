@@ -89,6 +89,10 @@ This replaces the decision above (J-058): `"deny"` by default, `"allow"` on requ
 
 Tags `vX.Y.Z` on GitLab and GitHub, first one `0.1.0`, made by hand with `scripts/release.py` (`prepare`, then `tag` once CI passes). Done: configuration and script, rehearsed on a throwaway clone; release pipelines and [the guide](release.md). `v0.1.0` published on GitHub on 2026-12-28 as immutable ([verification.md](verification.md), section q2). To do: check the GitLab release and the tag protections on both hosts, which were not observed.
 
+## OpenRouter privacy gaps (2026-12-28, J-065)
+
+Release `0.1.0` sends OpenRouter requests with no restriction when Pi rejects `models.json`. Fixed: [spec](openrouter-privacy-spec.md), [guide](openrouter-privacy.md). To do: the owner releases `0.1.1` and tries `/privacy` on screen.
+
 ## Known limits to review later
 
 - **`/init` writes wrong commands with the local model** (noted 2026-12-26). `qwen/qwen3.6-35b-a3b` wrote `pip install -e ".[dev]"` in 3 runs of 3 on a small Python project where `dev` is a dependency group, not an extra; it did not always mark it "(not verified)", and prompt steps leaked into "Do not". **Until then:** read `AGENTS.md` before relying on it. **To try:** the same project with another model (local or OpenRouter) in the Step 1.8 benchmark; if only small models fail, document which model to use for `/init`. Detail: [verification.md](verification.md), section l.

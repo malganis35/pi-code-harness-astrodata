@@ -393,3 +393,22 @@ For `pi-plan-mode` 0.68.0: MIT; no install script; a pattern search of its files
 - `pi.registerTool()` with `promptSnippet` and `promptGuidelines`; a thrown error in `execute` is reported to the model as a failed call (`docs/extensions.md`, "Signaling errors"). **Confidence: high** (`tests/integration/review.py`).
 - `typebox` is provided by the host and declared in `peerDependencies` with `"*"` (`docs/packages.md`).
 - `before_agent_start` runs once per request of the user: used to reset the review count, as `verify` does.
+
+## s. OpenRouter privacy: what an extension can enforce (Pi 1.12.0, 2026-12-28)
+
+Step 0 of [openrouter-privacy-spec.md](openrouter-privacy-spec.md). Throwaway extensions, the real Pi in RPC and print mode, a temporary `HOME`, a fake key, a local fake server and a dead proxy for every other address. The extensions are not in the repository.
+
+**Found in the current harness.** When `models.json` does not match Pi's schema, Pi prints a warning and ignores the **whole file** (`dist/core/model-config.js`, `ModelConfig.load`). With the present extension, all 8 requests then left **without** any `data_collection`, in two cases: the value `"denny"`, and a valid `"deny"` next to a wrong type in another provider. In a real installation they would go to OpenRouter, where only the account settings apply. Release `0.1.0` has this behaviour; the harness now blocks in both cases (`tests/integration/openrouter_privacy.py`, which also covers a tool call, a compaction, a `--no-extensions` run and `/privacy`).
+
+| Question | Result |
+| --- | --- |
+| `before_provider_request` | Not enough: not called for compaction and summaries (section d; `sdk.js` passes it only to session turns). An error thrown by its handler is caught, so it cannot block a request (`runner.js`, `emitBeforeProviderRequest`) |
+| `registerProvider(name, { api, streamSimple })` | Not enough: used for one `api` only (`provider-composer.js`, `streamWith`) |
+| `registerProvider(provider)` with a wrapper of `ctx.modelRegistry.getProvider("openrouter")`, made at `session_start` | Works on both protocols: the preference was on every request of 2 turns, a side question and a compaction, on the retried request after a 529, and in print mode with `--no-extensions` |
+| Block before sending | Works: an error thrown in `onPayload` from that wrapper; no request reached the server. The user sees it as the request's error (seen on a turn and on a compaction) |
+| Effective value | `model.compat.openRouterRouting` (provider and model levels already merged by Pi) |
+| Source of the value | Not given by the API: the extension must read `models.json` itself (`getAgentDir()`), comments allowed. `ctx.modelRegistry.getError()` tells that Pi rejected the file |
+
+Consequences for the design: the wrapper must block when the file cannot be read or is rejected by Pi, and must not depend on code that can throw while it is installed, since Pi goes on without it.
+
+Not verified: the interactive screen, `/reload` and `/new`, another extension registering `openrouter` afterwards, `/login` with OAuth, the online catalog refresh through the wrapper, branch summaries, cache warming, a turn with a tool call, virtual models, and a `modelOverrides` value. Images and classifiers were left out, as in the spec.

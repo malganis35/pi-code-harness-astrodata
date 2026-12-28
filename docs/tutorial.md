@@ -611,6 +611,7 @@ Here `guard` cannot ask you anything, so **everything it would confirm is blocke
 | Word, Excel or PowerPoint file | ask for it |
 | Turn the automatic checks off | `PI_VERIFY=0 pi` |
 | See my permission rules, my hooks | `/permissions`, `/hooks` |
+| See what OpenRouter may do with my data | `/privacy` |
 | Search the web | ask for it, then accept the query |
 | Change the harness itself with Pi | `PI_HARNESS_DEV=1 pi` |
 | Plan before editing | `/plan start`, `/plan exit` |
