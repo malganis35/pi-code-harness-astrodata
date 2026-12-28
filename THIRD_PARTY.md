@@ -39,6 +39,7 @@ Versions are pinned in `package.json`, `pyproject.toml`, `scripts/check.sh` and 
 | Biome | 2.6.12 | MIT OR Apache-2.0 | Markdown is excluded: it widens table columns |
 | `@types/node` | 22.19.0 | MIT | |
 | ruff | 0.17.8 | MIT | |
+| Commitizen | 4.21.1 | MIT | Computes the version and writes the changelog, through `scripts/release.py`. Its dependencies (versions in `uv.lock`, not age-limited) are under MIT, BSD and Apache licences |
 | mypy | 2.5.0 | MIT | |
 | pytest, pytest-cov | 9.2.0, 7.1.0 | MIT | |
 | yamllint | 1.38.0 | GPL-3.0-or-later | Run as a tool only; no code is copied or linked |

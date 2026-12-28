@@ -85,6 +85,10 @@ The default is now `data_collection: "allow"`, so that free models can be used: 
 
 This replaces the decision above (J-058): `"deny"` by default, `"allow"` on request with `PI_OPENROUTER_DATA_COLLECTION`. Existing installations keep their value.
 
+## Releases (owner, 2026-12-28)
+
+Tags `vX.Y.Z` on GitLab and GitHub, first one `0.1.0`, made by hand with `scripts/release.py` (`prepare`, then `tag` once CI passes). Done: configuration and script, rehearsed on a throwaway clone. To do: release pipelines, guides, the protection settings on both hosts, then the first release.
+
 ## Known limits to review later
 
 - **`/init` writes wrong commands with the local model** (noted 2026-12-26). `qwen/qwen3.6-35b-a3b` wrote `pip install -e ".[dev]"` in 3 runs of 3 on a small Python project where `dev` is a dependency group, not an extra; it did not always mark it "(not verified)", and prompt steps leaked into "Do not". **Until then:** read `AGENTS.md` before relying on it. **To try:** the same project with another model (local or OpenRouter) in the Step 1.8 benchmark; if only small models fail, document which model to use for `/init`. Detail: [verification.md](verification.md), section l.
