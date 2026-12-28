@@ -54,7 +54,7 @@ Pi itself sends `openRouterRouting` only with the Chat Completions protocol, so 
 - If the extension does not load (`pi -ne`, a load error, the package removed), nothing is added or blocked.
 - Image and classifier requests are not covered.
 - An extension that calls the model libraries or OpenRouter directly, or that registers the `openrouter` provider again after this one, is not covered.
-- Not tried: the interactive screen, `/reload`, `/new` and a sign-in with OAuth.
+- Tried by hand by the owner (2026-12-28): `/privacy` on screen, before and after `/new`. Not tried: `/reload` and a sign-in with OAuth.
 - Verified: what Pi **sends**, and that OpenRouter accepts it. That it enforces it is stated by their API reference. It does not prove what a provider keeps.
 
 ## Free models

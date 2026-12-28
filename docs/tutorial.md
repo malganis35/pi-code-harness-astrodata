@@ -76,7 +76,7 @@ cd pi-code-harness
 ./bootstrap.sh
 ```
 
-To stay on a fixed version, use `git clone --branch v0.1.0 <repository-url> pi-code-harness`, with the number of the release you want. Avoid `v0.1.0` with OpenRouter: it has a [privacy gap](openrouter-privacy.md#what-the-extension-does), fixed on `main`.
+To stay on a fixed version, use `git clone --branch v0.1.0 <repository-url> pi-code-harness`, with the number of the release you want. Avoid `v0.1.0` with OpenRouter: it has a [privacy gap](openrouter-privacy.md#what-the-extension-does), fixed in `0.1.1`.
 
 If you will use LM Studio, you can give its address and model in this same run: see [step 3A](#a-local-model-with-lm-studio).
 

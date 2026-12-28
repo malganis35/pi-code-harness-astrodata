@@ -91,7 +91,7 @@ Tags `vX.Y.Z` on GitLab and GitHub, first one `0.1.0`, made by hand with `script
 
 ## OpenRouter privacy gaps (2026-12-28, J-065)
 
-Release `0.1.0` sends OpenRouter requests with no restriction when Pi rejects `models.json`. Fixed: [spec](openrouter-privacy-spec.md), [guide](openrouter-privacy.md). To do: the owner releases `0.1.1` and tries `/privacy` on screen.
+Release `0.1.0` sends OpenRouter requests with no restriction when Pi rejects `models.json`. Fixed: [spec](openrouter-privacy-spec.md), [guide](openrouter-privacy.md). The owner tried `/privacy` on screen. To do: the owner releases `0.1.1`.
 
 ## Known limits to review later
 
