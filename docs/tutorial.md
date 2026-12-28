@@ -9,6 +9,8 @@ You need to know Claude Code and basic Git. You do not need to know Pi.
 > **Added on 2026-12-27:** the steps on automatic checks, teaching modes, `/diff` and `/btw`, HTML pages, the browser and skills (5.4 to 5.8). Their features are tested automatically, but **nobody has followed these steps as written**, and the browser was never tried on a public site.
 >
 > **Also added on 2026-12-27:** Office files (5.7), writing a skill with the agent (5.8) and a review asked in plain words (5.11). The Excel request, then writing, approving and using the `region-report` skill, were tried with a local model, without the interface; trying a skill on cases and the rest of the new text were not.
+>
+> **Added on 2026-12-28:** your own rules and hooks (5.9) and the web search (5.7). The features are tested automatically, but **nobody has followed these steps as written**.
 
 1. [Pi for a Claude Code user](#1-pi-for-a-claude-code-user)
 2. [Install](#2-install)
@@ -28,14 +30,14 @@ The idea is the same: you type in a terminal, the model reads files, edits them 
 | `claude --continue` | `pi --continue` |
 | `CLAUDE.md` | `AGENTS.md`. Pi also reads `CLAUDE.md`, but only in a folder that has no `AGENTS.md`. |
 | `/init` | `/init` (added by the harness) |
-| Permission prompts | **Pi does not ask before each tool call.** The harness adds `guard`, which confirms or blocks only the risky ones. |
+| Permission prompts | **Pi does not ask before each tool call.** The harness adds `guard`, which confirms or blocks only the risky ones. You can add your own rules in `harness.json` ([permissions.md](permissions.md)). |
 | `Shift+Tab` changes the permission mode | `Shift+Tab` changes the thinking level |
 | `/rewind` | `/rewind` (a third-party package, installed by the harness) |
 | `/review` | `/review` (added by the harness); you can also ask for a review in plain words |
 | Multiple-choice questions (AskUserQuestion) | `ask_user_question` (a third-party package, installed by the harness; [ask-user.md](ask-user.md)) |
 | Plan mode (`Shift+Tab`) | `/plan start` (a third-party package, installed by the harness; [plan-mode.md](plan-mode.md)) |
 | `/clear` | `/new` |
-| Hooks that check the code | Built in: the Python the agent writes is checked ([verify.md](verify.md)) |
+| Hooks | The Python the agent writes is checked without any setup ([verify.md](verify.md)); your own commands go in `harness.json` ([hooks.md](hooks.md)) |
 | Explanatory and learning output styles | `/explain`, `/learn` ([teach.md](teach.md)) |
 | `/diff`, `/btw` | Same names ([diff.md](diff.md), [btw.md](btw.md)) |
 | Web search, browser | A DuckDuckGo and a Playwright MCP server, added by the harness ([web-access.md](web-access.md)) |
@@ -356,7 +358,7 @@ Your changes since the last commit, new files included. The model does not see t
 
 A side answer that does not enter the conversation. It still costs one request. See [diff.md](diff.md) and [btw.md](btw.md).
 
-### 5.7 A page to look at, and the browser
+### 5.7 A page to look at, the browser and web search
 
 ```text
 Make an HTML page with a bar chart of the revenue per region.
@@ -384,7 +386,7 @@ The agent can also search the web:
 Search the web for the official Python site.
 ```
 
-`guard` shows the query and asks before it leaves for DuckDuckGo.
+`guard` shows the query and asks before it leaves for DuckDuckGo. Never put client names or internal data in a search. DuckDuckGo may block or limit requests: the agent then gets an error or no result.
 
 ### 5.8 Skills, scanned first
 
@@ -444,13 +446,15 @@ To add your own rules, write them in a `.pi/harness.json` file at the root of th
 
 See [permissions.md](permissions.md).
 
+The agent cannot write to a `.pi/harness.json`, nor to the folder you cloned the harness into: these are your rules, not its own.
+
 A **hook** runs a command of yours on an event. Put this in `~/.pi/agent/harness.json`, restart Pi, send any request and accept the hook: Ruff then checks every Python file the agent edits.
 
 ```json
 { "hooks": [ { "event": "after_edit", "match": "**/*.py", "command": ["uvx", "ruff", "check", "{file}"] } ] }
 ```
 
-`/hooks` shows what is on. See [hooks.md](hooks.md).
+If the file already exists, add the `hooks` key to it. `/hooks` shows what is on, and `PI_HOOKS=0 pi` turns hooks off. See [hooks.md](hooks.md).
 
 ### 5.10 `/rewind`: undo what the model did
 
@@ -578,7 +582,7 @@ With an OpenRouter key, try the free models:
 pi -p "Summarise what changed in the last commit" < /dev/null
 ```
 
-Here `guard` cannot ask you anything, so **everything it would confirm is blocked**. `< /dev/null` stops Pi from waiting for input.
+Here `guard` cannot ask you anything, so **everything it would confirm is blocked**, web searches included, and new hooks do not run. `< /dev/null` stops Pi from waiting for input.
 
 ## 6. Cheat sheet
 
@@ -598,6 +602,9 @@ Here `guard` cannot ask you anything, so **everything it would confirm is blocke
 | Write a skill | `/skill:skill-creator <what it should do>` |
 | Word, Excel or PowerPoint file | ask for it |
 | Turn the automatic checks off | `PI_VERIFY=0 pi` |
+| See my permission rules, my hooks | `/permissions`, `/hooks` |
+| Search the web | ask for it, then accept the query |
+| Change the harness itself with Pi | `PI_HARNESS_DEV=1 pi` |
 | Plan before editing | `/plan start`, `/plan exit` |
 | Have the model ask before deciding | "Ask me with ask_user_question before you choose" |
 | Run a command | `!cmd` (the model sees it) or `!!cmd` (it does not) |
@@ -619,9 +626,11 @@ A good routine: commit, ask for one small thing, read `git diff`, run the tests,
 | LM Studio errors about context | Load the model with at least 32768, and register that same number. |
 | Every skill is blocked | SkillSpector is missing: see [skill-gate.md](skill-gate.md#setup). |
 | `playwright` not connected | Run `pi mcp list`. The first start needs the network, and pages need Google Chrome. |
+| `ddg` not connected | Run `pi mcp list`. The first start needs the network, to download the server. |
+| Every change is blocked | A `harness.json` cannot be read: the message names it. See [permissions.md](permissions.md#a-broken-file). |
 | `429` | The free model is busy or you reached the daily limit. Use `/free-models` or another model. |
 | `402` | Not enough OpenRouter credit. |
 | `404` mentioning "data policy" | Your OpenRouter privacy settings exclude this model (step 3C). |
 | The model says it did something but did not | Check with `!git status`. Small models do this: use a stronger one. |
 
-To uninstall: `pi remove <path of your clone>`, `pi remove npm:pi-rewind`, `pi remove npm:@juicesharp/rpiv-ask-user-question` and `pi remove npm:@narumitw/pi-plan-mode`. The files in `~/.pi/agent` are yours, including the browser server in `mcp.json`; the skills of step 5.8 are in `~/.agents/skills/`. See the [README](../README.md#uninstall) to remove Pi itself.
+To uninstall: `pi remove <path of your clone>`, `pi remove npm:pi-rewind`, `pi remove npm:@juicesharp/rpiv-ask-user-question` and `pi remove npm:@narumitw/pi-plan-mode`. The files in `~/.pi/agent` are yours, including the search and browser servers in `mcp.json` and your `harness.json`; the skills of step 5.8 are in `~/.agents/skills/`. See the [README](../README.md#uninstall) to remove Pi itself.

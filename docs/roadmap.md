@@ -4,6 +4,8 @@ The plan for Lots 2 and 3 and the way of working, taken from the original missio
 
 Lot 1 is finished ([lot1-report.md](lot1-report.md)). The owner approved Lot 2 on 2026-12-27, in this order: 2.2, 2.3, 2.1, 2.5, 2.4.
 
+After Lot 3, on 2026-12-28: [permission rules](permissions.md), [hooks](hooks.md) (those of a project are not built) and [web search](web-access.md).
+
 ## Lot 2 - Quality and comfort
 
 | Step | Build | Verify | State |

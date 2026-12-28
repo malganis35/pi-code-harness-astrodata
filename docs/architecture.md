@@ -1,6 +1,6 @@
 # Pi setup architecture
 
-Last updated 2026-12-27. This page describes what the repository does today; what is only planned is marked as planned. The first version was a design proposal written in French before anything was tested. Where [verification.md](verification.md) contradicts this page, `verification.md` wins.
+Last updated 2026-12-28. This page describes what the repository does today; what is only planned is marked as planned. The first version was a design proposal written in French before anything was tested. Where [verification.md](verification.md) contradicts this page, `verification.md` wins.
 
 ## Decisions
 
@@ -9,7 +9,7 @@ A single Git repository installs and configures Pi identically on macOS, WSL/Lin
 | Topic | Choice |
 | --- | --- |
 | Models | LM Studio (local) and OpenRouter |
-| Protection | Targeted confirmations |
+| Protection | Targeted confirmations, plus your own allow, ask and deny rules |
 | Distribution | Pi package (extensions, skills, prompts, themes) |
 | Configuration files | chezmoi |
 | Python | `uv` only |
@@ -57,6 +57,8 @@ The bootstrap can be run again without breaking anything:
 
 It never asks for or stores a key.
 
+Your own [permission rules](permissions.md) and [hooks](hooks.md) are not installed by the bootstrap: you write them in `~/.pi/agent/harness.json`, and a project may add rules in `.pi/harness.json`. What you have accepted is recorded next to the first file.
+
 A new safety extension must also be reloaded by name in `extensions/review/reviewer.ts`, because the reviewer starts with `--no-extensions`.
 
 ## Models
@@ -90,7 +92,9 @@ OpenRouter is built into Pi. The bootstrap adds to `~/.pi/agent/models.json` the
 
 The `guard` extension intercepts the `tool_call` event, including calls from Codemode and MCP tools, and asks for confirmation or blocks. Without an interface (`pi -p`), what would be confirmed is blocked. It reads commands behind the `rtk` prefix like the commands themselves. The full list of rules and gaps is in [guard.md](guard.md).
 
-The browser server's tool that runs any code and the tools declared by web pages are hidden ([web-access.md](web-access.md)).
+The agent cannot write to the folder the harness is loaded from, unless Pi was started with `PI_HARNESS_DEV=1`, nor to a `.pi/harness.json`.
+
+Each web search is confirmed. The browser server's tool that runs any code, the tools declared by web pages, and the search server's page-reading tools are hidden ([web-access.md](web-access.md)).
 
 ⚠️ This filter reduces accidents; it does not isolate the agent: a script can get around it. For an untrusted repository or unattended work, use a container.
 
@@ -98,14 +102,15 @@ The browser server's tool that runs any code and the tools declared by web pages
 
 | Moment | Extension | What it does |
 | --- | --- | --- |
-| A session starts | `skill-gate`, `teach` | Names skills that are blocked or unchecked; restores the teaching mode |
+| A session starts | `skill-gate`, `teach`, `guard`, `hooks` | Names skills that are blocked or unchecked; restores the teaching mode; reads your rules and hooks |
+| Your first request | `guard`, `hooks` | Shows new `allow` rules and new or changed hooks, to accept or not |
 | A request is sent | `teach`, `openrouter-privacy` | Adds the teaching instructions; applies the OpenRouter choice |
-| The model calls a tool | `guard`, `skill-gate` | Confirms or blocks; refuses the files of a blocked skill |
+| The model calls a tool | `guard`, `skill-gate` | Applies the built-in protections and your rules; refuses the files of a blocked skill |
 | The model calls `review_change` | `review` | Starts the read-only second Pi on the diff, twice per request at most |
 | A Python file was edited | `verify` | Runs `ruff` on it |
 | An event you set a hook on | `hooks` | Runs your command, once you accepted it ([hooks.md](hooks.md)) |
 | The agent is about to stop | `verify` | Runs `ruff`, `mypy`, `pytest`; sends failures back, 3 times at most |
-| You type a command | `review`, `diff`, `btw`, `free-models` | Read-only views and side questions |
+| You type a command | `review`, `diff`, `btw`, `free-models`, `guard`, `hooks` | Read-only views and side questions; `/permissions` and `/hooks` show what is in force |
 
 ## Skills: control and creation
 
@@ -168,7 +173,9 @@ Steps and checks for Lots 2 and 3: [roadmap.md](roadmap.md).
 Not verified yet:
 
 - [ ] `guard` with the `powershell` tool on Windows, and the installation on a personal Windows machine (CI installs it on a Windows runner).
-- [ ] The online checks ([ci.md](ci.md)): the owner reported a green run after J-044; what Lot 3 added has not run there yet.
+- [ ] The online checks ([ci.md](ci.md)): the owner reported a green run after J-044; no result is recorded here for what came after (Lot 3, permissions, hooks, web search).
+- [ ] Permission rules tried by hand, and hooks on screen.
+- [ ] A web search with a real model, or on Windows and Linux.
 - [ ] The features on screen with a real model (see [PROGRESS.md](PROGRESS.md)).
 
 ## Sources
