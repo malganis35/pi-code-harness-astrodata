@@ -146,3 +146,29 @@ def test_a_provider_error_is_retried_and_counted_apart(
     assert report["tasks"][0]["attempts"] == 3
     assert report["cost"] == pytest.approx(0.06)
     assert "1 provider errors" in capsys.readouterr().out
+
+
+def test_effort_is_read_from_the_events() -> None:
+    usage = {"input": 1, "output": 2, "cacheRead": 3, "cacheWrite": 0, "cost": {"total": 0.5}}
+    blocked = {"role": "toolResult", "isError": True,
+               "content": [{"type": "text", "text": "guard: blocked (x)."}]}  # fmt: skip
+    round_ = {"type": "custom_message", "customType": "verify",
+              "content": "verify: checks failed (attempt 1 of 3)."}  # fmt: skip
+    last = {**round_, "content": "verify: checks still failing after 3 attempts"}
+    records = [
+        {"type": "session"},
+        {"type": "message_end", "message": blocked},
+        {"type": "message_end", "message": {"role": "assistant", "usage": usage}},
+        {"type": "turn_end", "toolResults": [{}, {}]},
+        {"type": "entry_appended", "entry": round_},
+        {"type": "entry_appended", "entry": last},
+    ]
+    events = benchmark.read_events("\n".join(json.dumps(r) for r in records))
+    assert (events.turns, events.tool_calls, events.blocked, events.verify_rounds) == (1, 2, 1, 1)
+    assert (events.input_tokens, events.output_tokens, events.cache_read_tokens) == (1, 2, 3)
+    assert events.cost == 0.5
+
+
+def test_what_nothing_reports_stays_empty(agent: list[str]) -> None:
+    result = benchmark.run_task(TASKS[0], fake(agent, "sleep"), "m/x", 2)
+    assert (result.input_tokens, result.turns, result.blocked) == (None, None, None)

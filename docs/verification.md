@@ -412,3 +412,16 @@ Step 0 of [openrouter-privacy-spec.md](openrouter-privacy-spec.md). Throwaway ex
 Consequences for the design: the wrapper must block when the file cannot be read or is rejected by Pi, and must not depend on code that can throw while it is installed, since Pi goes on without it.
 
 Not verified: the interactive screen, `/reload` and `/new`, another extension registering `openrouter` afterwards, `/login` with OAuth, the online catalog refresh through the wrapper, branch summaries, cache warming, a turn with a tool call, virtual models, and a `modelOverrides` value. Images and classifiers were left out, as in the spec.
+
+## t. JSON events the benchmark counts (Pi 1.12.0, 2026-12-28)
+
+Observed with the real Pi, this package installed and a fake model that sent `rm -rf build`, then wrote a faulty Python file in a uv project. Confidence: high (one run, both events read in the output).
+
+| Measure | Event |
+| --- | --- |
+| Turns, tool calls | `turn_end`, and the length of its `toolResults` |
+| Block by `guard` | `message_end` of a `toolResult` with `isError`, whose text starts with `guard:` |
+| `verify` round | `entry_appended` with `customType` `verify`; its text starts `verify: checks failed (attempt` |
+| Tokens and cost | `usage` of each assistant `message_end` |
+
+`docs/json.md` of Pi describes `entry_appended` for `pi.appendEntry()` only; the entries returned from `agent_before_settle` also appear there. Pi reports `0` for cache tokens a provider does not report: a zero there does not prove there was no cache.

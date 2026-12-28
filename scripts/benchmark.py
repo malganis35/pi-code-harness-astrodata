@@ -25,6 +25,7 @@ import tempfile
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 import benchmark_config
 
@@ -60,13 +61,36 @@ class Result:
     passed: bool
     seconds: float
     cost: float
-    input_tokens: int
-    output_tokens: int
+    input_tokens: int | None
+    output_tokens: int | None
     note: str
     status: str
     attempts: int = 1
     config: str = ""
     kind: str = ""
+    turns: int | None = None
+    tool_calls: int | None = None
+    blocked: int | None = None
+    verify_rounds: int | None = None
+    cache_read_tokens: int | None = None
+    cache_write_tokens: int | None = None
+
+
+@dataclass
+class Events:
+    """What the JSON events of one run say. A count stays None when nothing could tell it."""
+
+    cost: float = 0.0
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    cache_read_tokens: int | None = None
+    cache_write_tokens: int | None = None
+    turns: int | None = None
+    tool_calls: int | None = None
+    blocked: int | None = None
+    verify_rounds: int | None = None
+    error: str = ""
+    answered: bool = False
 
 
 def load_tasks(folder: Path) -> list[Task]:
@@ -78,25 +102,57 @@ def check_environment() -> dict[str, str]:
     return {k: v for k, v in os.environ.items() if not SECRET_VARIABLE.search(k)}
 
 
-def read_usage(output: str) -> tuple[float, int, int, str, bool]:
-    """Cost, tokens, the last error of a `pi --mode json` run, and whether the model answered."""
-    cost, inputs, outputs, error, answered = 0.0, 0, 0, "", False
+def read_events(output: str) -> Events:
+    """Usage, effort and the last error of a `pi --mode json` run (docs/verification.md)."""
+    events = Events()
     for line in output.splitlines():
         try:
             record = json.loads(line)
         except ValueError:
             continue
-        message = record.get("message") if record.get("type") == "message_end" else None
-        if not message or message.get("role") != "assistant":
-            continue
-        answered = True
-        usage = message.get("usage") or {}
-        cost += float((usage.get("cost") or {}).get("total") or 0)
-        inputs += int(usage.get("input") or 0)
-        outputs += int(usage.get("output") or 0)
-        failed = message.get("stopReason") in ("error", "aborted", "length")
-        error = str(message.get("errorMessage") or message["stopReason"]) if failed else ""
-    return cost, inputs, outputs, error, answered
+        kind = record.get("type")
+        if kind == "session":
+            events.turns = events.tool_calls = events.blocked = events.verify_rounds = 0
+        elif kind == "turn_end":
+            events.turns = (events.turns or 0) + 1
+            events.tool_calls = (events.tool_calls or 0) + len(record.get("toolResults") or [])
+        elif kind == "entry_appended":
+            entry = record.get("entry") or {}
+            sent_back = "checks failed (attempt" in str(entry.get("content"))
+            if entry.get("customType") == "verify" and sent_back:
+                events.verify_rounds = (events.verify_rounds or 0) + 1
+        elif kind == "message_end":
+            read_message(record.get("message") or {}, events)
+    return events
+
+
+def read_message(message: dict[str, Any], events: Events) -> None:
+    role = message.get("role")
+    if role == "toolResult" and message.get("isError"):
+        texts = [str(part.get("text", "")) for part in message.get("content") or []]
+        if any(text.startswith("guard:") for text in texts):
+            events.blocked = (events.blocked or 0) + 1
+    if role != "assistant":
+        return
+    events.answered = True
+    usage = message.get("usage") or {}
+    events.cost += float((usage.get("cost") or {}).get("total") or 0)
+    for field, key in (
+        ("input_tokens", "input"),
+        ("output_tokens", "output"),
+        ("cache_read_tokens", "cacheRead"),
+        ("cache_write_tokens", "cacheWrite"),
+    ):
+        if key in usage:
+            setattr(events, field, (getattr(events, field) or 0) + int(usage[key]))
+    failed = message.get("stopReason") in ("error", "aborted", "length")
+    events.error = str(message.get("errorMessage") or message["stopReason"]) if failed else ""
+
+
+def make_result(task: str, status: str, seconds: float, note: str, events: Events) -> Result:
+    counts = {k: v for k, v in asdict(events).items() if k not in ("error", "answered")}
+    return Result(task=task, passed=status == "pass", seconds=seconds, note=note,
+                  status=status, **counts)  # fmt: skip
 
 
 def run_task(
@@ -118,25 +174,28 @@ def run_task(
                 text=True,
                 encoding="utf-8", errors="replace", timeout=timeout,
             )  # fmt: skip
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as expired:
             seconds = time.monotonic() - started
+            partial = expired.stdout or ""
+            if isinstance(partial, bytes):
+                partial = partial.decode("utf-8", errors="replace")
             note = f"timeout after {timeout:g}s"
-            return Result(task.name, False, seconds, 0.0, 0, 0, note, "timeout")
+            return make_result(task.name, "timeout", seconds, note, read_events(partial))
         seconds = time.monotonic() - started
-        cost, inputs, outputs, error, answered = read_usage(done.stdout)
+        events = read_events(done.stdout)
+        error = events.error
         if done.returncode:
             error = error or f"exit {done.returncode}: {done.stderr.strip()[-200:]}"
         status = "fail"
         if error:
             # A run that never got an answer and failed is a setup or provider problem.
-            never_started = done.returncode != 0 and not answered
+            never_started = done.returncode != 0 and not events.answered
             if never_started or INFRA_ERROR.search(error):
                 status = "infra"
         else:
             passed, error = run_check(task, work)
             status = "pass" if passed else "fail"
-        passed = status == "pass"
-        return Result(task.name, passed, seconds, cost, inputs, outputs, error, status)
+        return make_result(task.name, status, seconds, error, events)
 
 
 def run_with_retries(

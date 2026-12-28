@@ -34,6 +34,8 @@ uv run python scripts/benchmark.py --model lmstudio/<model-id> --config bare --c
 
 Both get `--approve`, `--no-mcp` (so no browser or web search), the same `--thinking`, `--context-window` and `--max-tokens`. The order is shuffled (`--seed`). `harness` downloads the three packages from npm.
 
+The results also give, per run, the turns, the tool calls, the calls blocked by `guard`, the `verify` rounds and the cache tokens. A value nothing reported is empty.
+
 ## Before a real run
 
 - **A paid model costs money.** `--max-cost` stops before the next task once the total passes it; the task in progress can go beyond. Set a spend cap on the key too.
