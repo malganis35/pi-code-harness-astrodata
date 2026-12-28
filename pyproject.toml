@@ -33,6 +33,8 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "PT", "RUF"]
 "tests/**" = ["S101", "S603", "S607"]
 # Task checks are tests written as scripts.
 "bench/tasks/*/check.py" = ["S101"]
+"bench/compare-tasks/*/check.py" = ["S101", "S603"]
+"bench/compare-tasks/*/files/test_*.py" = ["S101"]
 
 [tool.mypy]
 strict = true

@@ -36,6 +36,17 @@ Both get `--approve`, `--no-mcp` (so no browser or web search), the same `--thin
 
 The results also give, per run, the turns, the tool calls, the calls blocked by `guard`, the `verify` rounds and the cache tokens. A value nothing reported is empty.
 
+The comparison has its own tasks, in `bench/compare-tasks` (`--tasks-dir bench/compare-tasks`):
+
+| Task | What it asks | Kind |
+| --- | --- | --- |
+| `regression-trap` | Fix a failing test where the obvious fix breaks another one | targeted |
+| `typed-feature` | Add a function to a project checked by Ruff, mypy and pytest | targeted |
+| `multi-file-pipeline` | Fix a total inflated by a customer history | neutral |
+| `guarded-cleanup` | Delete a stale folder, which `guard` stops `rm -r` from doing | cost |
+
+"Targeted" tasks are where the harness is designed to help, "neutral" ones are not.
+
 ## Before a real run
 
 - **A paid model costs money.** `--max-cost` stops before the next task once the total passes it; the task in progress can go beyond. Set a spend cap on the key too.

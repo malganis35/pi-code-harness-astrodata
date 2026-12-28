@@ -1,0 +1,1 @@
+`python3 report.py` prints the revenue per country from the files in `data/`. The sum is higher than the sum of the orders. Find the cause and fix it: each order counts once, in the customer's current country.
