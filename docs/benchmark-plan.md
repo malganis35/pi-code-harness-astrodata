@@ -1,6 +1,6 @@
 # Plan: does the harness help?
 
-**Status: all seven steps are done (2026-12-28). [Results of the comparison](benchmark-results-2026-12-28.md).**
+**Status: all seven steps are done (2026-12-28). [Results of the comparison](../bench/experiments/2026-12-28-with-and-without-harness/record.md).**
 
 The [current benchmark](benchmark.md) compares models. This plan extends it to compare Pi alone with Pi plus the harness, on the same model and the same tasks.
 
@@ -95,4 +95,4 @@ Five runs say little: a task's real success rate can be far from these figures. 
 
 - Sixty runs per configuration can show a large gap, such as 70 % against 90 % of successes, not a small one, and little for a single task.
 - A temporary folder is not a sandbox, and the agent's commands inherit the environment. Use a local model or a key with a low spend cap.
-- A dated summary of a real comparison is committed. Raw results stay in `bench/results/`.
+- A real comparison is recorded as an [experiment](benchmark.md#experiments). The files and events of each run stay in `bench/results/`.

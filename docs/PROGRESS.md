@@ -15,7 +15,7 @@ Resume point for a new session. Update at every step.
 - **Step 1.6** (2026-12-26, J-014): `/rewind` from `pi-rewind` 0.5.1 ([rewind.md](rewind.md)).
 - **Step 1.7** (2026-12-26, J-015): `/review` ([review.md](review.md)).
 - **Step 1.8** (2026-12-26, J-016): benchmark runner and 8 tasks ([benchmark.md](benchmark.md)), tested with a fake agent. No real run yet.
-- **Benchmark with and without the harness** (2026-12-28, J-070 to J-080): [plan](benchmark-plan.md) done. [120 local runs](benchmark-results-2026-12-28.md): overall success about equal (29/60 and 28/60), better on one targeted task, worse where `guard` blocks a deletion, about twice the time. One unexplained error seen only with the harness.
+- **Benchmark with and without the harness** (2026-12-28, J-070 to J-080): [plan](benchmark-plan.md) done. [120 local runs](../bench/experiments/2026-12-28-with-and-without-harness/record.md): overall success about equal (29/60 and 28/60), better on one targeted task, worse where `guard` blocks a deletion, about twice the time. One unexplained error seen only with the harness.
 
 - **J-026, J-029** (2026-12-26): beginner [tutorial](tutorial.md). On-screen steps not walked through by hand.
 - **J-028** (2026-12-26): `ask_user_question` from a pinned third-party package ([ask-user.md](ask-user.md)). Not tried with a real model or on Windows.

@@ -21,6 +21,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 from dataclasses import asdict, dataclass
@@ -157,12 +158,27 @@ def make_result(task: str, status: str, seconds: float, note: str, events: Event
                   status=status, **counts)  # fmt: skip
 
 
+def keep_run(folder: Path, work: Path, output: str) -> None:
+    """Keep what the agent wrote and said, to explain a result later. Never versioned.
+
+    The files go in an archive: loose, the checks of this repository would read them.
+    """
+    folder.mkdir(parents=True)
+    skipped = {".git", ".venv", "__pycache__", ".ruff_cache", ".mypy_cache", ".pytest_cache"}
+    with tarfile.open(folder / "project.tar.gz", "w:gz") as archive:
+        archive.add(work, "project", filter=lambda i: None if Path(i.name).name in skipped else i)
+    # Each delta is repeated whole in message_end.
+    lines = [x for x in output.splitlines() if not x.startswith('{"type":"message_update"')]
+    (folder / "events.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def run_task(
     task: Task,
     agent: list[str],
     model: str,
     timeout: float,
     env: dict[str, str] | None = None,
+    keep: Path | None = None,
 ) -> Result:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         work = Path(tmp).resolve() / "project"
@@ -182,9 +198,14 @@ def run_task(
             if isinstance(partial, bytes):
                 partial = partial.decode("utf-8", errors="replace")
             note = f"timeout after {timeout:g}s"
+            if keep:
+                keep_run(keep, work, partial)
             return make_result(task.name, "timeout", seconds, note, read_events(partial))
         seconds = time.monotonic() - started
         events = read_events(done.stdout)
+        if keep:
+            # Before the check, which may write in the project.
+            keep_run(keep, work, done.stdout)
         error = events.error
         if done.returncode:
             error = error or f"exit {done.returncode}: {done.stderr.strip()[-200:]}"
@@ -208,11 +229,13 @@ def run_with_retries(
     retries: int,
     wait: float,
     env: dict[str, str] | None = None,
+    keep: Path | None = None,
 ) -> Result:
     """Run again after a provider error; the cost of every attempt is kept."""
     spent = 0.0
     for attempt in range(1, retries + 2):
-        result = run_task(task, agent, model, timeout, env)
+        folder = keep / f"attempt-{attempt}" if keep else None
+        result = run_task(task, agent, model, timeout, env, folder)
         spent += result.cost
         if result.status != "infra" or attempt > retries:
             break
@@ -293,8 +316,9 @@ def run_all(
         if config:
             env = benchmark_config.run_environment(templates[config], number)
             command = [*agent, "--approve", "--no-mcp", "--thinking", args.thinking]
+        keep = args.keep / f"{number:03d}-{config or 'own'}-{task.name}" if args.keep else None
         result = run_with_retries(
-            task, command, args.model, args.timeout, args.retries, args.retry_wait, env
+            task, command, args.model, args.timeout, args.retries, args.retry_wait, env, keep
         )
         result.config, result.kind = config, task.kind
         results.append(result)
@@ -328,6 +352,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-cost", type=float, help="stop before the next task above this")
     parser.add_argument("--pi", default="pi", help="command that runs the agent")
     parser.add_argument("--out", type=Path, help="write the results as JSON")
+    parser.add_argument("--keep", type=Path, help="keep each run's files and events here")
     args = parser.parse_args(argv)
 
     tasks = load_tasks(args.tasks_dir)

@@ -141,6 +141,8 @@ fi
 if want data; then
   stage "json: validity" uv run --quiet --locked python scripts/check_json.py
   stage "docs: relative links" uv run --quiet --locked python scripts/check_links.py
+  stage "experiments: index up to date, no machine path" \
+    uv run --quiet --locked python scripts/experiment.py index --check
   if [[ -d .github/workflows || -f .gitlab-ci.yml ]]; then
     stage "yaml: yamllint" uv run --quiet --locked yamllint -c .yamllint.yml .github .gitlab-ci.yml
   fi

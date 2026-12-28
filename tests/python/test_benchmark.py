@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shlex
 import sys
+import tarfile
 from pathlib import Path
 
 import benchmark
@@ -181,3 +182,32 @@ def test_a_relative_tasks_folder_is_checked(
     task = benchmark.load_tasks(Path("bench/tasks"))[0]
     result = benchmark.run_task(task, fake(agent, "solve"), "m/x", 60)
     assert result.passed, result.note
+
+
+@pytest.mark.parametrize("mode", ["solve", "sleep"])
+def test_a_kept_run_holds_the_project_and_the_events(
+    tmp_path: Path, agent: list[str], mode: str
+) -> None:
+    keep = tmp_path / "kept"
+    benchmark.run_task(TASKS[0], fake(agent, mode), "m/x", 5, keep=keep)
+    with tarfile.open(keep / "project.tar.gz") as archive:
+        names = archive.getnames()
+    assert any(name.startswith("project/") for name in names)
+    assert not any(".git" in name.split("/") for name in names)
+    assert (keep / "events.jsonl").is_file()
+
+
+def test_message_deltas_are_not_kept(tmp_path: Path) -> None:
+    work = tmp_path / "work"
+    work.mkdir()
+    output = '{"type":"message_update","x":1}\n{"type":"turn_end"}\n'
+    benchmark.keep_run(tmp_path / "kept", work, output)
+    kept = (tmp_path / "kept" / "events.jsonl").read_text(encoding="utf-8")
+    assert kept == '{"type":"turn_end"}\n'
+
+
+def test_keep_names_one_folder_per_run(tmp_path: Path, agent: list[str]) -> None:
+    keep = tmp_path / "kept"
+    run_main(tmp_path, agent, "--task", TASKS[0].name, "--repeat", "2", "--keep", str(keep))
+    names = sorted(p.parent.name + "/" + p.name for p in keep.glob("*/*"))
+    assert names == [f"00{n}-own-{TASKS[0].name}/attempt-1" for n in range(2)]

@@ -82,4 +82,26 @@ One run per task is a sample, not a measure: models vary between runs. The tasks
 
 A new task is a folder in `bench/tasks` with `prompt.md`, `files/`, `check.py` and `solution/`; the tests require the check to fail without the solution and pass with it.
 
-To compare Pi with and without the harness, see the [plan](benchmark-plan.md) and the [comparison of 2026-12-28](benchmark-results-2026-12-28.md).
+To compare Pi with and without the harness, see the [plan](benchmark-plan.md) and the [comparison of 2026-12-28](../bench/experiments/2026-12-28-with-and-without-harness/record.md).
+
+## Experiments
+
+A benchmark worth reading again is recorded in [bench/experiments](../bench/experiments/README.md), with its question, hypothesis, results and conclusion.
+
+```bash
+uv run python scripts/experiment.py run my-question \
+  --question "What do I want to know?" --hypothesis "What I expect, and why." \
+  -- --model lmstudio/qwen/qwen3.6-35b-a3b --tasks-dir bench/compare-tasks \
+     --config bare --config harness --repeat 15 --pi "$PWD/node_modules/.bin/pi"
+```
+
+After `--` come the options of the benchmark above. The command creates the folder, runs, writes the results and the report, and updates the index. Then:
+
+1. Read the report, then write the conclusion, the limits and the next step in `record.md`. No tool writes them: the numbers alone do not say why.
+2. Run `uv run python scripts/experiment.py index` and commit the folder.
+
+Until a conclusion is written, the index shows the experiment as open. `scripts/check.sh` fails when the index is out of date or a record holds a path of your machine.
+
+The files the agent wrote and the events of each run are kept in `bench/results/` (`project.tar.gz` and `events.jsonl`), which is not versioned: they stay on the machine that ran them.
+
+`experiment.py import NAME RESULT.json` records a result made with `benchmark.py --out`.
