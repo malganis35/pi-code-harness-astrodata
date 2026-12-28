@@ -285,6 +285,10 @@ Source: the public GitHub API of the mirror (`actions/runs`, `actions/runs/<id>/
 
 Confidence: high for the results, medium for what each job covered.
 
+## q2. First release (2026-12-28)
+
+Source: the same public API (`actions/runs/52242635099/jobs`, `releases`). Run 52242635099, on tag `v0.1.0` (`3e154dd`): `scripts/check.sh` jobs passed on Linux, macOS and Windows, then `publish` passed. The API reports release `v0.1.0` with `immutable: true`, published 2026-12-28T07:03:15Z. The tag reached the mirror some time after it was pushed to GitLab; the delay was not measured. The GitLab pipeline and release, the GitHub tag ruleset and the GitLab protected tag were not observed. An attempt to move or delete the tag was not made.
+
 ## r. Plan mode (Pi 1.12.0, 2026-12-27)
 
 Two npm packages were run in a macOS sandbox (no outside network, temporary home) with a fake model, on 12 criteria taken from Claude Code's plan mode, each scored 0 to 2. The scores are a judgement, and no real model was used.

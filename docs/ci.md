@@ -26,7 +26,7 @@ The range is the pull or merge request against its target branch, or the pushed 
 
 ## Release tags
 
-On a tag, the pipeline runs the same checks, verifies the tag against the versions, then publishes the release ([release.md](release.md)). Only the publishing job may write. These jobs have never run.
+On a tag, the pipeline runs the same checks, verifies the tag against the versions, then publishes the release ([release.md](release.md)). Only the publishing job may write. The GitHub workflow ran once, on `v0.1.0`, and passed; the GitLab job's result has not been checked.
 
 ## Merge method
 

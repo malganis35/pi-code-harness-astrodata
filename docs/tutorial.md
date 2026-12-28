@@ -76,7 +76,7 @@ cd pi-code-harness
 ./bootstrap.sh
 ```
 
-Once a release is published, you can stay on that fixed version with `git clone --branch vX.Y.Z <repository-url> pi-code-harness`. None is published yet.
+To stay on a fixed version, use `git clone --branch v0.1.0 <repository-url> pi-code-harness`, with the number of the release you want.
 
 If you will use LM Studio, you can give its address and model in this same run: see [step 3A](#a-local-model-with-lm-studio).
 

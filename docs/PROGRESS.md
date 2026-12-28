@@ -87,7 +87,7 @@ This replaces the decision above (J-058): `"deny"` by default, `"allow"` on requ
 
 ## Releases (owner, 2026-12-28)
 
-Tags `vX.Y.Z` on GitLab and GitHub, first one `0.1.0`, made by hand with `scripts/release.py` (`prepare`, then `tag` once CI passes). Done: configuration and script, rehearsed on a throwaway clone; release pipelines and [the guide](release.md), never run. To do: the protection settings on both hosts, then the first release.
+Tags `vX.Y.Z` on GitLab and GitHub, first one `0.1.0`, made by hand with `scripts/release.py` (`prepare`, then `tag` once CI passes). Done: configuration and script, rehearsed on a throwaway clone; release pipelines and [the guide](release.md). `v0.1.0` published on GitHub on 2026-12-28 as immutable ([verification.md](verification.md), section q2). To do: check the GitLab release and the tag protections on both hosts, which were not observed.
 
 ## Known limits to review later
 

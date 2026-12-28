@@ -160,7 +160,7 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 
 1. Pin the versions of Pi and of the packages. One dependency of the question package and one of the plan mode package are not pinned ([THIRD_PARTY.md](../THIRD_PARTY.md)).
 2. Update deliberately, then replay the benchmark.
-3. Tag each validated state as a release `vX.Y.Z`, never moved afterwards ([release.md](release.md); none published yet).
+3. Tag each validated state as a release `vX.Y.Z`, never moved afterwards ([release.md](release.md); the first one is `v0.1.0`).
 
 ## Roadmap
 

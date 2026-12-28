@@ -1,6 +1,6 @@
 # Releases
 
-A release is a tag `vX.Y.Z` on `main`, with its section of `CHANGELOG.md` published on GitLab and on the GitHub mirror. The version is computed by [Commitizen](https://commitizen-tools.github.io/commitizen/) from the commit messages; before 1.0, a breaking change raises the middle number. **No release has been published yet, and the release pipelines have never run.**
+A release is a tag `vX.Y.Z` on `main`, with its section of `CHANGELOG.md` published on GitLab and on the GitHub mirror. The version is computed by [Commitizen](https://commitizen-tools.github.io/commitizen/) from the commit messages; before 1.0, a breaking change raises the middle number. `v0.1.0` was published on GitHub on 2026-12-28, as immutable. The GitLab pipeline of that tag was not checked.
 
 A published tag is never moved or deleted. A mistake in a release is fixed by releasing `X.Y.Z+1`.
 
@@ -33,6 +33,8 @@ Enable these by hand ([repository-settings.md](repository-settings.md#releases))
 
 The script never pushes.
 
+6. Check that the tag reached the GitHub mirror (its Tags page), then that the release appears on GitLab and on GitHub. The mirror can be behind: the GitHub workflow starts only once the tag is there.
+
 ## What runs on the tag
 
 Both pipelines check that the tag is on `main` and equals the version in `pyproject.toml`, `uv.lock`, `package.json` and `package-lock.json`, that `CHANGELOG.md` has its section, and run `scripts/check.sh` again. Then they publish the release with that section as its notes.
@@ -42,6 +44,7 @@ Both pipelines check that the tag is on `main` and equals the version in `pyproj
 | Problem | What to do |
 | --- | --- |
 | CI fails on the release commit, before the tag | Fix it in a normal commit, push, then run `prepare` with the next patch number. The skipped number stays in the changelog with no tag |
+| The tag is on GitLab but not on GitHub | Wait, then update the mirror by hand (GitLab: Settings, Repository, Mirroring repositories) and read its error. Check that the GitHub ruleset does not restrict creation. Do not recreate the tag |
 | The tag exists locally but was not pushed | `git tag -d vX.Y.Z`, then fix |
 | A pipeline fails on the tag for a passing reason (network) | Run the failed jobs again |
 | The release itself is wrong | Release the next patch number; never reuse or move the tag |
