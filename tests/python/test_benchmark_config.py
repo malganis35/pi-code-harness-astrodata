@@ -28,6 +28,8 @@ else:
         "agent": str(agent),
         "installed": installed.read_text() if installed.is_file() else "",
         "instructions": (agent / "AGENTS.md").is_file(),
+        "verify": os.environ.get("PI_VERIFY"),
+        "ruff_settings": (Path.home() / ".config" / "ruff" / "ruff.toml").is_file(),
         "arguments": sys.argv[1:],
     }
     with Path(sys.argv[1]).open("a") as log:
@@ -61,6 +63,23 @@ def test_the_two_configurations_are_isolated(tmp_path: Path) -> None:
     report = json.loads(out.read_text(encoding="utf-8"))
     assert sorted(t["config"] for t in report["tasks"]) == ["bare"] * 2 + ["harness"] * 2
     assert report["pi"] == "0.0.0"
+
+
+def test_the_variants_change_only_verify(tmp_path: Path) -> None:
+    script, seen = tmp_path / "fake.py", tmp_path / "seen.jsonl"
+    script.write_text(FAKE, encoding="utf-8")
+    agent = shlex.join([sys.executable, str(script), str(seen)])
+    for config in ("harness", "harness-no-verify", "harness-all-rules"):
+        benchmark.main(
+            ["--model", "lmstudio/x", "--pi", agent, "--task", "fix-bug", "--config", config]
+        )
+    runs = [json.loads(line) for line in seen.read_text(encoding="utf-8").splitlines()]
+    assert [(r["verify"], r["ruff_settings"]) for r in runs] == [
+        (None, False),
+        ("0", False),
+        (None, True),
+    ]
+    assert all(r["installed"] and r["instructions"] for r in runs)
 
 
 def test_the_bootstrap_packages_are_found() -> None:

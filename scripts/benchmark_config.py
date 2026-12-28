@@ -1,9 +1,12 @@
-"""The two configurations the benchmark compares, each in temporary folders.
+"""The configurations the benchmark compares, each in temporary folders.
 
 `bare` is Pi with a models.json and nothing else. `harness` adds what the bootstrap installs that
 acts without a user: a copy of this package, the pinned third-party packages and the global
 instructions. The MCP servers (browser, web search) are left out. Your own Pi configuration is
 neither read nor written.
+
+The two other configurations are `harness` with one part changed, to measure `verify`:
+`harness-no-verify` turns it off, `harness-all-rules` gives it ruff's default rules back.
 """
 
 from __future__ import annotations
@@ -17,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIGS = ("bare", "harness")
+CONFIGS = ("bare", "harness", "harness-no-verify", "harness-all-rules")
 # Only what Pi loads: the task solutions must not be reachable through the package.
 PACKAGE_FOLDERS = ("extensions", "prompts", "skills")
 INSTRUCTIONS = "home/private_dot_pi/private_agent/create_private_AGENTS.md"
@@ -72,6 +75,7 @@ def environment(home: Path, agent_dir: Path) -> dict[str, str]:
     """A temporary HOME for Pi; the uv downloads stay shared, so that they are not timed."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("PI_")}
     env.pop("VIRTUAL_ENV", None)
+    env.pop("XDG_CONFIG_HOME", None)  # your own ruff or uv settings would change the runs
     env["UV_CACHE_DIR"] = uv_folder("cache", "dir")
     env["UV_PYTHON_INSTALL_DIR"] = uv_folder("python", "dir")
     env.update(HOME=str(home), USERPROFILE=str(home), PI_CODING_AGENT_DIR=str(agent_dir))
@@ -109,6 +113,13 @@ def run_environment(template: Path, number: int) -> dict[str, str]:
     home.mkdir()
     env = environment(home, agent_dir)
     env["PI_OFFLINE"] = "1"
+    if base.name == "harness-no-verify":
+        env["PI_VERIFY"] = "0"
+    if base.name == "harness-all-rules":
+        # An empty user configuration: ruff keeps its defaults, and verify follows it as written.
+        settings = home / ".config" / "ruff" / "ruff.toml"
+        settings.parent.mkdir(parents=True)
+        settings.touch()
     return env
 
 

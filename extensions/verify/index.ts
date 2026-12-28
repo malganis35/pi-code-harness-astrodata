@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { currentMode, MARKER } from "../teach/index.ts";
-import { type Exec, runChecks, tail } from "./checks.ts";
+import { type Exec, ruffCheck, runChecks, tail } from "./checks.ts";
 
 /** How many times failures go back to the agent for one request of the user. */
 export const MAX_ROUNDS = 3;
@@ -50,7 +50,7 @@ export default function verify(pi: ExtensionAPI) {
     }
 
     const args = [RUFF, "check", "--no-fix", "--force-exclude", "--output-format", "concise"];
-    const result = await execIn(ctx, EDIT_TIMEOUT)("uvx", [...args, "--", file]);
+    const result = await ruffCheck(execIn(ctx, EDIT_TIMEOUT), "uvx", args, ["--", file]);
     // 1 means findings; anything else is ruff or uv failing, which the agent cannot fix.
     if (result.code !== 1) return;
     const text = `ruff found problems in ${path}:\n${tail(result.stdout)}`;

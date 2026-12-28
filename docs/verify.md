@@ -11,6 +11,7 @@ Checks the Python the agent writes, and sends the errors back to it. Ours, in `e
 
 The end checks send failures back **3 times at most** for one request of yours. The fourth failure is written in the session and the run stops. Nothing is fixed automatically.
 
+- **Without a ruff configuration, only errors are reported** (rules `E4`, `E7`, `E9`, `F`), after an edit and at the end. Ruff's own defaults include style advice, and following one of them broke working code in a [measured run](../bench/experiments/2026-12-28-utc-error/record.md). A configuration in the project (`ruff.toml`, `[tool.ruff]`) or your own `~/.config/ruff/ruff.toml` is followed as written.
 - The end checks need a `pyproject.toml` in the folder where Pi runs.
 - A tool the project does not have is skipped and named in a warning. Add it with `uv add --dev <tool>`.
 - `mypy` uses the files your configuration names, or the whole folder when it names none.

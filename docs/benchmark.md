@@ -32,7 +32,9 @@ uv run python scripts/benchmark.py --model lmstudio/<model-id> --config bare --c
 | `bare` | A `models.json` only |
 | `harness` | The same, plus a copy of this package, the three packages the bootstrap installs and the global instructions |
 
-Both get `--approve`, `--no-mcp` (so no browser or web search), the same `--thinking`, `--context-window` and `--max-tokens`. The order is shuffled (`--seed`). `harness` downloads the three packages from npm.
+Two more configurations are `harness` with one part changed, to measure [verify](verify.md): `harness-no-verify` sets `PI_VERIFY=0`, and `harness-all-rules` puts an empty `ruff.toml` in the temporary home, so that `verify` passes on all of ruff's default rules. Without `bare` in the results, the report compares each against `harness-no-verify`.
+
+All get `--approve`, `--no-mcp` (so no browser or web search), the same `--thinking`, `--context-window` and `--max-tokens`. The order is shuffled (`--seed`). `harness` downloads the three packages from npm.
 
 The results also give, per run, the turns, the tool calls, the calls blocked by `guard`, the `verify` rounds and the cache tokens. A value nothing reported is empty.
 

@@ -54,6 +54,14 @@ def test_verdict(bare: tuple[int, int], harness: tuple[int, int], expected: str)
     assert benchmark_report.verdict(side(*bare), side(*harness)) == expected
 
 
+def test_the_variants_are_compared_with_the_one_without_verify(tmp_path: Path) -> None:
+    tasks = [run("harness-no-verify", "pass") for _ in range(10)]
+    tasks += [run("harness", "fail") for _ in range(10)]
+    out = tmp_path / "report.md"
+    benchmark_report.main([str(save(tmp_path / "a.json", tasks)), "--out", str(out)])
+    assert "| t | harness: lower than harness-no-verify |" in out.read_text(encoding="utf-8")
+
+
 def test_one_configuration_has_no_comparison(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

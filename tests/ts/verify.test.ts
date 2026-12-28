@@ -186,3 +186,25 @@ test("in learn mode, checks wait while a part is left for the user to write", as
   writeFileSync(join(project, "todo.py"), "total = 1\n");
   assert.equal(((await pi.settle()) as Boundary)?.continue, true);
 });
+
+const linting = (settings: string) => (line: string) => {
+  if (line.includes("--show-settings")) return { code: 0, stdout: settings };
+  if (line.includes("--select")) return { code: 0 };
+  return line.includes("ruff") ? { code: 1, stdout: "UP017 style" } : ok();
+};
+
+test("without a ruff configuration, style advice is not passed on", async () => {
+  const pi = load(linting("Resolved settings for: a.py\n"));
+  assert.equal(await pi.edit(), undefined);
+  assert.match(pi.ran.at(-1) ?? "", /--select E4,E7,E9,F -- .*a\.py$/);
+  assert.equal(await pi.settle(), undefined);
+  assert.ok(pi.ran.includes("uv run ruff check --select E4,E7,E9,F"));
+});
+
+test("a ruff configuration is followed as written", async () => {
+  const pi = load(linting('Resolved settings for: a.py\nSettings path: "ruff.toml"\n'));
+  const patch = (await pi.edit()) as Patch;
+  assert.match(patch?.content[1]?.text ?? "", /UP017/);
+  assert.equal(((await pi.settle()) as Boundary)?.continue, true);
+  assert.ok(!pi.ran.some((line) => line.includes("--select")));
+});

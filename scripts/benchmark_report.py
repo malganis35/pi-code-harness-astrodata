@@ -100,14 +100,30 @@ def rows(runs: list[Run]) -> list[dict[str, Any]]:
     ]
 
 
-def verdict(bare: dict[str, Any], harness: dict[str, Any]) -> str:
+def verdict(bare: dict[str, Any], harness: dict[str, Any], name: str = "with the harness") -> str:
     if (
         not bare["runs"]
         or not harness["runs"]
         or (bare["low"] <= harness["high"] and harness["low"] <= bare["high"])
     ):
         return "not shown"
-    return "higher with the harness" if harness["low"] > bare["high"] else "lower with the harness"
+    return f"higher {name}" if harness["low"] > bare["high"] else f"lower {name}"
+
+
+def differences(table: list[dict[str, Any]]) -> list[str]:
+    """`harness` against `bare`; without `bare`, each variant against the one without verify."""
+    pairs = {(r["level"], r["name"], r["config"]): r for r in table}
+    baseline = "bare" if any(r["config"] == "bare" for r in table) else "harness-no-verify"
+    found = []
+    for (level, name, config), row in pairs.items():
+        base = pairs.get((level, name, baseline))
+        if base is None or config == baseline or (baseline == "bare" and config != "harness"):
+            continue
+        if baseline == "bare":
+            found.append(f"| {name} | {verdict(base, row)} |")
+        else:
+            found.append(f"| {name} | {config}: {verdict(base, row, f'than {baseline}')} |")
+    return found
 
 
 def markdown(runs: list[Run], context: dict[str, Any]) -> str:
@@ -124,12 +140,7 @@ def markdown(runs: list[Run], context: dict[str, Any]) -> str:
             f"| {row['level']} | {row['name']} | {row['config']} | {row['passed']}/{row['runs']}"
             f" | {interval} | {row['infra']} |"
         )
-    pairs = {(r["level"], r["name"], r["config"]): r for r in table}
-    compared = [
-        f"| {name} | {verdict(row, pairs[level, name, 'harness'])} |"
-        for (level, name, config), row in pairs.items()
-        if config == "bare" and (level, name, "harness") in pairs
-    ]
+    compared = differences(table)
     if compared:
         lines += ["", "## Is there a difference in success?", ""]
         lines += ["| Name | Difference |", "| --- | --- |", *compared]

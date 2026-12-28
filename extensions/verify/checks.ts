@@ -9,6 +9,27 @@ export type Exec = (
 
 export type Report = { failures: string[]; missing: string[] };
 
+/** What a project without a ruff configuration is held to: errors, not style advice. */
+const ERRORS_ONLY = ["--select", "E4,E7,E9,F"];
+
+/**
+ * `ruff check`, limited to errors when no configuration says what the project wants. Ruff's own
+ * defaults include style rules, and a model that follows one can break working code.
+ */
+export async function ruffCheck(
+  exec: Exec,
+  command: string,
+  args: string[],
+  target: string[] = [],
+) {
+  const result = await exec(command, [...args, ...target]);
+  if (result.code !== 1) return result;
+  const settings = await exec(command, [...args, "--show-settings", ...target]);
+  // Ruff names the file its settings come from, in the project or in the user's own folder.
+  if (settings.code !== 0 || /^Settings path:/m.test(settings.stdout)) return result;
+  return exec(command, [...args, ...ERRORS_ONLY, ...target]);
+}
+
 const CHECKS = [
   { name: "ruff", args: ["run", "ruff", "check"] },
   { name: "mypy", args: ["run", "mypy"] },
@@ -26,7 +47,7 @@ export function tail(text: string): string {
 export async function runChecks(exec: Exec): Promise<Report> {
   const report: Report = { failures: [], missing: [] };
   for (const { name, args } of CHECKS) {
-    let result = await exec("uv", args);
+    let result = await (name === "ruff" ? ruffCheck(exec, "uv", args) : exec("uv", args));
     // mypy has no default target: check the folder when the project names no files.
     if (name === "mypy" && result.stderr.includes("Missing target module")) {
       result = await exec("uv", [...args, "."]);

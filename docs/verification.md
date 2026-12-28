@@ -425,3 +425,14 @@ Observed with the real Pi, this package installed and a fake model that sent `rm
 | Tokens and cost | `usage` of each assistant `message_end` |
 
 `docs/json.md` of Pi describes `entry_appended` for `pi.appendEntry()` only; the entries returned from `agent_before_settle` also appear there. Pi reports `0` for cache tokens a provider does not report: a zero there does not prove there was no cache.
+
+## Ruff rules without a configuration (2026-12-28)
+
+`uvx ruff@0.17.8`, temporary `HOME`, on a file with an unused import and `datetime.now(timezone.utc)`:
+
+| Case | Result |
+| --- | --- |
+| `check`, no configuration | `F401` and `UP017`: the default rules include style advice |
+| `check --select E4,E7,E9,F` | `F401` only |
+| `check --show-settings`, no configuration, or a `pyproject.toml` without `[tool.ruff]` | No `Settings path:` line |
+| `check --show-settings` with `[tool.ruff]`, or an empty `~/.config/ruff/ruff.toml` | `Settings path: "<file>"`; an empty file keeps the default rules |
