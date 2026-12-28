@@ -82,4 +82,4 @@ One run per task is a sample, not a measure: models vary between runs. The tasks
 
 A new task is a folder in `bench/tasks` with `prompt.md`, `files/`, `check.py` and `solution/`; the tests require the check to fail without the solution and pass with it.
 
-To compare Pi with and without the harness, see the [plan](benchmark-plan.md) (no comparison run yet).
+To compare Pi with and without the harness, see the [plan](benchmark-plan.md) and the [comparison of 2026-12-28](benchmark-results-2026-12-28.md).

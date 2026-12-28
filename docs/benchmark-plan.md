@@ -1,6 +1,6 @@
 # Plan: does the harness help?
 
-**Status: steps 1 to 6 are done (2026-12-28). Waiting for the owner to review the pilot. No comparison has been run.**
+**Status: all seven steps are done (2026-12-28). [Results of the comparison](benchmark-results-2026-12-28.md).**
 
 The [current benchmark](benchmark.md) compares models. This plan extends it to compare Pi alone with Pi plus the harness, on the same model and the same tasks.
 
@@ -89,7 +89,7 @@ The rule, set before the second pilot: keep candidates that pass 1 to 4 times in
 
 Five runs say little: a task's real success rate can be far from these figures. Pilot runs are not reused in the comparison.
 
-`regression-trap` is a targeted task: `verify` runs the tests the trap breaks. A gain there shows that `verify` works as designed, not that the harness helps in general.
+`regression-trap` is a targeted task: `verify` runs the tests the trap breaks. A gain there shows that the harness works where it is designed to, not that it helps in general.
 
 ## Limits
 
