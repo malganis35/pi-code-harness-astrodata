@@ -1,3 +1,13 @@
+## v0.1.1 (2026-12-28)
+
+Privacy fix for OpenRouter. In `0.1.0`, a mistake anywhere in `models.json` made Pi ignore the file, and requests left with no restriction on data collection. Now nothing is sent to OpenRouter until the file is fixed.
+
+`"deny"` now also applies when nothing is configured, including an installation of the package alone: free models may stop answering there. The new `/privacy` command shows what is in force.
+
+### Fix
+
+- **privacy**: send nothing to OpenRouter when models.json is rejected [J-065]
+
 ## v0.1.0 (2026-12-28)
 
 First numbered release: a pinned Pi, safety confirmations and permission rules, hooks, planning, review, teaching modes, office skills, a browser and web search.
