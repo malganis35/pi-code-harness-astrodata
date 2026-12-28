@@ -1,6 +1,6 @@
 # Releases
 
-A release is a tag `vX.Y.Z` on `main`, with its section of `CHANGELOG.md` published on GitLab and on the GitHub mirror. The version is computed by [Commitizen](https://commitizen-tools.github.io/commitizen/) from the commit messages; before 1.0, a breaking change raises the middle number. `v0.1.0` was published on GitHub on 2026-12-28, as immutable. The GitLab pipeline of that tag was not checked.
+A release is a tag `vX.Y.Z` on `main`, with its section of `CHANGELOG.md` published on GitLab and on the GitHub mirror. The version is computed by [Commitizen](https://commitizen-tools.github.io/commitizen/) from the commit messages; before 1.0, a breaking change raises the middle number. `v0.1.0` and `v0.1.1` were published on GitHub on 2026-12-28, as immutable. The GitLab pipelines of those tags were not checked.
 
 A published tag is never moved or deleted. A mistake in a release is fixed by releasing `X.Y.Z+1`.
 
