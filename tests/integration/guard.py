@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -74,7 +75,9 @@ class Model(BaseHTTPRequestHandler):
         self.wfile.write(f"data: {data}\n\ndata: [DONE]\n\n".encode())
 
 
-def pi_session(env: dict[str, str], work: Path, answers: list[bool] | None) -> list[str]:
+def pi_session(
+    env: dict[str, str], work: Path, answers: list[bool] | None, linger: float = 0
+) -> list[str]:
     """Run one prompt. `answers` replies to confirmations over RPC; None means no interface."""
     args = pi_command("--no-session", "--model", "fake/fake")
     args += ["--mode", "json", "-p", "go"] if answers is None else ["--mode", "rpc"]
@@ -111,6 +114,8 @@ def pi_session(env: dict[str, str], work: Path, answers: list[bool] | None) -> l
                 reply = {"type": "extension_ui_response", "id": record["id"]}
                 send({**reply, "confirmed": answers.pop(0)})
             if record.get("type") == "agent_settled" and answers is not None:
+                # What runs once the agent has settled needs the process a moment longer.
+                time.sleep(linger)
                 break
         if answers is not None:
             assert not answers, f"questions never asked, got {asked}: {results}"

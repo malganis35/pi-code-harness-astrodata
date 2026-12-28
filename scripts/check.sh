@@ -86,6 +86,8 @@ if want ts; then
     uv run --quiet --locked python tests/integration/openrouter_privacy.py
   stage "guard: inside Pi, checked on disk" \
     uv run --quiet --locked python tests/integration/guard.py
+  stage "hooks: accepted hooks run inside Pi, others do not" \
+    uv run --quiet --locked python tests/integration/hooks.py
   stage "rewind: files come back after change, delete and create" \
     uv run --quiet --locked python tests/integration/rewind.py
   stage "ask-user: the model's questions reach the user, answers reach the model" \

@@ -33,7 +33,7 @@ flowchart TD
 ```text
 ├── package.json          # "pi" manifest: the extensions, prompts and skills Pi loads
 ├── extensions/           # guard, review, free-models, openrouter-privacy,
-│                         # verify, teach, skill-gate, diff, btw
+│                         # verify, teach, skill-gate, diff, btw, hooks
 ├── prompts/              # init.md
 ├── skills/               # html-artifact, word, powerpoint, excel,
 │                         # skill-creator
@@ -102,6 +102,7 @@ The browser server's tool that runs any code and the tools declared by web pages
 | The model calls a tool | `guard`, `skill-gate` | Confirms or blocks; refuses the files of a blocked skill |
 | The model calls `review_change` | `review` | Starts the read-only second Pi on the diff, twice per request at most |
 | A Python file was edited | `verify` | Runs `ruff` on it |
+| An event you set a hook on | `hooks` | Runs your command, once you accepted it ([hooks.md](hooks.md)) |
 | The agent is about to stop | `verify` | Runs `ruff`, `mypy`, `pytest`; sends failures back, 3 times at most |
 | You type a command | `review`, `diff`, `btw`, `free-models` | Read-only views and side questions |
 

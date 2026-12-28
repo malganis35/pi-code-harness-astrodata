@@ -29,7 +29,7 @@ A command behind the [RTK](https://github.com/rtk-ai/rtk) prefix is judged like 
 
 **Without an interface** (`pi -p`, JSON mode) everything that would be confirmed is blocked.
 
-It applies to the built-in tools, PowerShell, tools called from Codemode and MCP tools. Your own rules go in [permissions.md](permissions.md). To do a blocked action yourself, type it with `!` in Pi, or run it in your own terminal.
+It applies to the built-in tools, PowerShell, tools called from Codemode and MCP tools. Your own rules go in [permissions.md](permissions.md). The commands of your [hooks](hooks.md) are not checked by the guard. To do a blocked action yourself, type it with `!` in Pi, or run it in your own terminal.
 
 ## Working on the harness
 

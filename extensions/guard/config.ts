@@ -5,6 +5,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { type Hook, parseHooks } from "../hooks/schema.ts";
 import { decide } from "./rules.ts";
 
 export type List = "allow" | "ask" | "deny";
@@ -23,6 +24,8 @@ export interface Rules {
   /** `allow` entries of the project file, which have no effect. */
   ignored: string[];
   errors: string[];
+  /** The `hooks` list of one file, run by the hooks extension. */
+  hooks?: Hook[];
 }
 
 export const NO_RULES: Rules = { rules: [], ignored: [], errors: [] };
@@ -55,12 +58,11 @@ export function parseRules(text: string, source: Source, file = "harness.json"):
     const data: unknown = JSON.parse(text.replace(/^\ufeff/, ""));
     if (!isObject(data)) throw new Error("not a JSON object");
     onlyKeys(data, ["permissions", "hooks"]);
-    if (data.hooks !== undefined && !Array.isArray(data.hooks))
-      throw new Error("hooks: not a list");
+    const hooks = parseHooks(data.hooks ?? []);
     const permissions = data.permissions ?? {};
     if (!isObject(permissions)) throw new Error("permissions: not an object");
     onlyKeys(permissions, LISTS);
-    const found: Rules = { rules: [], ignored: [], errors: [] };
+    const found: Rules = { rules: [], ignored: [], errors: [], hooks };
     for (const list of LISTS) {
       const entries = permissions[list] ?? [];
       if (!Array.isArray(entries)) throw new Error(`${list}: not a list`);

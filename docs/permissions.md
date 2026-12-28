@@ -19,7 +19,7 @@ Your own `allow`, `ask` and `deny` rules on top of the [guard](guard.md), withou
 }
 ```
 
-The file is JSON. A `hooks` list is accepted and not used yet. Restart Pi, or type `/reload`, after a change. `/permissions` shows the rules in force and the file each comes from.
+The file is JSON. The same file holds your [hooks](hooks.md). Restart Pi, or type `/reload`, after a change. `/permissions` shows the rules in force and the file each comes from.
 
 ## Order: the first match wins
 

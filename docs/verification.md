@@ -311,6 +311,9 @@ For `pi-plan-mode` 0.68.0: MIT; no install script; a pattern search of its files
 | In RPC mode a dialog opened in `session_start` is never answered: Pi reads stdin only after that event | `dist/modes/rpc/rpc-mode.js` 1.12.0 (`await rebindSession()` before the line reader); seen as a hang in `tests/integration/guard.py` | High on macOS |
 | A `ctx.ui.confirm` in `before_agent_start` is shown and answered, in RPC and in the interface | `tests/integration/guard.py`; the interface replayed on a simulated screen | High on macOS |
 | A folder whose `.pi/` holds only `harness.json` is trusted without a question | `dist/core/project-trust.js` 1.12.0; `resolveProjectTrusted` run on such a folder | High on macOS |
+| `ui_prompt_start` fires for an extension dialog and does not block it; `agent_settled` marks the end of a run: `needs_attention` is built on both | `dist/core/extensions/runner.js` 1.12.0 (`queueMicrotask`); `tests/integration/hooks.py` | High on macOS |
+| `pi.exec` runs without a shell, and a command that is not found or is killed does not report success | `dist/core/exec.js` 1.12.0 | Documentation |
+| `agent_before_settle` handlers share `entries`, so `hooks` and `verify` can both send failures back | `emitBoundary` in `runner.js`; not run with both at once | Documentation |
 | `uv run <tool>` for an absent tool exits 2 with ``Failed to spawn: `<tool>` ``, and creates `.venv` and `uv.lock` | Run on a temporary project | High on macOS |
 
 ## Teaching modes (Step 2.3, 2026-12-27, Pi 1.12.0)

@@ -15,7 +15,7 @@ const SCRIPT_RUNNERS = new Set([
 ]);
 
 /** `data/raw/**` against resolved paths, links followed. `**` crosses folders, `*` does not. */
-function pathMatches(pattern: string, path: string, context: Context): boolean {
+export function pathMatches(pattern: string, path: string, context: Context): boolean {
   const anywhere = pattern.startsWith("**/");
   const written = anywhere ? pattern.slice(3) : expand(pattern, context);
   const parts = (anywhere ? written : resolve(context.cwd, written))

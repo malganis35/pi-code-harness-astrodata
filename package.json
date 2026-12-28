@@ -42,7 +42,8 @@
       "./extensions/teach/index.ts",
       "./extensions/skill-gate/index.ts",
       "./extensions/diff/index.ts",
-      "./extensions/btw/index.ts"
+      "./extensions/btw/index.ts",
+      "./extensions/hooks/index.ts"
     ]
   }
 }

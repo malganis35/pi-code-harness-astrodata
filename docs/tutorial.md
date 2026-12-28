@@ -436,6 +436,14 @@ To add your own rules, write them in a `.pi/harness.json` file at the root of th
 
 See [permissions.md](permissions.md).
 
+A **hook** runs a command of yours on an event. Put this in `~/.pi/agent/harness.json`, restart Pi, send any request and accept the hook: Ruff then checks every Python file the agent edits.
+
+```json
+{ "hooks": [ { "event": "after_edit", "match": "**/*.py", "command": ["uvx", "ruff", "check", "{file}"] } ] }
+```
+
+`/hooks` shows what is on. See [hooks.md](hooks.md).
+
 ### 5.10 `/rewind`: undo what the model did
 
 ```text

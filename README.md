@@ -14,6 +14,7 @@ A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository i
 | `/free-models`: the free models that answer now | [free-models.md](docs/free-models.md) |
 | Risky actions confirmed or blocked (**not a sandbox**) | [guard.md](docs/guard.md), [SECURITY.md](SECURITY.md) |
 | Your own allow, ask and deny rules, per user and per project (`/permissions`) | [permissions.md](docs/permissions.md) |
+| Your own commands after an edit, before a run ends, or when Pi waits for you (`/hooks`) | [hooks.md](docs/hooks.md) |
 | `/init`: writes a project's `AGENTS.md` (not if it only has a `CLAUDE.md`) | [tutorial.md](docs/tutorial.md) |
 | `/rewind` brings files back (third-party, with limits) | [rewind.md](docs/rewind.md) |
 | Review by a second, read-only Pi: `/review`, or the agent asks for it | [review.md](docs/review.md) |
