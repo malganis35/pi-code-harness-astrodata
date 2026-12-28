@@ -29,7 +29,7 @@ To turn the search off, set `"enabled": false` on the server. Do not delete the 
 - **No guarantee of service.** Expect blocking and rate limits (the server itself stops at 30 searches a minute). A timeout looks like "no results".
 - **When it is blocked**, the answer advises installing the `[browser]` extra, which imitates Chrome more closely to get through. The harness does not install it: refuse if the agent proposes it.
 - **The server is pinned, and its dependencies are frozen at a date** (`--exclude-newer 2026-12-24`): nothing published later is installed. Their code was not reviewed.
-- Tried on macOS with a fake model: the server connects and `guard` stops the search. **No real search was ever sent.** By hand: `uv run python tests/live/web_search.py` (it sends one query).
+- Tried on macOS with a fake model: the server connects, `guard` stops the search without an interface, and one real search returned results once accepted (2026-12-28). Never tried with a real model, on Windows or on Linux. By hand: `uv run python tests/live/web_search.py` (it sends one query).
 
 ## Browser
 
