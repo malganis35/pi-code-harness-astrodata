@@ -102,7 +102,7 @@ Pick one of these to start. You can add the others later and switch with `/model
 | B. OpenRouter, paid model | Cents per task | A provider, asked not to keep it | The most reliable results |
 | C. OpenRouter, free model | Free | A provider, which **may keep it and train on it** | Learning, throwaway code |
 
-> **Privacy.** This harness sends `data_collection: "deny"` to OpenRouter: B works, C needs you to allow collection (below). With C, do not use personal or client data. See [openrouter-privacy.md](openrouter-privacy.md).
+> **Privacy.** This harness sends `data_collection: "deny"` to OpenRouter: B works, C needs you to allow collection (below). With C, do not use personal or client data. An installation made before 2026-12-28 may still send `"allow"`: see [openrouter-privacy.md](openrouter-privacy.md).
 
 ### A. Local model with LM Studio
 
@@ -576,7 +576,7 @@ Leave with `/quit`. `pi --continue` brings you back.
 
 `/model` (or `Ctrl+L`) switches at any time, for example a local model for daily work and a stronger one for `/review`.
 
-With an OpenRouter key, try the free models:
+With an OpenRouter key and [collection allowed](#b-and-c-openrouter), try the free models:
 
 ```text
 /free-models
@@ -636,7 +636,7 @@ A good routine: commit, ask for one small thing, read `git diff`, run the tests,
 | Every change is blocked | A `harness.json` cannot be read: the message names it. See [permissions.md](permissions.md#a-broken-file). |
 | `429` | The free model is busy or you reached the daily limit. Use `/free-models` or another model. |
 | `402` | Not enough OpenRouter credit. |
-| `404` mentioning "data policy" | Your OpenRouter privacy settings exclude this model (step 3C). |
+| `404` mentioning "data policy" | The model needs data collection, which is refused by default and possibly in your OpenRouter settings: see step 3C. |
 | The model says it did something but did not | Check with `!git status`. Small models do this: use a stronger one. |
 
 To uninstall: `pi remove <path of your clone>`, `pi remove npm:pi-rewind`, `pi remove npm:@juicesharp/rpiv-ask-user-question` and `pi remove npm:@narumitw/pi-plan-mode`. The files in `~/.pi/agent` are yours, including the search and browser servers in `mcp.json` and your `harness.json`; the skills of step 5.8 are in `~/.agents/skills/`. See the [README](../README.md#uninstall) to remove Pi itself.

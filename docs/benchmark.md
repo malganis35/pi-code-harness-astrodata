@@ -15,6 +15,8 @@ To compare models on `/init` without touching your Pi configuration:
 scripts/with-openrouter.sh tests/live/benchmark_init.sh openrouter/anthropic/claude-haiku-4.5 openrouter/qwen/qwen3-coder
 ```
 
+That script refuses data collection by default. For free models, put `PI_OPENROUTER_DATA_COLLECTION=allow` in front of the command ([openrouter-privacy.md](openrouter-privacy.md)).
+
 Results go to `bench/results/` (not versioned).
 
 ## Before a real run

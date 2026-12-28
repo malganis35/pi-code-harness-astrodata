@@ -66,7 +66,7 @@ A new safety extension must also be reloaded by name in `extensions/review/revie
 OpenRouter is built into Pi. The bootstrap adds to `~/.pi/agent/models.json` the OpenRouter privacy choice, and, only when asked through environment variables, two LM Studio providers: `lmstudio` (this machine) and `lmstudio-remote` (another machine, over plain HTTP). The context length must be the one loaded in LM Studio. Settings and variables: [openrouter-privacy.md](openrouter-privacy.md).
 
 - **Local:** for everyday code and sensitive data.
-- **OpenRouter:** for hard tasks and for machines with too little memory. `/free-models` offers the free models that answer ([free-models.md](free-models.md)).
+- **OpenRouter:** for hard tasks and for machines with too little memory. `/free-models` offers the free models that answer ([free-models.md](free-models.md)); most need data collection, which you have to allow.
 
 ## Features taken from Claude Code
 
