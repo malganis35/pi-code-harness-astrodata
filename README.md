@@ -59,7 +59,7 @@ Running it again is safe. It never asks for or stores a key.
 
 **If you already have an older Pi in `~/.local/bin`** (the official installer puts a link there), the script stops instead of replacing it. Either update that Pi (`pi update`, which installs the latest release, not necessarily a tested one), or set `PI_HARNESS_BIN_DIR` to another folder and put that folder first on `PATH`.
 
-The package is installed from your clone, so keep the folder. Once a tagged release is published, `--package git:<host>/<owner>/pi-code-harness@<tag>` installs that instead.
+The package is installed from your clone, so keep the folder. Once a release is published ([how releases are made](docs/release.md)), clone that version with `git clone --branch vX.Y.Z <repository-url>`, or have `--package git:<host>/<owner>/pi-code-harness@vX.Y.Z` install the package from it.
 
 ## First use
 

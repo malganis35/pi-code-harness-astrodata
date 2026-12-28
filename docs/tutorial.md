@@ -76,6 +76,8 @@ cd pi-code-harness
 ./bootstrap.sh
 ```
 
+Once a release is published, you can stay on that fixed version with `git clone --branch vX.Y.Z <repository-url> pi-code-harness`. None is published yet.
+
 If you will use LM Studio, you can give its address and model in this same run: see [step 3A](#a-local-model-with-lm-studio).
 
 On native Windows, in PowerShell: `.\bootstrap.ps1 -DryRun`, then `.\bootstrap.ps1`. The automatic checks run this install on a Windows runner, but nobody has tried it on a personal Windows machine; macOS is the safer choice.

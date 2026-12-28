@@ -20,6 +20,15 @@ The pipelines cannot turn these on. The owner must do it on each hosting platfor
 - **Confidential issues** for security reports.
 - The pipeline runs on Linux only unless the owner registers macOS or Windows runners.
 
+## Releases
+
+Before the first release ([release.md](release.md)):
+
+- **GitHub, Settings, Releases: enable release immutability.** It applies only to releases published afterwards.
+- **GitHub, a ruleset on tags `v*`** that blocks update and deletion. Do **not** restrict creation: the mirror must be able to push new tags.
+- **GitLab, Settings, Repository, Protected tags:** `v*`, allowed to create: Maintainers. This prevents mistakes; a maintainer can still delete the tag in GitLab, so the immutable copy is the GitHub one.
+- **The mirror** from GitLab to GitHub must carry tags. Its token must also be allowed to push workflow files.
+
 ## OpenRouter (not a repository setting)
 
 - Use a dedicated key with a low credit limit; delete it when finished.

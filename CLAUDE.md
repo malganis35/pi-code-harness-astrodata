@@ -15,6 +15,7 @@ Language: code, docs, commit messages and the journal in English. Talk to the ow
 - `scripts/check.sh` runs every check (groups: python ts shell powershell bootstrap data secrets journal). Run it before each commit. CI runs the same script.
 - `uv run pytest`, `uv run ruff check`, `uv run mypy` for Python only.
 - Update the pinned Pi: `uv run python scripts/vendor_pi_lock.py <version>`, then the version in both bootstraps, `package.json`, `tests/python/test_bootstrap.py`, `tests/smoke/smoke_bootstrap.py` and `THIRD_PARTY.md`.
+- Release: `scripts/release.py prepare`, then `tag` once CI passes ([docs/release.md](docs/release.md)). Never move a published tag.
 - `npm ci` once, then `npx tsc --noEmit` and `npx biome check` for TypeScript only.
 - One Python test: `uv run pytest tests/python/test_bootstrap.py -k <name>`.
 - One TypeScript test: `node --test --test-name-pattern='<name>' tests/ts/guard-rules.test.ts`.

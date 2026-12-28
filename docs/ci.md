@@ -4,7 +4,7 @@ Both pipelines run the same entry point, `scripts/check.sh`, with `CI=1`. No mod
 
 | | GitHub (`.github/workflows/ci.yml`) | GitLab (`.gitlab-ci.yml`) |
 | --- | --- | --- |
-| Triggers | Pull requests; pushes to `main` | Merge requests; commits on the default branch |
+| Triggers | Pull requests; pushes to `main`; tags `v*` (`release.yml`) | Merge requests; commits on the default branch; tags `vX.Y.Z` |
 | Systems | Linux (`ubuntu-24.04`), macOS (`macos-15`), Windows (`windows-2025`) | **Linux only** (Docker image) |
 | Why the difference | GitHub provides hosted macOS and Windows runners | GitLab shared runners are Linux; macOS or Windows needs runners you register yourself |
 | Node.js | 22.19.0 (the minimum Pi supports) | 22.19.0 (image `node:22.19.0-bookworm`, pinned by digest) |
@@ -23,6 +23,10 @@ Both pipelines run the same entry point, `scripts/check.sh`, with `CI=1`. No mod
 Python format, lint, types, tests and coverage floor; TypeScript format, lint, types and unit tests; the integration tests (real Pi, fake servers); `shellcheck` and `shfmt`; PowerShell analysis; the bootstrap installed for real, twice, in a temporary HOME (`bootstrap.sh`, or `bootstrap.ps1` on Windows); JSON validity; relative documentation links; workflow and YAML lint; `gitleaks` on history and files; the journal rule for every non-merge commit in the range; the coverage floor ratchet.
 
 The range is the pull or merge request against its target branch, or the pushed commits on the default branch (`CHECK_BASE`).
+
+## Release tags
+
+On a tag, the pipeline runs the same checks, verifies the tag against the versions, then publishes the release ([release.md](release.md)). Only the publishing job may write. These jobs have never run.
 
 ## Merge method
 
