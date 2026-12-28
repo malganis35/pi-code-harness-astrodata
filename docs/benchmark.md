@@ -47,6 +47,14 @@ The comparison has its own tasks, in `bench/compare-tasks` (`--tasks-dir bench/c
 
 "Targeted" tasks are where the harness is designed to help, "neutral" ones are not.
 
+## Report
+
+```sh
+uv run python scripts/benchmark_report.py bench/results/compare.json --out report.md --csv report.csv
+```
+
+Per task, per kind and overall, for each configuration: successes with their 95 % Wilson interval, the median and range of duration, tokens, cost, turns, blocks and `verify` rounds, and the provider errors, which are left out of the rates. A difference is shown only when the intervals do not overlap. Files that differ in model, settings, commit, Pi version or system are refused.
+
 ## Before a real run
 
 - **A paid model costs money.** `--max-cost` stops before the next task once the total passes it; the task in progress can go beyond. Set a spend cap on the key too.
