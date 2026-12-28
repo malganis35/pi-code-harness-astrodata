@@ -14,6 +14,7 @@ Use the private vulnerability reporting feature of the hosting platform (GitHub 
 - A [skill-creator](docs/skill-creator.md) trial runs the skill and the model with their tools, on your machine: a new folder is not a sandbox. What the run reads goes to the model provider, including the project folder you copy into it.
 - A [review](docs/review.md), by `/review` or asked by the agent, sends the diff to the model provider.
 - The [browser](docs/web-access.md) reads web pages, which can contain instructions meant to trick the agent.
+- A [web search](docs/web-access.md) sends its query to DuckDuckGo. Its results can contain instructions meant to trick the agent.
 - Third-party Pi packages and TypeScript extensions run code inside Pi. Review them before use; each one is pinned and logged in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Secrets

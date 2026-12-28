@@ -26,7 +26,7 @@ A reproducible setup for the [Pi](https://pi.dev) coding agent. One repository i
 | Create a skill, check it and try it | [skill-creator.md](docs/skill-creator.md) |
 | `/diff`, `/btw`, HTML pages | [diff.md](docs/diff.md), [btw.md](docs/btw.md), [html-artifact.md](docs/html-artifact.md) |
 | Word, PowerPoint and Excel files | [office.md](docs/office.md) |
-| A web browser (no web search) | [web-access.md](docs/web-access.md) |
+| Web search (DuckDuckGo) and a web browser | [web-access.md](docs/web-access.md) |
 | A benchmark to compare models | [benchmark.md](docs/benchmark.md) |
 
 The design is in [docs/architecture.md](docs/architecture.md); what was checked against the real Pi is in [docs/verification.md](docs/verification.md).
@@ -52,7 +52,7 @@ What it does, in order:
 1. Checks the prerequisites above. It does not install them.
 2. Keeps a Pi 1.12.0 or later that is already on `PATH`. Otherwise it installs Pi 1.12.0 from the locked list in [vendor/pi](vendor/pi) and writes the command to `~/.local/bin`. `--pinned-pi` (`-PinnedPi`) always uses 1.12.0.
 3. Uses your chezmoi, or downloads a pinned one after a checksum check.
-4. Creates `settings.json` and `AGENTS.md` in `~/.pi/agent` **only if they do not exist**, adds the [browser server](docs/web-access.md) to `mcp.json`, and adds missing keys to `models.json` without replacing yours ([details](docs/openrouter-privacy.md)). It also restricts `~/.pi` and `~/.pi/agent` to your user (macOS, Linux).
+4. Creates `settings.json` and `AGENTS.md` in `~/.pi/agent` **only if they do not exist**, adds the [search and browser servers](docs/web-access.md) to `mcp.json`, and adds missing keys to `models.json` without replacing yours ([details](docs/openrouter-privacy.md)). It also restricts `~/.pi` and `~/.pi/agent` to your user (macOS, Linux).
 5. Runs `pi install` for this clone and three pinned third-party packages ([rewind](docs/rewind.md), [questions](docs/ask-user.md), [plan mode](docs/plan-mode.md)), then `pi list` and `pi mcp list`.
 
 Running it again is safe. It never asks for or stores a key.

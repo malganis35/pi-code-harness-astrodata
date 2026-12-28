@@ -139,9 +139,10 @@ def main(argv: list[str]) -> int:
         for name in ("models.json", "mcp.json", "AGENTS.md"):
             assert (agent / name).is_file(), f"{name} missing"
         servers = json.loads((agent / "mcp.json").read_text(encoding="utf-8"))["mcpServers"]
-        assert list(servers) == ["playwright"], servers
+        assert sorted(servers) == ["ddg", "playwright"], servers
         listed = run([*installed_pi(home), "mcp", "list"], env)
         assert "playwright: connected" in listed, listed
+        assert "ddg: connected" in listed, listed
 
         # A personal edit must survive the second run.
         with (agent / "AGENTS.md").open("a", encoding="utf-8") as handle:

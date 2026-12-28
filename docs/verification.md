@@ -349,6 +349,15 @@ For `pi-plan-mode` 0.68.0: MIT; no install script; a pattern search of its files
 | `guard` stops `browser_navigate` without an interface and asks once with one | Same test; `tests/live/web.py` | High on macOS |
 | `pi mcp list` exits 1 when an enabled server is not connected | `docs/mcp.md`; section d | Documentation |
 
+## Search server (J-055, 2026-12-28, Pi 1.12.0, duckduckgo-mcp-server 0.8.0)
+
+| Fact | Evidence | Confidence |
+| --- | --- | --- |
+| Three tools, `search`, `fetch_content`, `expand_link`, none with annotations | Bare `@mcp.tool()` in `server.py` of the 0.8.0 wheel | High |
+| `guard` therefore confirms `search` and blocks it without an interface | `tests/integration/web.py` | High on macOS |
+| `--ref-url-threshold 0` keeps addresses whole (default: shortened above 120 characters) | `_display_url` and the argument parser in `server.py` | High, not tried against DuckDuckGo |
+| Hosts: `html.duckduckgo.com` for searches, the asked address for `fetch_content`; no file read, subprocess or telemetry found | Reading and pattern search of `server.py`; dependencies not read | Medium |
+
 ## Summary of deviations from `ARCHITECTURE.md`
 
 | Item | Finding |

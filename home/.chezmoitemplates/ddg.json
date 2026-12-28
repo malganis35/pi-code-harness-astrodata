@@ -1,0 +1,15 @@
+{
+  "command": "uvx",
+  "args": [
+    "--exclude-newer",
+    "2026-12-24T00:00:00Z",
+    "duckduckgo-mcp-server@0.8.0",
+    "--ref-url-threshold",
+    "0"
+  ],
+  "description": "Web search through DuckDuckGo",
+  "toolExposure": {
+    "fetch_content": "hidden",
+    "expand_link": "hidden"
+  }
+}

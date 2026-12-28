@@ -43,17 +43,28 @@ def ok(chezmoi: str, home: Path, **variables: str) -> dict[str, Any]:
 
 
 def check_mcp(chezmoi: str, home: Path) -> None:
-    """The browser server is added to mcp.json, and a server of yours is never replaced."""
+    """The servers of the harness are added to mcp.json, and yours are never replaced."""
     mcp = home / ".pi" / "agent" / "mcp.json"
-    server = json.loads((ROOT / "home" / ".chezmoitemplates" / "playwright.json").read_text())
+    templates = ROOT / "home" / ".chezmoitemplates"
+    ours = {
+        name: json.loads((templates / f"{name}.json").read_text(encoding="utf-8"))
+        for name in ("playwright", "ddg")
+    }
     mcp.parent.mkdir(parents=True)
 
     mcp.write_text('{"mcpServers":{"mine":{"command":"x"}}}', encoding="utf-8")
     ok(chezmoi, home)
     servers = json.loads(mcp.read_text(encoding="utf-8"))["mcpServers"]
-    assert servers == {"mine": {"command": "x"}, "playwright": server}, servers
+    assert servers == {"mine": {"command": "x"}, **ours}, servers
 
-    off = '// mine\n{"mcpServers":{"playwright":{"enabled":false}}}\n'
+    # One of the two already there, under your own settings: only the other is added.
+    for kept, added in (("playwright", "ddg"), ("ddg", "playwright")):
+        mcp.write_text(json.dumps({"mcpServers": {kept: {"enabled": False}}}), encoding="utf-8")
+        ok(chezmoi, home)
+        servers = json.loads(mcp.read_text(encoding="utf-8"))["mcpServers"]
+        assert servers == {kept: {"enabled": False}, added: ours[added]}, servers
+
+    off = '// mine\n{"mcpServers":{"playwright":{"enabled":false},"ddg":{"command":"mine"}}}\n'
     mcp.write_text(off, encoding="utf-8", newline="\n")
     ok(chezmoi, home)
     assert mcp.read_text(encoding="utf-8") == off

@@ -46,6 +46,18 @@ def test_the_browser_server_is_pinned_isolated_and_hides_dangerous_tools() -> No
     }
 
 
+def test_the_search_server_is_pinned_and_only_searches() -> None:
+    server = json.loads(read(ROOT / "home" / ".chezmoitemplates" / "ddg.json"))
+    args = server["args"]
+    package = next(a for a in args if a.startswith("duckduckgo-mcp-server"))
+    assert re.fullmatch(r"duckduckgo-mcp-server@\d+\.\d+\.\d+", package), package
+    # The dependencies are frozen at a date, and links are never shortened into tokens
+    # that only the hidden tools could read.
+    assert args.index("--exclude-newer") < args.index(package)
+    assert args[args.index("--ref-url-threshold") + 1] == "0"
+    assert server["toolExposure"] == {"fetch_content": "hidden", "expand_link": "hidden"}
+
+
 def test_both_bootstraps_pin_the_same_versions() -> None:
     assert pin("bootstrap.sh", r'^PI_VERSION="([^"]+)"') == pin(
         "bootstrap.ps1", r'^\$PiVersion = "([^"]+)"'

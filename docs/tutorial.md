@@ -38,7 +38,7 @@ The idea is the same: you type in a terminal, the model reads files, edits them 
 | Hooks that check the code | Built in: the Python the agent writes is checked ([verify.md](verify.md)) |
 | Explanatory and learning output styles | `/explain`, `/learn` ([teach.md](teach.md)) |
 | `/diff`, `/btw` | Same names ([diff.md](diff.md), [btw.md](btw.md)) |
-| Browser | A Playwright MCP server, added by the harness ([web-access.md](web-access.md)) |
+| Web search, browser | A DuckDuckGo and a Playwright MCP server, added by the harness ([web-access.md](web-access.md)) |
 | Skills | `/skill-gate` scans a skill first ([skill-gate.md](skill-gate.md)); `/skill:skill-creator` writes one |
 | Word, Excel, PowerPoint | Built-in skills of the harness ([office.md](office.md)) |
 | `/resume`, `/compact`, `/model`, `/login` | Same names |
@@ -85,7 +85,7 @@ Check the result:
 ```bash
 pi --version     # 1.12.0 or later
 pi list          # your clone, pi-rewind, rpiv-ask-user-question and pi-plan-mode
-pi mcp list      # playwright: connected (the first time, npm downloads it)
+pi mcp list      # playwright and ddg: connected (the first time, npm and uv download them)
 ```
 
 If `pi` is not found, add `~/.local/bin` to your `PATH` and open a new terminal.
@@ -377,6 +377,14 @@ Use the browser to open https://example.com and tell me the title of the page.
 ```
 
 `guard` asks before the page is opened. Accept: a Chrome window appears. This browser has none of your logins and keeps nothing. **A web page can contain instructions meant to trick the agent**: check what it proposes after reading one. See [web-access.md](web-access.md).
+
+The agent can also search the web:
+
+```text
+Search the web for the official Python site.
+```
+
+`guard` shows the query and asks before it leaves for DuckDuckGo.
 
 ### 5.8 Skills, scanned first
 

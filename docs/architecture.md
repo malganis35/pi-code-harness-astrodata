@@ -26,6 +26,7 @@ flowchart TD
     C -->|chezmoi| D["Pi on the machine<br/>macOS, Linux, Windows"]
     B -->|pi install| D
     D -->|MCP, through npx| F["Browser server<br/>Playwright MCP"]
+    D -->|MCP, through uvx| G["Search server<br/>DuckDuckGo MCP"]
 ```
 
 *What the bootstrap puts into Pi.*
@@ -38,7 +39,7 @@ flowchart TD
 ├── skills/               # html-artifact, word, powerpoint, excel,
 │                         # skill-creator
 ├── home/                 # chezmoi source, applied to ~/.pi/agent (.chezmoiroot);
-│                         # .chezmoitemplates/ holds the browser server
+│                         # .chezmoitemplates/ holds the MCP servers
 ├── vendor/pi/            # locked dependency list of the pinned Pi
 ├── scripts/              # checks, benchmark runner, key wrapper
 ├── bench/                # benchmark tasks
@@ -51,7 +52,7 @@ The bootstrap can be run again without breaking anything:
 
 1. Check the prerequisites: Git, Node.js 22.19 or later, `uv`. It does not install them.
 2. Keep a Pi 1.12.0 or later that is on `PATH`, otherwise install 1.12.0 from `vendor/pi`. The official installers are not used: they cannot pin a version.
-3. Apply `home/` with chezmoi (downloaded and checksummed if missing). `create_` files are written only when absent; `modify_` adds missing keys (`models.json`) or the browser server (`mcp.json`) and keeps the user's values, so a changed default does not reach an existing installation.
+3. Apply `home/` with chezmoi (downloaded and checksummed if missing). `create_` files are written only when absent; `modify_` adds missing keys (`models.json`) or the search and browser servers (`mcp.json`) and keeps the user's values, so a changed default does not reach an existing installation.
 4. `pi install` the clone, then the three third-party packages, then `pi list` and `pi mcp list` (a server that does not connect only gives a warning).
 
 It never asks for or stores a key.
@@ -80,7 +81,7 @@ OpenRouter is built into Pi. The bootstrap adds to `~/.pi/agent/models.json` the
 | Post-edit hook | `verify` extension, `ruff` through `uvx` ([verify.md](verify.md)) | Done |
 | Diff, HTML artifacts, `/btw` | Own `/diff`, `/btw` and `html-artifact` skill | Done |
 | Browser | `@playwright/mcp` 0.0.88 ([web-access.md](web-access.md)) | Done |
-| Web search | Existing tools or packages, after review | Not adopted |
+| Web search | `duckduckgo-mcp-server` 0.8.0 ([web-access.md](web-access.md)) | Done, each search confirmed |
 | Word, PowerPoint, Excel | Own skills: `python-docx`, `python-pptx`, `openpyxl` ([office.md](office.md)) | Done |
 | Plan mode | `pi-plan-mode` 0.68.0 ([plan-mode.md](plan-mode.md)), not a sandbox | Done |
 | Agents | `review_change`: the agent can call a read-only second Pi ([review.md](review.md)); no general subagents (`pi-subagents` not adopted: too large to review) | Done for review |
@@ -161,7 +162,7 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 Steps and checks for Lots 2 and 3: [roadmap.md](roadmap.md).
 
 - [x] Lot 1: bootstrap, models, `guard`, `/init`, `/rewind`, `/review`, benchmark runner, privacy, pinned versions ([report](lot1-report.md))
-- [x] Lot 2: skill control, checks of the Python written, teaching modes, `/diff`, `/btw`, HTML artifacts, browser ([report](lot2-report.md)); web search not adopted
+- [x] Lot 2: skill control, checks of the Python written, teaching modes, `/diff`, `/btw`, HTML artifacts, browser ([report](lot2-report.md)); web search not adopted then, added on 2026-12-28 (J-055)
 - [x] Lot 3: office skills, own skill-creator, plan mode, review by the agent ([report](lot3-report.md)); student profile dropped
 
 Not verified yet:

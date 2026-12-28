@@ -26,6 +26,7 @@ No source code. One generated file set:
 | `@modelcontextprotocol/server-everything` | 2.5.0 | see its package | Test MCP server for verification probes only | Not redistributed |
 | SkillSpector | 2.14.0, commit `507556b` | Apache-2.0 | Scanner run by `skill-gate`; installed by the user | Not redistributed |
 | `@playwright/mcp` (with `playwright`, `playwright-core` 1.67.0-alpha-2026-12-17) | 0.0.88 | Apache-2.0 | Browser MCP server, run through `npx` | Not redistributed |
+| `duckduckgo-mcp-server` | 0.8.0 | MIT | Search MCP server, run through `uvx` | Not redistributed. `server.py` read in part, not the dependencies; 46 packages across platforms under MIT, BSD, Apache-2.0, PSF, ISC and MPL-2.0 (`certifi`), frozen at 2026-12-24; wheel `sha256 d7875b1affa84f50718135ad9da728b45c4eac701f37020fbbc9240ef7a0f7db` (recorded, not re-checked at install) |
 | `python-docx`, `python-pptx`, `openpyxl` | 1.2.0, 1.0.2, 3.1.5 | MIT | Used by the office skills, fetched by `uv`; with `lxml` (BSD-3-Clause), `pillow` (MIT-CMU), `XlsxWriter` (BSD-2-Clause), `et-xmlfile` (MIT), `typing-extensions` (PSF-2.0) | Not redistributed |
 
 ## Development tools (run during checks, never bundled or redistributed)

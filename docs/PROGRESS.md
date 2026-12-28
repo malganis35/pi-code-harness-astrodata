@@ -43,6 +43,7 @@ Resume point for a new session. Update at every step.
 - **J-052** (2026-12-28): the harness folder is closed to the agent's writes; `PI_HARNESS_DEV=1` opens it (approved by the owner). Step 0 is complete.
 - **J-053** (2026-12-28): step 1 of the permissions and hooks spec: rules in `harness.json` and `/permissions` ([permissions.md](permissions.md)), with the corrections approved by the owner. Tried on a simulated screen, not by hand.
 - **J-054** (2026-12-28): step 2 of the spec, user hooks only, as the owner chose ([hooks.md](hooks.md)). Project hooks and their approval are not built. Not tried on screen. **STOP: waiting for the owner.**
+- **J-055** (2026-12-28): web search through DuckDuckGo, asked for by the owner, replacing the earlier "no web search" decision ([web-access.md](web-access.md)). No real search sent: the owner runs `tests/live/web_search.py`.
 - **Step 3.2** (2026-12-27, J-046): own [skill-creator](skill-creator.md), written from scratch by owner decision. Local model: creation and check; no trial with a real model.
 - **Step 3.1** (2026-12-27, J-045): own [office skills](office.md). One Excel file made by the local model; no file opened in Office.
 - Owner: the steps listed at the end of the [Lot 2 report](lot2-report.md).

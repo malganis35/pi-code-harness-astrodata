@@ -104,7 +104,7 @@ if want ts; then
     uv run --quiet --locked python tests/integration/skill_gate.py
   stage "comfort: /diff and /btw stay out of the conversation" \
     uv run --quiet --locked python tests/integration/comfort.py
-  stage "web: the browser server connects and guard covers it" \
+  stage "web: the browser and search servers connect and guard covers them" \
     uv run --quiet --locked python tests/integration/web.py
   stage "office: the skills are offered to the model and their scripts run" \
     uv run --quiet --locked python tests/integration/office.py
