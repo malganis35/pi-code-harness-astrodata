@@ -94,7 +94,9 @@ class Events:
 
 
 def load_tasks(folder: Path) -> list[Task]:
-    return [Task(p.name, p) for p in sorted(folder.iterdir()) if (p / "prompt.md").is_file()]
+    # Absolute: the check runs from inside the project.
+    folders = sorted(folder.resolve().iterdir())
+    return [Task(p.name, p) for p in folders if (p / "prompt.md").is_file()]
 
 
 def check_environment() -> dict[str, str]:

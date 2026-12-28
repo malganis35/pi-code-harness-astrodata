@@ -172,3 +172,12 @@ def test_effort_is_read_from_the_events() -> None:
 def test_what_nothing_reports_stays_empty(agent: list[str]) -> None:
     result = benchmark.run_task(TASKS[0], fake(agent, "sleep"), "m/x", 2)
     assert (result.input_tokens, result.turns, result.blocked) == (None, None, None)
+
+
+def test_a_relative_tasks_folder_is_checked(
+    agent: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(benchmark.ROOT)
+    task = benchmark.load_tasks(Path("bench/tasks"))[0]
+    result = benchmark.run_task(task, fake(agent, "solve"), "m/x", 60)
+    assert result.passed, result.note
