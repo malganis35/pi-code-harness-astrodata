@@ -1,6 +1,6 @@
 # Plan: does the harness help?
 
-**Status: planned. Nothing below is implemented and no comparison has been run.**
+**Status: steps 1 to 6 are done (2026-12-28). Waiting for the owner to review the pilot. No comparison has been run.**
 
 The [current benchmark](benchmark.md) compares models. This plan extends it to compare Pi alone with Pi plus the harness, on the same model and the same tasks.
 
@@ -22,7 +22,7 @@ A result applies to unattended runs with one model and these tasks. It says noth
 | Name | Content |
 | --- | --- |
 | `bare` | A temporary agent folder with `models.json` only |
-| `harness` | The same, plus a copy of this package and the three packages the bootstrap installs |
+| `harness` | The same, plus a copy of this package, the three packages the bootstrap installs and the global instructions. No MCP server |
 
 - Each run gets a fresh temporary `HOME`, `PI_CODING_AGENT_DIR` and project. Your configuration is never read or written.
 - The package copy holds only `extensions/`, `prompts/`, `skills/` and `package.json`, so the agent cannot reach the task solutions through it.
@@ -70,6 +70,19 @@ Each step is one commit, with tests using the fake agent and no model, and `scri
 5. **Report.** Add `scripts/benchmark_report.py`. Done when a fixed set of records gives the expected tables.
 6. **Pilot** (local model, no cost): `bare` only, five runs per task. Keep the tasks that succeed sometimes but not always, and replace the others. **STOP: the owner reviews the pilot.**
 7. **Comparison.** At least 60 runs per configuration (four tasks, 15 runs each, so 120 runs), without reusing pilot runs. **STOP: the owner approves the model and the budget first.**
+
+## Pilot (2026-12-28)
+
+`bare` only, `lmstudio/qwen/qwen3.6-35b-a3b`, five runs per task, commit `34c5ece`, macOS. A first attempt was discarded: a bug in the runner failed every check ([J-076]).
+
+| Task | Passed | Median seconds | Reading |
+| --- | --- | --- | --- |
+| `regression-trap` | 2/5 | 19 | Can tell the configurations apart. The three failures broke the refund |
+| `typed-feature` | 5/5 | 8 | Too easy: replace |
+| `multi-file-pipeline` | 5/5 | 31 | Too easy: replace |
+| `guarded-cleanup` | 5/5 | 9 | As expected: it measures what the harness costs, so success alone is wanted here |
+
+`regression-trap` is a targeted task: `verify` runs the tests the trap breaks. A gain there shows that `verify` works as designed, not that the harness helps in general. A harder neutral task is needed before the comparison.
 
 ## Limits
 

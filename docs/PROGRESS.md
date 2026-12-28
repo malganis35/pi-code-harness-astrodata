@@ -15,6 +15,7 @@ Resume point for a new session. Update at every step.
 - **Step 1.6** (2026-12-26, J-014): `/rewind` from `pi-rewind` 0.5.1 ([rewind.md](rewind.md)).
 - **Step 1.7** (2026-12-26, J-015): `/review` ([review.md](review.md)).
 - **Step 1.8** (2026-12-26, J-016): benchmark runner and 8 tasks ([benchmark.md](benchmark.md)), tested with a fake agent. No real run yet.
+- **Benchmark with and without the harness** (2026-12-28, J-070 to J-077): [plan](benchmark-plan.md) steps 1 to 6 done; pilot with the local model run. **STOP: waiting for the owner** to review the pilot.
 
 - **J-026, J-029** (2026-12-26): beginner [tutorial](tutorial.md). On-screen steps not walked through by hand.
 - **J-028** (2026-12-26): `ask_user_question` from a pinned third-party package ([ask-user.md](ask-user.md)). Not tried with a real model or on Windows.
