@@ -75,7 +75,7 @@ def check(chezmoi: str, base: Path) -> None:
     home = base / "home"
     home.mkdir()
     models = home / ".pi" / "agent" / "models.json"
-    openrouter = {"compat": {"openRouterRouting": {"data_collection": "allow"}}}
+    openrouter = {"compat": {"openRouterRouting": {"data_collection": "deny"}}}
 
     # Permissions of files you already have are not loosened.
     if os.name != "nt":
@@ -95,6 +95,22 @@ def check(chezmoi: str, base: Path) -> None:
 
     # A new machine, nothing configured for LM Studio.
     assert ok(chezmoi, home) == {"providers": {"openrouter": openrouter}}
+
+    # Collection is allowed only on request, the choice then stays, and it can be taken back.
+    routing = ("providers", "openrouter", "compat", "openRouterRouting", "data_collection")
+
+    def choice(document: dict[str, Any]) -> Any:
+        value: Any = document
+        for key in routing:
+            value = value[key]
+        return value
+
+    assert choice(ok(chezmoi, home, PI_OPENROUTER_DATA_COLLECTION="allow")) == "allow"
+    assert choice(ok(chezmoi, home)) == "allow"
+    assert choice(ok(chezmoi, home, PI_OPENROUTER_DATA_COLLECTION="deny")) == "deny"
+    kept = models.read_bytes()
+    assert apply(chezmoi, home, PI_OPENROUTER_DATA_COLLECTION="yes").returncode != 0
+    assert models.read_bytes() == kept
 
     # An LM Studio model is added from the environment.
     variables = {"PI_LMSTUDIO_MODEL": MODEL, "PI_LMSTUDIO_CONTEXT": "32768"}
@@ -146,7 +162,7 @@ def check(chezmoi: str, base: Path) -> None:
 
     # Choices already in the file are kept, and an unchanged file keeps its comments.
     mine = '// mine\n{"providers":{"openrouter":{"compat":{"openRouterRouting":'
-    mine += '{"data_collection":"deny"}}}}}\n'
+    mine += '{"data_collection":"allow"}}}}}\n'
     models.write_text(mine, encoding="utf-8", newline="\n")
     ok(chezmoi, home)
     assert models.read_text(encoding="utf-8") == mine

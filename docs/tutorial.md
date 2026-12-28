@@ -99,10 +99,10 @@ Pick one of these to start. You can add the others later and switch with `/model
 | Option | Cost | Where your code goes | Good for |
 | --- | --- | --- | --- |
 | A. Local (LM Studio) | Free | Stays on your machine | Private code. Needs a powerful machine. |
-| B. OpenRouter, paid model | Cents per task | A provider, which **may keep it** | The most reliable results |
+| B. OpenRouter, paid model | Cents per task | A provider, asked not to keep it | The most reliable results |
 | C. OpenRouter, free model | Free | A provider, which **may keep it and train on it** | Learning, throwaway code |
 
-> **Privacy.** This harness sends `data_collection: "allow"` to OpenRouter so that free models work. With B and C, do not use personal or client data. To refuse collection, see [openrouter-privacy.md](openrouter-privacy.md).
+> **Privacy.** This harness sends `data_collection: "deny"` to OpenRouter: B works, C needs you to allow collection (below). With C, do not use personal or client data. See [openrouter-privacy.md](openrouter-privacy.md).
 
 ### A. Local model with LM Studio
 
@@ -152,7 +152,13 @@ With another machine, your code goes to it over unencrypted HTTP: use a private 
 2. Start `pi`, type `/login`, choose OpenRouter, paste the key. Never write a key in a file of your project.
 3. Type `/model` and pick a model.
 
-For free models, also enable "Allow free endpoints that train on request data" in [OpenRouter's privacy settings](https://openrouter.ai/settings/privacy). Leave the other options off. Then use one of these:
+For free models, first allow collection, from the harness folder:
+
+```bash
+PI_OPENROUTER_DATA_COLLECTION=allow ./bootstrap.sh
+```
+
+Then also enable "Allow free endpoints that train on request data" in [OpenRouter's privacy settings](https://openrouter.ai/settings/privacy). Leave the other options off. Then use one of these:
 
 - **`openrouter/free`**, a model in `/model`: OpenRouter picks a free model at random **for each request**. Easy, but quality varies.
 - **`/free-models`**: tests up to 8 free models and lets you choose one that answers right now. See [free-models.md](free-models.md).

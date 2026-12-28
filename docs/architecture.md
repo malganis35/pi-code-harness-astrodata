@@ -146,7 +146,7 @@ The benchmark comes first: it tells whether an addition improves or degrades the
 
 ### Privacy and costs
 
-- **By default, OpenRouter providers may keep what Pi sends and train on it** (owner decision, 2026-12-26, so that free models can be used). The original design required `"deny"`. Do not use OpenRouter for customer or student data; use the local model.
+- **By default, `data_collection: "deny"`** (owner decision, 2026-12-28): OpenRouter only uses providers that do not keep what Pi sends. Allowing it, to use free models, is explicit (`PI_OPENROUTER_DATA_COLLECTION=allow`). Installations made between 2026-12-26 and then keep `"allow"` until changed.
 - A `"deny"` set in `models.json` is applied to both OpenRouter protocols, thanks to the `openrouter-privacy` extension ([openrouter-privacy.md](openrouter-privacy.md)).
 - The OpenRouter key carries a spending cap.
 

@@ -1,14 +1,22 @@
 # Models and OpenRouter data collection
 
-**By default, OpenRouter providers may keep what Pi sends and train on it** (owner decision, 2026-12-26: being able to use free models matters more, for now, than data confidentiality). That includes your files as Pi reads them. Do not use OpenRouter on personal, student or client data; use a local model for those.
+**By default, the harness asks OpenRouter to use only providers that do not keep or train on what Pi sends** (`data_collection: "deny"`, owner decision, 2026-12-28). Most free models are then unavailable. For personal, student or client data, a local model stays the safer choice.
 
-To refuse collection, write `"deny"` instead of `"allow"` in `~/.pi/agent/models.json`. Most free models may then stop being available.
+## Allow collection, to use free models
+
+```bash
+PI_OPENROUTER_DATA_COLLECTION=allow ./bootstrap.sh
+```
+
+In PowerShell: `$env:PI_OPENROUTER_DATA_COLLECTION = "allow"; .\bootstrap.ps1`. **Providers may then keep what Pi sends and train on it**, including your files as Pi reads them. The choice stays in `~/.pi/agent/models.json` on later runs; take it back with `PI_OPENROUTER_DATA_COLLECTION=deny`.
+
+⚠️ **An installation made between 2026-12-26 and 2026-12-28 has `"allow"`, and the bootstrap keeps it:** it cannot tell it from your own choice. Run `PI_OPENROUTER_DATA_COLLECTION=deny ./bootstrap.sh` once.
 
 ## What gets configured
 
 The bootstrap merges these keys into `~/.pi/agent/models.json`. A value you already set is kept.
 
-- **OpenRouter:** `compat.openRouterRouting.data_collection: "allow"` for the whole provider. An installation made before 2026-12-26 has `"deny"`, and the bootstrap keeps it: change it by hand.
+- **OpenRouter:** `compat.openRouterRouting.data_collection: "deny"` for the whole provider. It is written by the bootstrap: the harness installed as a Pi package alone sends no choice, and your OpenRouter account settings apply.
 - **LM Studio:** only when you ask for it:
 
   ```bash
@@ -33,7 +41,7 @@ Pi sends `openRouterRouting` only with the OpenAI Chat Completions protocol. Ope
 
 ## Limits of a `"deny"`
 
-- The account-wide setting in [OpenRouter privacy settings](https://openrouter.ai/settings/privacy) is separate and is enforced by OpenRouter. If it disables providers that train on inputs, it also blocks them when `models.json` says `"allow"`: turn it off to use such free models.
+- The account-wide setting in [OpenRouter privacy settings](https://openrouter.ai/settings/privacy) is separate and is enforced by OpenRouter. If it disables providers that train on inputs, it also blocks them when `models.json` says `"allow"`: to use such free models, allow collection in both places.
 - If the extension does not load (`pi -ne`, a load error, the package removed), Anthropic models are sent **without** your `"deny"`.
 - Image and classifier models are not covered.
 - Another extension that calls the model libraries directly, without going through Pi, is not covered.

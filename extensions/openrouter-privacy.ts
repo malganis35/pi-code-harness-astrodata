@@ -1,7 +1,7 @@
 /**
  * Send the OpenRouter routing preferences of models.json on every request, among them
- * `data_collection: "deny"` when you set it. The harness default is "allow", so that free models
- * can be used (owner decision, 2026-12-26).
+ * `data_collection`. The harness default is "deny"; "allow" is opted into (owner decision,
+ * 2026-12-28).
  *
  * Pi applies `compat.openRouterRouting` from models.json only to the OpenAI Chat Completions
  * protocol. OpenRouter's Anthropic models use the Messages protocol, where the preference is

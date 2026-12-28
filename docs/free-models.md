@@ -19,6 +19,7 @@ It needs an OpenRouter key (`/login` or `OPENROUTER_API_KEY`). The choice applie
 
 - **Each test counts** towards OpenRouter's free limit (20 a minute; 50 a day, or 1,000 once 10 credits have been bought). One run uses up to 8.
 - "yes" means it answered one small request. It can still be saturated on the next one, and says nothing about its quality.
+- **With the default `"deny"`, most free models do not answer.** To use them, [allow collection](openrouter-privacy.md#allow-collection-to-use-free-models).
 - With free models that train on inputs, what you then send in the session may be kept ([openrouter-privacy.md](openrouter-privacy.md)).
 - `pi -p "/free-models"` prints the results and changes nothing.
 
