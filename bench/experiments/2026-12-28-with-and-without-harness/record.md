@@ -40,3 +40,5 @@ Ranges are 95 % Wilson intervals. The total depends on the mix of tasks chosen, 
 ## Next
 
 Find where the `UTC` error of `event-sessions` comes from, with the runs kept.
+
+Done: it comes from a `ruff` hint relayed by `verify`. See [the experiment](../2026-12-28-utc-error/record.md).
