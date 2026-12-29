@@ -25,7 +25,7 @@ The guard reads through the programs that run another command (`env`, `xargs`, `
 
 A confirmation shows the whole command. Above 2,000 characters it shows both ends, and says how many characters are left out.
 
-A command behind the [RTK](https://github.com/rtk-ai/rtk) prefix is judged like the command itself: `rtk git push --force`, `rtk proxy rm -rf x`, `rtk read .env`. This covers commands the model writes that way. An extension that rewrites commands must still load after the guard, so that the guard sees what the model asked for.
+A command behind the [RTK](https://github.com/rtk-ai/rtk) prefix is judged like the command itself: `rtk git push --force`, `rtk proxy rm -rf x`, `rtk read .env`. This covers commands the model writes that way. An extension that rewrites commands must load after the guard, so that the guard sees what the model asked for. The harness's own rewrite (`PI_HARNESS_RTK=1`) does; the extension written by `rtk init --agent pi` does not, because Pi loads the extensions of the agent folder before those of packages. What `rtk` then runs is up to `rtk`: the guard does not judge the rewritten command.
 
 **Without an interface** (`pi -p`, JSON mode) everything that would be confirmed is blocked.
 

@@ -65,6 +65,8 @@ A new safety extension must also be reloaded by name in `extensions/review/revie
 
 OpenRouter is built into Pi. The bootstrap adds to `~/.pi/agent/models.json` the OpenRouter privacy choice, and, only when asked through environment variables, two LM Studio providers: `lmstudio` (this machine) and `lmstudio-remote` (another machine, over plain HTTP). The context length must be the one loaded in LM Studio. Settings and variables: [openrouter-privacy.md](openrouter-privacy.md).
 
+Both bootstraps read the same settings from a file with `--config` (`-Config`), as text, against a list of accepted keys. `PI_HARNESS_RTK=1` writes `~/.pi/agent/rtk-rewrite`, which turns on `extensions/rtk.ts`. That extension must stay the last one listed in `package.json`, so that the guard and the hooks judge the command before it is rewritten.
+
 - **Local:** for everyday code and sensitive data.
 - **OpenRouter:** for hard tasks and for machines with too little memory. `/free-models` offers the free models that answer ([free-models.md](free-models.md)); most need data collection, which you have to allow.
 

@@ -71,6 +71,24 @@ PI_LMSTUDIO_MODEL=<model id> PI_LMSTUDIO_CONTEXT=<loaded context length> ./boots
 
 OpenRouter is set to refuse data collection (`/privacy` shows what is in force); free models mostly need it, and you allow it explicitly ([details](docs/openrouter-privacy.md#allow-collection-to-use-free-models)). For a second LM Studio on another machine, see [docs/openrouter-privacy.md](docs/openrouter-privacy.md#what-gets-configured).
 
+## Keep your settings in a file
+
+Put the values of a machine in a file of your own, outside this repository, for example `~/.picode.config`:
+
+```bash
+PI_LMSTUDIO_MODEL=<model id>
+PI_LMSTUDIO_CONTEXT=<loaded context length>
+PI_HARNESS_RTK=1
+```
+
+```bash
+./bootstrap.sh --config ~/.picode.config
+```
+
+On Windows: `.\bootstrap.ps1 -Config $HOME\.picode.config`. The file is read, never run. Only the keys listed by `--help` are accepted, never an API key, and a variable already set in the environment wins.
+
+`PI_HARNESS_RTK=1` shortens command output with [RTK](https://github.com/rtk-ai/rtk), which you install yourself; `0` turns it off, and leaving it out changes nothing. `RTK_DISABLED=1 pi` turns it off for one run. If you ran `rtk init --agent pi` before, delete `~/.pi/agent/extensions/rtk.ts`: it rewrites commands before the [guard](docs/guard.md) sees them.
+
 ## Uninstall
 
 1. `pi remove <path of your clone>` (see `pi list`).

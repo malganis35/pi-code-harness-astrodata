@@ -25,6 +25,7 @@ PS_OPTIONS = {
     "--dry-run": "-DryRun",
     "--pinned-pi": "-PinnedPi",
     "--package": "-Package",
+    "--config": "-Config",
 }
 PIN = "1.12.0"
 
@@ -275,3 +276,93 @@ def test_failed_download_leaves_no_partial_install(box: Sandbox) -> None:
     assert not box.launcher.exists()
     assert not list(box.home.rglob(PIN))
     assert not list(box.home.rglob("staging*"))
+
+
+def write_config(box: Sandbox, text: str) -> str:
+    path = box.home.parent / "picode.config"
+    path.write_text(text, newline="")
+    return str(path)
+
+
+def marker(box: Sandbox) -> Path:
+    return box.home / ".pi" / "agent" / "rtk-rewrite"
+
+
+def test_config_values_reach_the_tools(box: Sandbox) -> None:
+    box.fake(
+        "chezmoi", 'echo "context=$PI_LMSTUDIO_CONTEXT model=$PI_LMSTUDIO_MODEL" >>"$FAKE_LOG"'
+    )
+    config = write_config(
+        box,
+        '# mine\r\n\r\nPI_LMSTUDIO_MODEL="qwen/one"\r\nPI_LMSTUDIO_CONTEXT=1000  # loaded\r\n',
+    )
+    result = box.run("--config", config)
+    assert result.returncode == 0, result.stderr
+    assert "context=1000 model=qwen/one" in box.calls()
+
+
+def test_environment_wins_over_config(box: Sandbox) -> None:
+    box.fake("chezmoi", 'echo "context=$PI_LMSTUDIO_CONTEXT" >>"$FAKE_LOG"')
+    config = write_config(box, "PI_LMSTUDIO_CONTEXT=1000\n")
+    result = box.run("--config", config, PI_LMSTUDIO_CONTEXT="2000")
+    assert result.returncode == 0, result.stderr
+    assert "context=2000" in box.calls()
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("PATH=/tmp\n", "unknown key"),
+        ("echo hello\n", "expected KEY=VALUE"),
+        ("PI_HARNESS_RTK=1\nPI_HARNESS_RTK=0\n", "set twice"),
+        ("PI_HARNESS_RTK=yes\n", "must be 0 or 1"),
+    ],
+)
+def test_bad_config_changes_nothing(box: Sandbox, text: str, message: str) -> None:
+    result = box.run("--config", write_config(box, text))
+    assert result.returncode == 64, result.stderr
+    assert message in result.stderr
+    assert box.files() == []
+
+
+def test_config_is_never_run(box: Sandbox) -> None:
+    box.fake("chezmoi", 'echo "model=$PI_LMSTUDIO_MODEL" >>"$FAKE_LOG"')
+    result = box.run("--config", write_config(box, "PI_LMSTUDIO_MODEL=$(mkdir ran)\n"))
+    assert result.returncode == 0, result.stderr
+    assert "model=$(mkdir ran)" in box.calls()
+
+
+def test_rtk_is_turned_on_and_off(box: Sandbox) -> None:
+    box.fake("rtk")
+    assert box.run("--config", write_config(box, "PI_HARNESS_RTK=1\n")).returncode == 0
+    assert marker(box).exists()
+    assert box.run().returncode == 0
+    assert marker(box).exists()
+    assert box.run(PI_HARNESS_RTK="0").returncode == 0
+    assert not marker(box).exists()
+
+
+def test_rtk_asked_for_but_missing(box: Sandbox) -> None:
+    result = box.run(PI_HARNESS_RTK="1")
+    assert result.returncode == 1
+    assert "rtk" in result.stderr
+    assert box.files() == []
+
+
+def test_dry_run_with_rtk_changes_nothing(box: Sandbox) -> None:
+    box.fake("rtk")
+    result = box.run("--dry-run", PI_HARNESS_RTK="1")
+    assert result.returncode == 0, result.stderr
+    assert "would turn rtk rewriting on" in result.stdout
+    assert box.files() == []
+
+
+def test_rtk_init_extension_is_reported(box: Sandbox) -> None:
+    box.fake("rtk")
+    own = box.home / ".pi" / "agent" / "extensions" / "rtk.ts"
+    own.parent.mkdir(parents=True)
+    own.write_text("")
+    result = box.run(PI_HARNESS_RTK="1")
+    assert result.returncode == 0, result.stderr
+    assert "before the guard" in result.stderr
+    assert own.exists()

@@ -13,16 +13,24 @@ LAUNCHER_MARKER="# managed by pi-code-harness"
 
 usage() {
   cat <<EOF
-Usage: ./bootstrap.sh [--dry-run] [--pinned-pi] [--package SOURCE]
+Usage: ./bootstrap.sh [--dry-run] [--pinned-pi] [--package SOURCE] [--config FILE]
 
   --dry-run         show what would be done; change nothing
   --pinned-pi       use Pi $PI_VERSION even if a newer Pi is already installed
   --package SOURCE  Pi package to install (default: this clone). A git, URL or
                     npm source must be pinned, e.g. git:github.com/owner/repo@v1.0.0
+  --config FILE     read settings from FILE, one KEY=VALUE per line; nothing in it is
+                    run, and a variable already in the environment wins
 
 Environment:
   PI_HARNESS_DATA_DIR  where Pi and tools are kept (default: ~/.local/share/pi-code-harness)
   PI_HARNESS_BIN_DIR   where the pi command is written (default: ~/.local/bin)
+  PI_HARNESS_RTK       1: shorten command output with rtk (install rtk first); 0: stop
+
+Keys accepted in --config FILE:
+  PI_LMSTUDIO_MODEL, PI_LMSTUDIO_CONTEXT, PI_LMSTUDIO_BASE_URL,
+  PI_LMSTUDIO_REMOTE_MODEL, PI_LMSTUDIO_REMOTE_CONTEXT, PI_LMSTUDIO_REMOTE_BASE_URL,
+  PI_OPENROUTER_DATA_COLLECTION, PI_HARNESS_RTK
 EOF
 }
 
@@ -62,6 +70,62 @@ check_pinned_source() {
   esac
 }
 
+# Settings from a file, read as text: nothing in it is run. The environment wins.
+load_config() {
+  local file="$1" line key value number=0 seen=" "
+  local quoted='^"([^"]*)"([[:space:]]+#.*)?$|^'"'"'([^'"'"']*)'"'"'([[:space:]]+#.*)?$'
+  [[ -f "$file" && -r "$file" ]] || usage_error "cannot read the config file: $file"
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    number=$((number + 1))
+    line="${line%$'\r'}"
+    [[ "$line" =~ ^[[:space:]]*(#.*)?$ ]] && continue
+    [[ "$line" =~ ^[[:space:]]*([A-Z_]+)=(.*)$ ]] || usage_error "$file line $number: expected KEY=VALUE"
+    key="${BASH_REMATCH[1]}"
+    value="${BASH_REMATCH[2]}"
+    case "$key" in
+    PI_LMSTUDIO_MODEL | PI_LMSTUDIO_CONTEXT | PI_LMSTUDIO_BASE_URL | PI_LMSTUDIO_REMOTE_MODEL | \
+      PI_LMSTUDIO_REMOTE_CONTEXT | PI_LMSTUDIO_REMOTE_BASE_URL | PI_OPENROUTER_DATA_COLLECTION | \
+      PI_HARNESS_RTK) ;;
+    *) usage_error "$file line $number: unknown key: $key" ;;
+    esac
+    [[ "$seen" != *" $key "* ]] || usage_error "$file line $number: $key is set twice"
+    seen+="$key "
+    if [[ "$value" =~ $quoted ]]; then
+      value="${BASH_REMATCH[1]}${BASH_REMATCH[3]}"
+    else
+      value="${value%%[[:space:]]#*}"
+      value="${value%"${value##*[![:space:]]}"}"
+    fi
+    [[ -n "${!key+set}" ]] || export "$key=$value"
+  done <"$file"
+}
+
+# PI_HARNESS_RTK: the marker is what the harness's rtk extension looks for.
+apply_rtk() {
+  local marker="$HOME/.pi/agent/rtk-rewrite"
+  case "${PI_HARNESS_RTK:-}" in
+  1)
+    if ((DRY_RUN)); then
+      info "would turn rtk rewriting on"
+    else
+      mkdir -p "$HOME/.pi/agent"
+      : >"$marker"
+      info "rtk rewriting is on"
+    fi
+    [[ ! -e "$HOME/.pi/agent/extensions/rtk.ts" ]] ||
+      warn "remove ~/.pi/agent/extensions/rtk.ts (written by rtk init): it rewrites commands before the guard sees them"
+    ;;
+  0)
+    if ((DRY_RUN)); then
+      info "would turn rtk rewriting off"
+    else
+      rm -f "$marker"
+      info "rtk rewriting is off"
+    fi
+    ;;
+  esac
+}
+
 check_prerequisites() {
   local missing=() node_version=""
   command -v git >/dev/null 2>&1 || missing+=("git: https://git-scm.com/downloads")
@@ -73,6 +137,9 @@ check_prerequisites() {
     missing+=("Node.js $NODE_MIN or later with npm (found: ${node_version:-none}): https://nodejs.org/en/download")
   fi
   command -v uv >/dev/null 2>&1 || missing+=("uv: https://docs.astral.sh/uv/getting-started/installation/")
+  if [[ "${PI_HARNESS_RTK:-}" == 1 ]] && ! command -v rtk >/dev/null 2>&1; then
+    missing+=("rtk (PI_HARNESS_RTK=1): https://github.com/rtk-ai/rtk")
+  fi
   if ((${#missing[@]})); then
     printf 'error: install these first, then run this script again:\n' >&2
     printf '  - %s\n' "${missing[@]}" >&2
@@ -275,6 +342,7 @@ main() {
   STAGING=""
   ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   PACKAGE="$ROOT"
+  local config=""
   while (($#)); do
     case "$1" in
     --dry-run) DRY_RUN=1 ;;
@@ -282,6 +350,11 @@ main() {
     --package)
       (($# >= 2)) || usage_error "--package needs a value"
       PACKAGE="$2"
+      shift
+      ;;
+    --config)
+      (($# >= 2)) || usage_error "--config needs a file"
+      config="$2"
       shift
       ;;
     -h | --help)
@@ -293,6 +366,8 @@ main() {
     shift
   done
   check_pinned_source "$PACKAGE"
+  [[ -z "$config" ]] || load_config "$config"
+  [[ "${PI_HARNESS_RTK:-}" =~ ^[01]?$ ]] || usage_error "PI_HARNESS_RTK must be 0 or 1"
 
   DATA_DIR="${PI_HARNESS_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/pi-code-harness}"
   BIN_DIR="${PI_HARNESS_BIN_DIR:-$HOME/.local/bin}"
@@ -308,6 +383,7 @@ main() {
   choose_chezmoi
   apply_configuration
   install_package
+  apply_rtk
   if ((DRY_RUN)); then
     info "dry run: nothing was changed"
   else

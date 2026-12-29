@@ -5,6 +5,7 @@ param(
     [switch]$DryRun,
     [switch]$PinnedPi,
     [string]$Package,
+    [string]$Config,
     [switch]$Help,
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$Rest
@@ -23,16 +24,24 @@ $ChezmoiSha256 = "ff4a64907b5070cc1015e1cd6f038e2b1241a44de9077ec6bf9524504e3108
 $Marker = "managed by pi-code-harness"
 
 $Usage = @"
-Usage: .\bootstrap.ps1 [-DryRun] [-PinnedPi] [-Package SOURCE]
+Usage: .\bootstrap.ps1 [-DryRun] [-PinnedPi] [-Package SOURCE] [-Config FILE]
 
   -DryRun          show what would be done; change nothing
   -PinnedPi        use Pi $PiVersion even if a newer Pi is already installed
   -Package SOURCE  Pi package to install (default: this clone). A git, URL or
                    npm source must be pinned, e.g. git:github.com/owner/repo@v1.0.0
+  -Config FILE     read settings from FILE, one KEY=VALUE per line; nothing in it is
+                   run, and a variable already in the environment wins
 
 Environment:
   PI_HARNESS_DATA_DIR  where Pi and tools are kept (default: %LOCALAPPDATA%\pi-code-harness)
   PI_HARNESS_BIN_DIR   where the pi command is written (default: ~\.local\bin)
+  PI_HARNESS_RTK       1: shorten command output with rtk (install rtk first); 0: stop
+
+Keys accepted in -Config FILE:
+  PI_LMSTUDIO_MODEL, PI_LMSTUDIO_CONTEXT, PI_LMSTUDIO_BASE_URL,
+  PI_LMSTUDIO_REMOTE_MODEL, PI_LMSTUDIO_REMOTE_CONTEXT, PI_LMSTUDIO_REMOTE_BASE_URL,
+  PI_OPENROUTER_DATA_COLLECTION, PI_HARNESS_RTK
 "@
 
 function Write-Info([string]$Message) { [Console]::Out.WriteLine($Message) }
@@ -71,6 +80,58 @@ function Test-PinnedSource([string]$Source) {
     return $true
 }
 
+# Settings from a file, read as text: nothing in it is run. The environment wins.
+# Returns the variables it set, so that they can be removed from the caller's session.
+function Import-Config([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { Exit-Bootstrap "cannot read the config file: $Path" 64 }
+    $allowed = @(
+        "PI_LMSTUDIO_MODEL", "PI_LMSTUDIO_CONTEXT", "PI_LMSTUDIO_BASE_URL",
+        "PI_LMSTUDIO_REMOTE_MODEL", "PI_LMSTUDIO_REMOTE_CONTEXT", "PI_LMSTUDIO_REMOTE_BASE_URL",
+        "PI_OPENROUTER_DATA_COLLECTION", "PI_HARNESS_RTK")
+    $values = @{}
+    $number = 0
+    foreach ($line in (Get-Content -LiteralPath $Path -Encoding UTF8)) {
+        $number++
+        if ($line -match '^\s*(#.*)?$') { continue }
+        if ($line -cnotmatch '^\s*([A-Z_]+)=(.*)$') { Exit-Bootstrap "$Path line ${number}: expected KEY=VALUE" 64 }
+        $key, $value = $Matches[1], $Matches[2]
+        if ($allowed -cnotcontains $key) { Exit-Bootstrap "$Path line ${number}: unknown key: $key" 64 }
+        if ($values.ContainsKey($key)) { Exit-Bootstrap "$Path line ${number}: $key is set twice" 64 }
+        if ($value -match '^"([^"]*)"(\s+#.*)?$' -or $value -match "^'([^']*)'(\s+#.*)?$") { $value = $Matches[1] }
+        else { $value = ($value -replace '\s#.*$', '').TrimEnd() }
+        $values[$key] = $value
+    }
+    foreach ($key in $values.Keys) {
+        if (Test-Path -LiteralPath "Env:$key") { continue }
+        Set-Item -LiteralPath "Env:$key" -Value $values[$key]
+        $key
+    }
+}
+
+# PI_HARNESS_RTK: the marker is what the harness's rtk extension looks for.
+function Set-RtkRewrite {
+    $agent = Join-Path $HomeDir ".pi/agent"
+    $marker = Join-Path $agent "rtk-rewrite"
+    if ($env:PI_HARNESS_RTK -eq "1") {
+        if ($DryRun) { Write-Info "would turn rtk rewriting on" }
+        else {
+            $null = New-Item -ItemType Directory -Force -Path $agent
+            $null = New-Item -ItemType File -Force -Path $marker
+            Write-Info "rtk rewriting is on"
+        }
+        if (Test-Path -LiteralPath (Join-Path $agent "extensions/rtk.ts")) {
+            Write-Note "remove ~/.pi/agent/extensions/rtk.ts (written by rtk init): it rewrites commands before the guard sees them"
+        }
+    }
+    elseif ($env:PI_HARNESS_RTK -eq "0") {
+        if ($DryRun) { Write-Info "would turn rtk rewriting off" }
+        else {
+            if (Test-Path -LiteralPath $marker) { Remove-Item -Force -LiteralPath $marker }
+            Write-Info "rtk rewriting is off"
+        }
+    }
+}
+
 function Assert-Prerequisite {
     $missing = @()
     if (-not (Find-Tool "git")) { $missing += "git: https://git-scm.com/download/win" }
@@ -81,6 +142,9 @@ function Assert-Prerequisite {
         $missing += "Node.js $NodeMin or later with npm (found: $found): https://nodejs.org/en/download"
     }
     if (-not (Find-Tool "uv")) { $missing += "uv: https://docs.astral.sh/uv/getting-started/installation/" }
+    if ($env:PI_HARNESS_RTK -eq "1" -and -not (Find-Tool "rtk")) {
+        $missing += "rtk (PI_HARNESS_RTK=1): https://github.com/rtk-ai/rtk"
+    }
     if ($missing.Count) {
         Exit-Bootstrap ("install these first, then run this script again:`n  - " + ($missing -join "`n  - "))
     }
@@ -299,11 +363,20 @@ if ($env:PI_CODING_AGENT_DIR -and
     Exit-Bootstrap "PI_CODING_AGENT_DIR points to $($env:PI_CODING_AGENT_DIR); this script only configures ~/.pi/agent. Unset it and run again."
 }
 
-Assert-Prerequisite
-Resolve-Pi -UsePinned $PinnedPi
-$chezmoi = Resolve-Chezmoi
-Publish-Configuration $chezmoi
-Add-Package
+$fromConfig = @()
+try {
+    if ($Config) { $fromConfig = @(Import-Config $Config) }
+    if ($env:PI_HARNESS_RTK -and $env:PI_HARNESS_RTK -cnotmatch "^[01]$") { Exit-Bootstrap "PI_HARNESS_RTK must be 0 or 1" 64 }
+    Assert-Prerequisite
+    Resolve-Pi -UsePinned $PinnedPi
+    $chezmoi = Resolve-Chezmoi
+    Publish-Configuration $chezmoi
+    Add-Package
+    Set-RtkRewrite
+}
+finally {
+    foreach ($key in $fromConfig) { Remove-Item -LiteralPath "Env:$key" -ErrorAction SilentlyContinue }
+}
 
 if ($DryRun) {
     Write-Info "dry run: nothing was changed"

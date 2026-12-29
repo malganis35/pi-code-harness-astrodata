@@ -43,7 +43,8 @@
       "./extensions/skill-gate/index.ts",
       "./extensions/diff/index.ts",
       "./extensions/btw/index.ts",
-      "./extensions/hooks/index.ts"
+      "./extensions/hooks/index.ts",
+      "./extensions/rtk.ts"
     ]
   }
 }

@@ -436,3 +436,16 @@ Observed with the real Pi, this package installed and a fake model that sent `rm
 | `check --select E4,E7,E9,F` | `F401` only |
 | `check --show-settings`, no configuration, or a `pyproject.toml` without `[tool.ruff]` | No `Settings path:` line |
 | `check --show-settings` with `[tool.ruff]`, or an empty `~/.config/ruff/ruff.toml` | `Settings path: "<file>"`; an empty file keeps the default rules |
+
+## Rewriting commands with rtk (2026-12-29)
+
+Pi 1.12.0, `rtk` 0.45.0, temporary `HOME` and agent folder, fake model server, macOS.
+
+| Case | Result |
+| --- | --- |
+| A `tool_call` handler sets `event.input.command` | The command that runs is the new one, and later handlers read it |
+| Extension in `<agent folder>/extensions/` and extension of a package | The agent folder one runs first, so it rewrites before the guard |
+| Package extension listed last in `package.json` | Runs after the guard: a `deny` rule on the command as asked still blocks it (`tests/integration/rtk.py`) |
+| `rtk rewrite "uv run pytest -v 2>&1 \| tail -80"` | No rewrite: a command with a pipe like this one is left as it is |
+
+`rtk rewrite --help` documents exit 0 with a rewrite and 1 without; the extension written by `rtk init --agent pi` also accepts 3. Not tried: Windows.
