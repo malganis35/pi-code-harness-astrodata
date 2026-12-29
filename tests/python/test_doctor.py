@@ -209,3 +209,24 @@ def test_a_healthy_machine_succeeds(
     out = capsys.readouterr().out
     assert "\u2705 nothing" in out
     assert "Summary: 0 actions needed, 0 warnings" in out
+
+
+def test_optional_tool_absent_is_neutral() -> None:
+    absent: dict[str, Any] = {"tools": {"chezmoi": None}, "rtk_marker": False}
+    assert "\u2796 chezmoi" in doctor.tool_line(absent, "chezmoi", doctor.ICONS)
+    assert "[-]  chezmoi" in doctor.tool_line(absent, "chezmoi", doctor.TEXT_MARKS)
+
+
+def test_the_bootstrap_chezmoi_is_found(agent: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    home = agent.parent.parent
+    for name in ("PI_HARNESS_DATA_DIR", "XDG_DATA_HOME", "LOCALAPPDATA"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(doctor, "version_of", lambda n: None if n == "chezmoi" else "1.0")
+    assert doctor.tool_versions()["chezmoi"] is None
+    exe = "chezmoi.exe" if sys.platform == "win32" else "chezmoi"
+    own = home / ".local" / "share" / "pi-code-harness" / "tools" / "chezmoi-9" / exe
+    own.parent.mkdir(parents=True)
+    own.touch()
+    monkeypatch.setattr(doctor, "version_of", lambda n: "v9" if n == str(own) else None)
+    assert doctor.tool_versions()["chezmoi"] == "v9"
+    assert "needs you" in doctor.report(doctor.inspect())

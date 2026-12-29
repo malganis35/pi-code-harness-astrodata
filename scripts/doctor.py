@@ -10,7 +10,8 @@
 A key is reported as present or absent; its value is never printed or written, and
 `auth.json` is never opened. The only network request goes to LM Studio on this machine.
 
-Marks: fine, worth a look (Pi works), needs you. The exit code is 1 when something needs you.
+Marks: fine, absent but optional, worth a look (Pi works), needs you.
+The exit code is 1 when something needs you.
 """
 
 from __future__ import annotations
@@ -47,9 +48,9 @@ SETTINGS = (
     "RTK_DISABLED",
 )
 KEYS = ("OPENROUTER_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY")
-OK, WARN, ERROR = "ok", "warn", "error"
-ICONS = {OK: "\u2705", WARN: "\u26a0\ufe0f ", ERROR: "\u274c"}
-TEXT_MARKS = {OK: "[OK]", WARN: "[!] ", ERROR: "[X] "}
+OK, NONE, WARN, ERROR = "ok", "none", "warn", "error"
+ICONS = {OK: "\u2705", NONE: "\u2796", WARN: "\u26a0\ufe0f ", ERROR: "\u274c"}
+TEXT_MARKS = {OK: "[OK]", NONE: "[-] ", WARN: "[!] ", ERROR: "[X] "}
 
 
 def agent_dir() -> Path:
@@ -95,6 +96,28 @@ def version_of(name: str) -> str | None:
     return lines[0] if lines else "?"
 
 
+def harness_chezmoi() -> str | None:
+    """The chezmoi the bootstrap downloaded for itself, which is not on PATH."""
+    data = os.environ.get("PI_HARNESS_DATA_DIR")
+    if not data:
+        if os.name == "nt":
+            base = os.environ.get("LOCALAPPDATA")
+        else:
+            base = os.environ.get("XDG_DATA_HOME")
+        data = str(Path(base or Path.home() / ".local" / "share") / "pi-code-harness")
+    name = "chezmoi.exe" if os.name == "nt" else "chezmoi"
+    found = sorted(Path(data, "tools").glob(f"chezmoi-*/{name}"))
+    return str(found[-1]) if found else None
+
+
+def tool_versions() -> dict[str, str | None]:
+    tools = {name: version_of(name) for name in TOOLS}
+    own = harness_chezmoi()
+    if not tools["chezmoi"] and own:
+        tools["chezmoi"] = version_of(own)
+    return tools
+
+
 def loaded_models(url: str = LM_STUDIO_URL) -> dict[str, int] | None:
     """Loaded LM Studio models and their context length; None when it does not answer."""
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -122,7 +145,7 @@ def inspect() -> dict[str, Any]:
     ]
     extensions = agent / "extensions"
     return {
-        "tools": {name: version_of(name) for name in TOOLS},
+        "tools": tool_versions(),
         "packages": packages,
         "extensions": sorted(p.name for p in extensions.iterdir()) if extensions.is_dir() else [],
         "mcp": sorted(mcp.get("mcpServers", {})),
@@ -191,7 +214,7 @@ def tool_line(state: dict[str, Any], name: str, marks: dict[str, str]) -> str:
     if name in REQUIRED or (name == "rtk" and state["rtk_marker"]):
         return f"  {marks[ERROR]} {name:8} not found"
     why = "the installer downloads it" if name == "chezmoi" else "optional"
-    return f"  {marks[OK]} {name:8} not found ({why})"
+    return f"  {marks[NONE]} {name:8} not found ({why})"
 
 
 def summary(found: list[tuple[str, str]]) -> str:
@@ -204,7 +227,13 @@ def summary(found: list[tuple[str, str]]) -> str:
 
 
 def report(state: dict[str, Any], marks: dict[str, str] = ICONS) -> str:
-    lines = ["Tools"]
+    legend = (
+        (OK, "fine"),
+        (NONE, "absent, optional"),
+        (WARN, "worth a look"),
+        (ERROR, "needs you"),
+    )
+    lines = ["   ".join(f"{marks[level]} {text}" for level, text in legend), "", "Tools"]
     lines += [tool_line(state, name, marks) for name in state["tools"]]
     for title, names in (
         ("Pi packages", state["packages"]),

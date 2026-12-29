@@ -95,7 +95,7 @@ On Windows: `.\bootstrap.ps1 -Config $HOME\.dotfiles\.picode.config`. The file i
 uv run scripts/doctor.py
 ```
 
-It lists the tools, the Pi packages, extensions, MCP servers and models, the harness settings in the environment, and what looks wrong. It changes nothing; a key is only reported as present or absent. \u2705 is fine, \u26a0\ufe0f is worth a look, \u274c needs you (`[OK]`, `[!]`, `[X]` where the terminal cannot show them); the exit code is 1 when something needs you. `--write-config` also writes the settings of the machine to `~/.dotfiles/.picode.config` (or to the file you name) for `--config`; `--force` replaces an existing file. Read the report before you share it: it names your packages and addresses.
+It lists the tools, the Pi packages, extensions, MCP servers and models, the harness settings in the environment, and what looks wrong. It changes nothing; a key is only reported as present or absent. ✅ is fine, ➖ is absent but optional, ⚠️ is worth a look, ❌ needs you (`[OK]`, `[-]`, `[!]`, `[X]` where the terminal cannot show them); the exit code is 1 when something needs you. `--write-config` also writes the settings of the machine to `~/.dotfiles/.picode.config` (or to the file you name) for `--config`; `--force` replaces an existing file. Read the report before you share it: it names your packages and addresses.
 
 ## Uninstall
 

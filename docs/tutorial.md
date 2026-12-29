@@ -104,7 +104,7 @@ From the harness folder:
 uv run scripts/doctor.py
 ```
 
-It lists the tools, what Pi loads, the models and the harness settings, and changes nothing. In "To look at", ❌ needs you and ⚠️ is worth a look: Pi still works. Before the installation it reports that the harness is missing, which is expected.
+It lists the tools, what Pi loads, the models and the harness settings, and changes nothing. Its first line explains the marks: ❌ needs you, ⚠️ is worth a look (Pi still works), ➖ is absent but optional. Before the installation it reports that the harness is missing, which is expected.
 
 ### Reuse your settings (optional)
 
