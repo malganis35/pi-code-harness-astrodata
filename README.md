@@ -73,7 +73,7 @@ OpenRouter is set to refuse data collection (`/privacy` shows what is in force);
 
 ## Keep your settings in a file
 
-Put the values of a machine in a file of your own, outside this repository, for example `~/.picode.config`:
+Put the values of a machine in a file of your own, outside this repository, for example `~/.dotfiles/.picode.config`:
 
 ```bash
 PI_LMSTUDIO_MODEL=<model id>
@@ -82,12 +82,20 @@ PI_HARNESS_RTK=1
 ```
 
 ```bash
-./bootstrap.sh --config ~/.picode.config
+./bootstrap.sh --config ~/.dotfiles/.picode.config
 ```
 
-On Windows: `.\bootstrap.ps1 -Config $HOME\.picode.config`. The file is read, never run. Only the keys listed by `--help` are accepted, never an API key, and a variable already set in the environment wins.
+On Windows: `.\bootstrap.ps1 -Config $HOME\.dotfiles\.picode.config`. The file is read, never run. Only the keys listed by `--help` are accepted, never an API key, and a variable already set in the environment wins.
 
 `PI_HARNESS_RTK=1` shortens command output with [RTK](https://github.com/rtk-ai/rtk), which you install yourself; `0` turns it off, and leaving it out changes nothing. `RTK_DISABLED=1 pi` turns it off for one run. If you ran `rtk init --agent pi` before, delete `~/.pi/agent/extensions/rtk.ts`: it rewrites commands before the [guard](docs/guard.md) sees them.
+
+## Check a machine
+
+```bash
+uv run scripts/doctor.py
+```
+
+It lists the tools, the Pi packages, extensions, MCP servers and models, the harness settings in the environment, and what looks wrong. It changes nothing; a key is only reported as present or absent. \u2705 is fine, \u26a0\ufe0f is worth a look, \u274c needs you (`[OK]`, `[!]`, `[X]` where the terminal cannot show them); the exit code is 1 when something needs you. `--write-config` also writes the settings of the machine to `~/.dotfiles/.picode.config` (or to the file you name) for `--config`; `--force` replaces an existing file. Read the report before you share it: it names your packages and addresses.
 
 ## Uninstall
 
