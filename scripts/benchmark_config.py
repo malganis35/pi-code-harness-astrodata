@@ -131,7 +131,11 @@ def warm_cache(task_folders: list[Path], work: Path) -> None:
         project = work / f"warm-{number}"
         shutil.copytree(folder / "files", project)
         env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
-        for command in (["uv", "sync"], ["uvx", "ruff@0.17.8", "--version"]):
-            subprocess.run(  # noqa: S603 - fixed commands
-                command, cwd=project, env=env, capture_output=True, check=True, timeout=600
-            )
+        subprocess.run(
+            ["uv", "sync"],  # noqa: S607
+            cwd=project,
+            env=env,
+            capture_output=True,
+            check=True,
+            timeout=600,
+        )

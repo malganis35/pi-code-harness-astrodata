@@ -80,7 +80,7 @@ OpenRouter is built into Pi. The bootstrap adds to `~/.pi/agent/models.json` the
 | `/rewind` | `pi-rewind` 0.5.1 ([rewind.md](rewind.md)) | Done |
 | `/review` | Read-only second Pi ([review.md](review.md)) | Done |
 | Multiple-choice questions | `rpiv-ask-user-question` 2.16.0 ([ask-user.md](ask-user.md)) | Done |
-| Post-edit hook | `verify` extension, `ruff` through `uvx` ([verify.md](verify.md)) | Done |
+| Post-edit hook | Your own command ([hooks.md](hooks.md)); the built-in `ruff` check was removed, it showed no benefit | Done |
 | Diff, HTML artifacts, `/btw` | Own `/diff`, `/btw` and `html-artifact` skill | Done |
 | Browser | `@playwright/mcp` 0.0.88 ([web-access.md](web-access.md)) | Done |
 | Web search | `duckduckgo-mcp-server` 0.8.0 ([web-access.md](web-access.md)) | Done, each search confirmed |
@@ -107,7 +107,7 @@ Each web search is confirmed. The browser server's tool that runs any code, the 
 | A request is sent | `teach`, `openrouter-privacy` | Adds the teaching instructions; applies the OpenRouter choice, or blocks the request if `models.json` is rejected |
 | The model calls a tool | `guard`, `skill-gate` | Applies the built-in protections and your rules; refuses the files of a blocked skill |
 | The model calls `review_change` | `review` | Starts the read-only second Pi on the diff, twice per request at most |
-| A Python file was edited | `verify` | Runs `ruff` on it |
+| A Python file was edited | `verify` | Notes it, to check before the end |
 | An event you set a hook on | `hooks` | Runs your command, once you accepted it ([hooks.md](hooks.md)) |
 | The agent is about to stop | `verify` | Runs `ruff`, `mypy`, `pytest`; sends failures back, 3 times at most |
 | You type a command | `review`, `diff`, `btw`, `free-models`, `guard`, `hooks` | Read-only views and side questions; `/permissions`, `/hooks` and `/privacy` show what is in force |

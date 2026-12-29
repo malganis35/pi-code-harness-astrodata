@@ -112,4 +112,4 @@ def test_the_tools_of_python_tasks_are_downloaded_first(
         (tmp_path / name / "files").mkdir(parents=True)
         (tmp_path / name / "files" / file).write_text("", encoding="utf-8")
     benchmark_config.warm_cache([tmp_path / "python", tmp_path / "other"], tmp_path / "work")
-    assert calls == [["uv", "sync"], ["uvx", "ruff@0.17.8", "--version"]]
+    assert calls == [["uv", "sync"]]

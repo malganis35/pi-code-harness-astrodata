@@ -105,7 +105,7 @@ def check(base: Path, port: int) -> None:
     # One request for the write, one after it, then one for each of the three retries.
     assert len(REQUESTS) == 5, f"{len(REQUESTS)} requests\n{run.stdout[-3000:]}"
     after_write = last_message(REQUESTS[1])
-    assert "F401" in after_write, after_write
+    assert "F401" not in after_write, f"checked before the end of the run: {after_write}"
     for request in REQUESTS[2:]:
         sent = last_message(request)
         for expected in ("F401", "Incompatible types", "test_total"):

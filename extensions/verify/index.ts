@@ -1,6 +1,6 @@
 /**
- * Check the Python the agent writes: ruff after each edit, then ruff, mypy and pytest before the
- * run ends, sending failures back a limited number of times. See docs/verify.md.
+ * Check the Python the agent writes: ruff, mypy and pytest before the run ends, sending failures
+ * back a limited number of times. See docs/verify.md.
  *
  * The end checks run project code (conftest, tests): only in trusted projects.
  */
@@ -8,13 +8,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { currentMode, MARKER } from "../teach/index.ts";
-import { type Exec, ruffCheck, runChecks, tail } from "./checks.ts";
+import { type Exec, runChecks } from "./checks.ts";
 
 /** How many times failures go back to the agent for one request of the user. */
 export const MAX_ROUNDS = 3;
 
-const RUFF = "ruff@0.17.8";
-const EDIT_TIMEOUT = 60_000;
 const CHECK_TIMEOUT = 600_000;
 
 const enabled = (ctx: ExtensionContext) => process.env.PI_VERIFY !== "0" && ctx.isProjectTrusted();
@@ -29,9 +27,9 @@ export default function verify(pi: ExtensionAPI) {
   let rounds = 0;
 
   const execIn =
-    (ctx: ExtensionContext, timeout: number): Exec =>
+    (ctx: ExtensionContext): Exec =>
     (command, args) =>
-      pi.exec(command, args, { cwd: ctx.cwd, signal: ctx.signal, timeout });
+      pi.exec(command, args, { cwd: ctx.cwd, signal: ctx.signal, timeout: CHECK_TIMEOUT });
 
   pi.on("before_agent_start", async () => {
     rounds = 0;
@@ -48,13 +46,6 @@ export default function verify(pi: ExtensionAPI) {
       dirty = true;
       edited.add(file);
     }
-
-    const args = [RUFF, "check", "--no-fix", "--force-exclude", "--output-format", "concise"];
-    const result = await ruffCheck(execIn(ctx, EDIT_TIMEOUT), "uvx", args, ["--", file]);
-    // 1 means findings; anything else is ruff or uv failing, which the agent cannot fix.
-    if (result.code !== 1) return;
-    const text = `ruff found problems in ${path}:\n${tail(result.stdout)}`;
-    return { content: [...event.content, { type: "text" as const, text }] };
   });
 
   pi.on("agent_before_settle", async (event, ctx) => {
@@ -67,7 +58,7 @@ export default function verify(pi: ExtensionAPI) {
       return;
     }
 
-    const { failures, missing } = await runChecks(execIn(ctx, CHECK_TIMEOUT));
+    const { failures, missing } = await runChecks(execIn(ctx));
     if (missing.length) {
       ctx.ui.notify(`verify: not run, not in this project: ${missing.join(", ")}`, "warning");
     }

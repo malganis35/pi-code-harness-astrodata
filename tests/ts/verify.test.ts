@@ -50,27 +50,18 @@ function load(answer: (line: string) => Result, over: Record<string, unknown> = 
   return { ran, notes, emit, edit, settle };
 }
 
-type Patch = { content: { text: string }[] } | undefined;
 type Boundary = { entries: { content: string }[]; continue?: boolean } | undefined;
 
 const ok = () => ({ code: 0 });
 const failing = (tool: string) => (line: string) =>
   line.startsWith(`uv run ${tool}`) ? { code: 1, stdout: `${tool} says no` } : { code: 0 };
 
-test("a lint error is added to the result of the edit", async () => {
-  const pi = load((line) => (line.startsWith("uvx") ? { code: 1, stdout: "F821 x" } : ok()));
-  const patch = (await pi.edit()) as Patch;
-  assert.equal(patch?.content[0]?.text, "edited");
-  assert.match(patch?.content[1]?.text ?? "", /F821 x/);
-  assert.match(pi.ran[0] ?? "", /^uvx ruff@\d+\.\d+\.\d+ check .*-- .*a\.py$/);
-});
-
-test("clean files, other files and failed edits are left alone", async () => {
-  const pi = load(ok);
+test("an edit runs nothing and adds nothing to its result", async () => {
+  const pi = load(failing("ruff"));
   assert.equal(await pi.edit(), undefined);
   assert.equal(await pi.edit("notes.md"), undefined);
   assert.equal(await pi.edit("b.py", true), undefined);
-  assert.equal(pi.ran.length, 1);
+  assert.deepEqual(pi.ran, []);
 });
 
 test("nothing runs at the end without an edited Python file", async () => {
@@ -195,16 +186,16 @@ const linting = (settings: string) => (line: string) => {
 
 test("without a ruff configuration, style advice is not passed on", async () => {
   const pi = load(linting("Resolved settings for: a.py\n"));
-  assert.equal(await pi.edit(), undefined);
-  assert.match(pi.ran.at(-1) ?? "", /--select E4,E7,E9,F -- .*a\.py$/);
+  await pi.edit();
   assert.equal(await pi.settle(), undefined);
   assert.ok(pi.ran.includes("uv run ruff check --select E4,E7,E9,F"));
 });
 
 test("a ruff configuration is followed as written", async () => {
   const pi = load(linting('Resolved settings for: a.py\nSettings path: "ruff.toml"\n'));
-  const patch = (await pi.edit()) as Patch;
-  assert.match(patch?.content[1]?.text ?? "", /UP017/);
-  assert.equal(((await pi.settle()) as Boundary)?.continue, true);
+  await pi.edit();
+  const back = (await pi.settle()) as Boundary;
+  assert.equal(back?.continue, true);
+  assert.match(back?.entries.at(-1)?.content ?? "", /UP017/);
   assert.ok(!pi.ran.some((line) => line.includes("--select")));
 });

@@ -16,18 +16,13 @@ const ERRORS_ONLY = ["--select", "E4,E7,E9,F"];
  * `ruff check`, limited to errors when no configuration says what the project wants. Ruff's own
  * defaults include style rules, and a model that follows one can break working code.
  */
-export async function ruffCheck(
-  exec: Exec,
-  command: string,
-  args: string[],
-  target: string[] = [],
-) {
-  const result = await exec(command, [...args, ...target]);
+async function ruffCheck(exec: Exec, command: string, args: string[]) {
+  const result = await exec(command, args);
   if (result.code !== 1) return result;
-  const settings = await exec(command, [...args, "--show-settings", ...target]);
+  const settings = await exec(command, [...args, "--show-settings"]);
   // Ruff names the file its settings come from, in the project or in the user's own folder.
   if (settings.code !== 0 || /^Settings path:/m.test(settings.stdout)) return result;
-  return exec(command, [...args, ...ERRORS_ONLY, ...target]);
+  return exec(command, [...args, ...ERRORS_ONLY]);
 }
 
 const CHECKS = [

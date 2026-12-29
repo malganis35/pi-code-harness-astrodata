@@ -318,7 +318,7 @@ Notice that Pi edits and runs commands **without asking**. You stay in control w
 
 ### 5.4 Automatic checks
 
-You may have noticed it during the fix: after each edit of a Python file, `ruff` checks it. Before the agent stops, `ruff`, `mypy` and `pytest` run, and failures go back to it (3 times at most).
+When the agent has edited a Python file of a `uv` project, before it stops, `ruff`, `mypy` and `pytest` run, and failures go back to it (3 times at most).
 
 To see it, ask for a mistake on purpose:
 

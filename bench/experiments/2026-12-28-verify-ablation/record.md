@@ -43,3 +43,5 @@ No pair of intervals is apart.
 ## Next
 
 Owner's decision: remove the hint after an edit. Keep the end checks for now, and judge them on more tasks that have their own tests.
+
+Done on 2026-12-29: the hint is removed.
