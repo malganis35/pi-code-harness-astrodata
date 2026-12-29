@@ -11,6 +11,8 @@ You need to know Claude Code and basic Git. You do not need to know Pi.
 > **Also added on 2026-12-27:** Office files (5.7), writing a skill with the agent (5.8) and a review asked in plain words (5.11). The Excel request, then writing, approving and using the `region-report` skill, were tried with a local model, without the interface; trying a skill on cases and the rest of the new text were not.
 >
 > **Added on 2026-12-28:** your own rules and hooks (5.9) and the web search (5.7). The features are tested automatically, but **nobody has followed these steps as written**.
+>
+> **Added on 2026-12-29:** the settings file, rtk and the machine check-up (step 2). On macOS, the check-up was run and the settings file was tried with `--dry-run` only; **no real installation was made with it**, and nothing of this was run on Windows or Linux.
 
 1. [Pi for a Claude Code user](#1-pi-for-a-claude-code-user)
 2. [Install](#2-install)
@@ -93,6 +95,42 @@ pi mcp list      # playwright and ddg: connected (the first time, npm and uv dow
 ```
 
 If `pi` is not found, add `~/.local/bin` to your `PATH` and open a new terminal.
+
+### Check the machine
+
+From the harness folder:
+
+```bash
+uv run scripts/doctor.py
+```
+
+It lists the tools, what Pi loads, the models and the harness settings, and changes nothing. In "To look at", ❌ needs you and ⚠️ is worth a look: Pi still works. Before the installation it reports that the harness is missing, which is expected.
+
+### Reuse your settings (optional)
+
+On a machine that is set up, save its settings:
+
+```bash
+uv run scripts/doctor.py --write-config
+```
+
+This writes `~/.dotfiles/.picode.config`, without any key (`--force` replaces an existing file). Read it, then keep it with your own files, not in this repository. On the next machine, **adapt the model and its context length** to that machine, and give the file to the bootstrap:
+
+```bash
+./bootstrap.sh --config ~/.dotfiles/.picode.config
+```
+
+On Windows: `.\bootstrap.ps1 -Config $HOME\.dotfiles\.picode.config`.
+
+### Shorter command output with rtk (optional)
+
+[RTK](https://github.com/rtk-ai/rtk) shortens what some commands print before the model reads it. Install it first, then:
+
+```bash
+PI_HARNESS_RTK=1 ./bootstrap.sh
+```
+
+`PI_HARNESS_RTK=0` turns it off again, and `RTK_DISABLED=1 pi` for one session. Do not also use `rtk init --agent pi`: its extension rewrites commands before `guard` sees them (delete `~/.pi/agent/extensions/rtk.ts` if you did). The gain varies: many commands, those cut with `| tail` among them, are left as they are.
 
 ## 3. Choose a model
 
@@ -619,6 +657,8 @@ Here `guard` cannot ask you anything, so **everything it would confirm is blocke
 | Run a command | `!cmd` (the model sees it) or `!!cmd` (it does not) |
 | Change model or thinking | `/model`, `Shift+Tab` |
 | List shortcuts and commands | `/hotkeys`, `/` |
+| Check what is installed | `uv run scripts/doctor.py`, from the harness folder |
+| Reuse my settings elsewhere | `doctor.py --write-config`, then `./bootstrap.sh --config <file>` |
 
 Some terminals need settings for `Shift+Enter` and `Alt` shortcuts.
 
@@ -628,6 +668,7 @@ A good routine: commit, ask for one small thing, read `git diff`, run the tests,
 
 | Problem | What to do |
 | --- | --- |
+| Not sure what is wrong | `uv run scripts/doctor.py`, from the harness folder. |
 | `/init`, `/review` or `/free-models` missing | `pi list` must show your clone. Run `./bootstrap.sh` again, then restart Pi. |
 | The model writes its questions as plain text | Ask it to use the `ask_user_question` tool. `pi list` must show `rpiv-ask-user-question`. |
 | The model edits without a plan | Check that the `Plan mode` panel is shown. `pi list` must show `pi-plan-mode`. |

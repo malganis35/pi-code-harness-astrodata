@@ -1,6 +1,6 @@
 # Pi setup architecture
 
-Last updated 2026-12-28. This page describes what the repository does today; what is only planned is marked as planned. The first version was a design proposal written in French before anything was tested. Where [verification.md](verification.md) contradicts this page, `verification.md` wins.
+Last updated 2026-12-29. This page describes what the repository does today; what is only planned is marked as planned. The first version was a design proposal written in French before anything was tested. Where [verification.md](verification.md) contradicts this page, `verification.md` wins.
 
 ## Decisions
 
@@ -34,14 +34,14 @@ flowchart TD
 ```text
 ├── package.json          # "pi" manifest: the extensions, prompts and skills Pi loads
 ├── extensions/           # guard, review, free-models, openrouter-privacy,
-│                         # verify, teach, skill-gate, diff, btw, hooks
+│                         # verify, teach, skill-gate, diff, btw, hooks, rtk (opt-in)
 ├── prompts/              # init.md
 ├── skills/               # html-artifact, word, powerpoint, excel,
 │                         # skill-creator
 ├── home/                 # chezmoi source, applied to ~/.pi/agent (.chezmoiroot);
 │                         # .chezmoitemplates/ holds the MCP servers
 ├── vendor/pi/            # locked dependency list of the pinned Pi
-├── scripts/              # checks, benchmark runner, key wrapper
+├── scripts/              # checks, machine check-up, benchmark runner, key wrapper
 ├── bench/                # benchmark tasks
 ├── tests/                # python, ts, integration (real Pi, fake servers), smoke, live
 ├── bootstrap.sh          # macOS, WSL, Linux
@@ -54,12 +54,17 @@ The bootstrap can be run again without breaking anything:
 2. Keep a Pi 1.12.0 or later that is on `PATH`, otherwise install 1.12.0 from `vendor/pi`. The official installers are not used: they cannot pin a version.
 3. Apply `home/` with chezmoi (downloaded and checksummed if missing). `create_` files are written only when absent; `modify_` adds missing keys (`models.json`) or the search and browser servers (`mcp.json`) and keeps the user's values, so a changed default does not reach an existing installation.
 4. `pi install` the clone, then the three third-party packages, then `pi list` and `pi mcp list` (a server that does not connect only gives a warning).
+5. Only when `PI_HARNESS_RTK` is set: turn the rtk rewrite on (`1`) or off (`0`).
 
 It never asks for or stores a key.
 
 Your own [permission rules](permissions.md) and [hooks](hooks.md) are not installed by the bootstrap: you write them in `~/.pi/agent/harness.json`, and a project may add rules in `.pi/harness.json`. What you have accepted is recorded next to the first file.
 
 A new safety extension must also be reloaded by name in `extensions/review/reviewer.ts`, because the reviewer starts with `--no-extensions`.
+
+## Checking a machine
+
+`scripts/doctor.py` reads the agent folder and the environment, asks each tool for its version and asks LM Studio on this machine which models are loaded. It reports what is fine, what is worth a look and what needs the user, and exits 1 in the last case. It never opens `auth.json`, never prints a key, and strips passwords from addresses. With `--write-config` it writes the file that `--config` reads, so that one machine's settings can be reused on another. It needs `uv`, so it cannot diagnose its absence on a new machine: the bootstrap does.
 
 ## Models
 

@@ -32,6 +32,8 @@ Resume point for a new session. Update at every step.
 - **Lot 2 finished** ([lot2-report.md](lot2-report.md)).
 - **J-043** (2026-12-27): README, architecture, security page and tutorial brought up to date with Lot 2. The new tutorial steps were not followed by hand.
 - **J-044** (2026-12-27): the Windows job failed on a test that wrote into a folder only macOS and Linux had created. Fixed; not yet run on Windows.
+- **Settings file and rtk** (2026-12-29, J-086): `--config` on both bootstraps, and `PI_HARNESS_RTK=1` for a command rewrite loaded after the guard. Tested with stand-ins; the Windows bootstrap and a real installation with a file were not run.
+- **Machine check-up** (2026-12-29, J-087): `scripts/doctor.py`. Run on one Mac; not run on Windows or Linux.
 
 ## Next
 
